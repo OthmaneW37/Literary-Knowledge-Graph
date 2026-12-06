@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from rag.engine import LiteraryAssistant
 from rag.models import Answer
 from retrieval.spoiler_policy import SpoilerPolicy
 from .state import NarrativeState
@@ -61,7 +62,11 @@ class NarrativeWorkflow:
             return {"status": "answered", "clarification": None}
         if answer is not None and answer.citations and within_limit:
             return {"status": "answered", "clarification": None}
-        return {"status": "needs_clarification", "clarification": "Je n’ai pas trouvé de preuve vérifiable dans les chapitres accessibles. Peux-tu préciser le passage ou le personnage ?"}
+        french = LiteraryAssistant._answer_language(state.get("question", "")) == "French"
+        return {"status": "needs_clarification", "clarification": (
+            "Je n’ai pas trouvé de preuve vérifiable dans les chapitres accessibles. Peux-tu préciser le passage ou le personnage ?"
+            if french else
+            "I couldn’t find verifiable evidence in the chapters you can read. Can you name the passage or the character?")}
 
     @staticmethod
     def _route(state: NarrativeState) -> str:

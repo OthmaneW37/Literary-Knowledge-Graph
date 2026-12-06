@@ -3,11 +3,18 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import ts from 'typescript'
 
-async function loadSource(path) {
-  const source=await readFile(new URL(path,import.meta.url),'utf8')
-  const result=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}})
-  return import(`data:text/javascript;base64,${Buffer.from(result.outputText).toString('base64')}`)
+// Transpile a TypeScript module, and its relative imports, into data: URLs
+// (a data: module cannot resolve "./x" on its own).
+async function toDataUrl(url) {
+  const source=await readFile(url,'utf8')
+  let code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText
+  for (const [, quote, spec] of [...code.matchAll(/from\s+(['"])(\.{1,2}\/[^'"]+)\1/g)]) {
+    const dependency=await toDataUrl(new URL(spec.endsWith('.ts')?spec:`${spec}.ts`,url))
+    code=code.replaceAll(`${quote}${spec}${quote}`,`${quote}${dependency}${quote}`)
+  }
+  return `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 }
+const loadSource=async path=>import(await toDataUrl(new URL(path,import.meta.url)))
 const {graphNeighborhood}=await loadSource('../src/ui/graphFilters.ts')
 const {api,ApiError}=await loadSource('../src/api.ts')
 const graph={nodes:[
@@ -156,4 +163,22 @@ test('answers replace source ids with numbered references and keep lists, bold a
 test('the verified quote is highlighted inside its passage',()=>{
   assert.deepEqual(highlightParts('He said yes today.',[3,11]),['He ','said yes',' today.'])
   assert.deepEqual(highlightParts('abc',null),['abc','',''])
+})
+
+const {reportMarkdown,readingTime}=await loadSource('../src/ui/reportFormat.ts')
+test('the editorial report exports numbered sources and counted figures',()=>{
+  const citation={work_id:'w',work_title:'Le Roman',author:'A',chapter:2,chunk_id:'w_002',text:'Avant. Marie quitte la ferme. Après.',score:1,section:'',page:null,pages:[],citation_label:'',highlight:[7,29]}
+  const report={work_id:'w',title:'Le Roman',author:'A. Auteur',order:[{key:'summary',title:'Résumé'},{key:'themes',title:'Thèmes'}],
+    stats:{sentence_words:14.5,dialogue_share:22,words:61250,reading_minutes:245,chapters:12,passages:300,language:'fr',characters:[{name:'Marie',passages:40}]},
+    sections:{summary:{title:'Résumé',question:'q',content:'**Marie** quitte la ferme [w_002].',citations:[citation],answer_kind:'answered',elapsed_ms:9000,model:'qwen3.5:9b',generated_at:'2026-12-06T10:00:00Z'}}}
+  const md=reportMarkdown(report,new Date('2026-12-06T12:00:00Z'))
+  assert.match(md,/^# Fiche éditoriale — Le Roman/)
+  assert.match(md,/61 250 mots|61 250 mots/)
+  assert.match(md,/environ 4 h 05 de lecture/)
+  assert.match(md,/14,5 mots par phrase en moyenne · 22 % de dialogue/)
+  assert.match(md,/\*\*Marie\*\* quitte la ferme \[1\]\./)
+  assert.match(md,/1\. Le Roman, chapitre 2 — « Marie quitte la ferme. »/)
+  assert.doesNotMatch(md,/## Thèmes/)
+  assert.match(md,/NarrativeLens \(qwen3\.5:9b\)/)
+  assert.equal(readingTime(35),'35 min')
 })

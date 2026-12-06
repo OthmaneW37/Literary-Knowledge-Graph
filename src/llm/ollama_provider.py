@@ -43,8 +43,17 @@ def create_provider(
     name: str,
     host: str | None = None,
     timeout_seconds: float = 120.0,
-) -> OllamaProvider:
+) -> Any:
+    """The local Ollama model, plus the hosted API when LLM_API_KEY is set.
+
+    With an API configured, each request picks one or the other (see
+    ``llm.api_provider``); without it, this is the plain local provider.
+    """
+    from .api_provider import ApiProvider, ApiSettings, RoutedProvider
+
     normalized = name.strip().casefold()
-    if normalized == "ollama":
-        return OllamaProvider(host=host, timeout_seconds=timeout_seconds)
-    raise ValueError(f"LLM provider non pris en charge : {name}")
+    if normalized != "ollama":
+        raise ValueError(f"LLM provider non pris en charge : {name}")
+    local = OllamaProvider(host=host, timeout_seconds=timeout_seconds)
+    settings = ApiSettings.from_env()
+    return RoutedProvider(local, ApiProvider(settings)) if settings else local

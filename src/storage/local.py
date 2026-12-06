@@ -45,6 +45,24 @@ class ConversationStore:
         })
         return conversation_id
 
+    def append(self, scope: str, new_messages: list[dict], conversation_id: str | None = None,
+               history: list[dict] | None = None) -> str:
+        """Add an exchange to a stored discussion without losing what came before.
+
+        The client only sends the last few turns (role and text) as context for
+        the model. The stored record is the source of truth: it keeps every
+        earlier message with its citations. An unknown identifier, or one that
+        belongs to another book or reading limit, starts a new discussion
+        instead of overwriting the other one.
+        """
+        previous: list[dict] = []
+        if conversation_id:
+            try:
+                previous = self.load(conversation_id, scope)
+            except ValueError:
+                conversation_id = None
+        return self.save(scope, (previous or list(history or [])) + new_messages, conversation_id)
+
     def list(self, scope: str) -> list[dict]:
         results = []
         for path in self.directory.glob("*.json"):

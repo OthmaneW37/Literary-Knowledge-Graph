@@ -41,6 +41,7 @@ from vision.models import VisualObservation  # noqa: E402
 from security.auth import AuthService  # noqa: E402
 from security.access import BookAccess  # noqa: E402
 from security.budget import current_budget, configured_budget, BudgetExceeded  # noqa: E402
+from llm.api_provider import current_backend  # noqa: E402
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from time import perf_counter
@@ -50,6 +51,7 @@ from mcp_server.client import call_tool as call_mcp_tool  # noqa: E402
 from retrieval.spoiler_policy import SpoilerPolicy  # noqa: E402
 from workflows.narrative_graph import NarrativeWorkflow  # noqa: E402
 from rag.prompts import QA_PROMPT_VERSION  # noqa: E402
+from rag.report import SECTIONS as REPORT_SECTIONS, ReportStore, manuscript_stats  # noqa: E402
 from graph.identities import CharacterIdentities  # noqa: E402
 from vision.ollama_vlm import PROMPT_VERSION as VISUAL_PROMPT_VERSION  # noqa: E402
 from evaluation import CATEGORIES as EVALUATION_CATEGORIES, EvaluationRunner, classify as classify_answer  # noqa: E402
@@ -60,7 +62,7 @@ class ChatRequest(BaseModel):
     work_ids: list[str] = Field(min_length=1, max_length=10)
     top_k: int = Field(default=4, ge=3, le=8)
     max_chapter: int | None = Field(default=None, ge=1)
-    mode: str = "Ask"
+    mode: str = Field(default="Ask", max_length=40)
     history: list[dict[str, str]] = Field(default_factory=list, max_length=12)
     conversation_id: str | None = None
 
@@ -114,6 +116,10 @@ class MetadataRequest(BaseModel):
 class ConversationRequest(BaseModel):
     work_ids: list[str] = Field(min_length=1, max_length=10)
     max_chapter: int | None = Field(default=None, ge=1)
+
+
+class ShareRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=80)
 
 
 class Credentials(BaseModel):
@@ -233,6 +239,7 @@ def _reload_assistant() -> LiteraryAssistant:
 opener = BookOpener(catalog, library, _reload_assistant, wikisource=wikisource)
 conversations = ConversationStore(PROJECT_ROOT / "data/library/conversations")
 progress_path = PROJECT_ROOT / "data/library/reading_progress.json"
+reports = ReportStore(PROJECT_ROOT / "data/library/reports")
 annotation_service = AnnotationService(PROJECT_ROOT / "data", os.getenv("APPROVAL_SECRET") or os.getenv("JWT_SECRET") or None)
 
 api = FastAPI(title="NarrativeLens API", version="2.0.0")
@@ -244,9 +251,17 @@ class InferenceGuard(BaseHTTPMiddleware):
         self.slot = BoundedSemaphore(max(1, int(os.getenv('MAX_CONCURRENT_INFERENCE', '1'))))
 
     async def dispatch(self, request, call_next):
+        # Local model or hosted API, as chosen in the app for this request.
+        backend = current_backend.set("api" if request.headers.get("x-model-backend") == "api" else "local")
+        try:
+            return await self._bounded(request, call_next)
+        finally:
+            current_backend.reset(backend)
+
+    async def _bounded(self, request, call_next):
         path = request.url.path
         bounded = path in {'/api/chat', '/api/chat/multimodal', '/api/catalog/discover', '/api/translate'} or path.startswith('/api/annotations') \
-            or (path.startswith('/api/evaluation/scenarios/') and path.endswith('/run'))
+            or (path.startswith('/api/evaluation/scenarios/') and path.endswith('/run'))             or (request.method == 'POST' and path.startswith('/api/books/') and '/report/' in path)
         if not bounded:
             return await call_next(request)
         if not self.slot.acquire(blocking=False):
@@ -279,6 +294,12 @@ api.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+
+def model_label(assistant: LiteraryAssistant) -> str:
+    """The model that answers this request: local, or the API when chosen."""
+    active = getattr(getattr(assistant, "llm", None), "active_model", None)
+    return active(assistant.model) if active else assistant.model
 
 
 def assistant_or_503() -> LiteraryAssistant:
@@ -349,7 +370,8 @@ def _reranker_version() -> str:
 
 def cited_passages(answer, passages=None) -> list[dict]:
     """Citations with the character span of the verified quote, for highlighting."""
-    quotes = [q for q in (answer.raw.get("evidence_quotes") or {}).values() if isinstance(q, str)]         if isinstance(answer.raw.get("evidence_quotes"), dict) else []
+    evidence = answer.raw.get("evidence_quotes")
+    quotes = [q for q in evidence.values() if isinstance(q, str)] if isinstance(evidence, dict) else []
     rows = []
     for passage in (answer.citations if passages is None else passages):
         row = passage_dict(passage)
@@ -366,6 +388,17 @@ def cited_passages(answer, passages=None) -> list[dict]:
                 break
         rows.append(row)
     return rows
+
+
+def clean_history(items: list) -> list[dict[str, str]]:
+    """Recent turns given to the model as context: reader and assistant text only.
+
+    Anything else a client could send (a "system" role, oversized content) is
+    dropped, so history can never carry instructions with more authority than
+    the question itself.
+    """
+    return [{"role": item["role"], "content": str(item.get("content", ""))[:4000]}
+            for item in items[-12:] if isinstance(item, dict) and item.get("role") in {"user", "assistant"}]
 
 
 def passage_dict(passage) -> dict:
@@ -526,7 +559,9 @@ def health() -> dict:
         except httpx.HTTPError:
             ollama_ok = False
         graph_ok = bool(assistant.hybrid_retriever.graph.available)
-        return {"ok": True, "model": assistant.model, "ollama": ollama_ok, "neo4j": graph_ok,
+        remote = getattr(getattr(assistant, "llm", None), "remote", None)
+        api_info = {"model": remote.model, "host": remote.settings.host} if remote else None
+        return {"ok": True, "model": assistant.model, "ollama": ollama_ok, "neo4j": graph_ok, "api": api_info,
                 "auth_enabled": os.getenv("AUTH_ENABLED", "false").casefold() in {"1", "true", "yes"}}
     except Exception:
         return {"ok": False, "ollama": False, "neo4j": False,
@@ -556,6 +591,7 @@ def login(request: Credentials) -> dict:
 def get_library(user_id: str = Depends(current_user_id)) -> dict:
     _warm_catalog()
     assistant = assistant_or_503()
+    access = BookAccess(PROJECT_ROOT / "data")
     records = {item.get("work_id"): item for item in library.records()}
     archived = library.archived_ids()
     works = []
@@ -563,6 +599,7 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
         if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id):
             continue
         record = records.get(work_id, {})
+        rule = access.rule(work_id) or {}
         passages = [p for p in assistant.index.passages if p.work_id == work_id]
         chapters = sorted({int(p.chapter) for p in passages if str(p.chapter).isdigit()})
         works.append({
@@ -573,6 +610,8 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
             "summary": record.get("summary", ""), "subjects": record.get("subjects", []),
             "metadata_sources": record.get("metadata_sources", []), "cover_origin": record.get("cover_origin", ""),
             "first_publish_year": record.get("first_publish_year"),
+            "confidential": rule.get("visibility") == "private", "is_owner": rule.get("owner") == user_id,
+            "shared_with": list(rule.get("users", [])) if rule.get("owner") == user_id else [],
         })
     # Archived books are deliberately absent from the retrieval index, but must
     # stay discoverable in the library so they can be restored after a restart.
@@ -616,12 +655,13 @@ def get_passages(
 def chat(request: ChatRequest, user_id: str = Depends(current_user_id)) -> dict:
     assistant = assistant_or_503()
     ensure_work_ids(request.work_ids, assistant, user_id)
-    history = request.history[-12:]
+    history = clean_history(request.history)
     outcome = NarrativeWorkflow(assistant).invoke({
         "user_id": user_id, "question": request.question.strip(), "work_ids": request.work_ids,
         "top_k": request.top_k, "history": history, "max_chapter": request.max_chapter, "mode": request.mode,
     })
     answer = outcome["answer"]
+    scope = conversation_scope(assistant, request.work_ids, request.max_chapter)
     result = {
         "role": "assistant", "content": answer.text,
         "status": outcome.get("status", "answered"), "clarification_question": outcome.get("clarification"),
@@ -629,15 +669,14 @@ def chat(request: ChatRequest, user_id: str = Depends(current_user_id)) -> dict:
         "visualization": asdict(answer.visualization),
         "elapsed_ms": answer.retrieval_ms + answer.generation_ms,
         "used_model": answer.used_model, "answer_kind": classify_answer(answer),
-        "model_version": assistant.model, "vlm_version": None,
+        "model_version": model_label(assistant), "vlm_version": None,
         "visual_prompt_version": None,
         "prompt_version": QA_PROMPT_VERSION,
         "reranker_version": _reranker_version(),
-        "index_version": hashlib.sha256(conversation_scope(assistant, request.work_ids, request.max_chapter).encode()).hexdigest()[:16],
+        "index_version": hashlib.sha256(scope.encode()).hexdigest()[:16],
     }
-    scope = conversation_scope(assistant, request.work_ids, request.max_chapter)
-    messages = history + [{"role": "user", "content": request.question.strip()}, result]
-    result["conversation_id"] = _conversation_store(user_id).save(scope, messages, request.conversation_id)
+    exchange = [{"role": "user", "content": request.question.strip()}, result]
+    result["conversation_id"] = _conversation_store(user_id).append(scope, exchange, request.conversation_id, history)
     return result
 
 
@@ -647,7 +686,7 @@ def multimodal_chat(
     work_ids: Annotated[list[str], Form()],
     top_k: Annotated[int, Form(ge=3, le=8)] = 4,
     max_chapter: Annotated[int | None, Form(ge=1)] = None,
-    mode: Annotated[str, Form()] = "Ask",
+    mode: Annotated[str, Form(max_length=40)] = "Ask",
     history_json: Annotated[str, Form()] = "[]",
     conversation_id: Annotated[str | None, Form()] = None,
     file: UploadFile | None = File(default=None),
@@ -661,8 +700,7 @@ def multimodal_chat(
         history_payload = json.loads(history_json)
         if not isinstance(history_payload, list):
             raise ValueError
-        history = [{"role": str(item.get("role", "")), "content": str(item.get("content", ""))[:4000]}
-                   for item in history_payload[-12:] if isinstance(item, dict) and item.get("role") in {"user", "assistant"}]
+        history = clean_history(history_payload)
     except (ValueError, json.JSONDecodeError):
         raise HTTPException(status_code=400, detail="Historique de conversation invalide.")
     observations = None
@@ -743,14 +781,14 @@ def multimodal_chat(
         "visualization": asdict(answer.visualization),
         "elapsed_ms": round((perf_counter() - started) * 1000),
         "used_model": answer.used_model, "answer_kind": classify_answer(answer),
-        "model_version": assistant.model, "vlm_version": os.getenv("VLM_MODEL") if observations else None,
+        "model_version": model_label(assistant), "vlm_version": os.getenv("VLM_MODEL") if observations else None,
         "visual_prompt_version": VISUAL_PROMPT_VERSION if observations else None,
         "prompt_version": QA_PROMPT_VERSION,
         "reranker_version": _reranker_version(),
-        "index_version": hashlib.sha256(conversation_scope(assistant, work_ids, max_chapter).encode()).hexdigest()[:16],
+        "index_version": hashlib.sha256(scope.encode()).hexdigest()[:16],
     }
-    messages = history + [{"role": "user", "content": question.strip()}, result]
-    result["conversation_id"] = _conversation_store(user_id).save(scope, messages, conversation_id)
+    exchange = [{"role": "user", "content": question.strip()}, result]
+    result["conversation_id"] = _conversation_store(user_id).append(scope, exchange, conversation_id, history)
     return result
 
 
@@ -1070,6 +1108,10 @@ def upload_book(
             except CatalogError:
                 metadata_warning = "Le livre a été importé, mais sa fiche externe est indisponible. Tu peux la compléter depuis la bibliothèque."
         installed = library.install_upload(content, file.filename or "livre.txt", title, author, language, metadata=metadata)
+        if user_id != "local" and not installed.already_installed:
+            # A manuscript imported by a signed-in member stays visible to
+            # them only until they share it with colleagues.
+            BookAccess(PROJECT_ROOT / "data").claim(installed.work_id, user_id)
         get_assistant.cache_clear()
         assistant = get_assistant()
         warning = metadata_warning
@@ -1115,6 +1157,67 @@ def reindex_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
         return {"work_id": installed.work_id, "title": installed.title}
     except (ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def _report(assistant: LiteraryAssistant, work_id: str) -> dict:
+    passages = [p for p in assistant.index.passages if p.work_id == work_id]
+    clean = PROJECT_ROOT / "data/processed" / f"{work_id}.clean.txt"
+    work = assistant.index.works[work_id]
+    try:
+        full_text = clean.read_text(encoding="utf-8") if clean.is_file() else None
+    except OSError:
+        full_text = None
+    return {
+        "work_id": work_id, "title": work.title, "author": work.author,
+        "stats": manuscript_stats(passages, full_text, work.language),
+        "order": [{"key": key, "title": spec["title"]} for key, spec in REPORT_SECTIONS.items()],
+        "sections": reports.load(work_id)["sections"],
+    }
+
+
+@api.get("/api/books/{work_id}/report")
+def get_report(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    return _report(assistant, work_id)
+
+
+@api.post("/api/books/{work_id}/report/{section}")
+def generate_report_section(work_id: str, section: str, user_id: str = Depends(current_user_id)) -> dict:
+    """Write one section of the editorial report from verified passages."""
+    if section not in REPORT_SECTIONS:
+        raise HTTPException(status_code=404, detail="Section de fiche inconnue.")
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    spec = REPORT_SECTIONS[section]
+    started = perf_counter()
+    answer = assistant.answer(spec["question"], work_ids=[work_id], top_k=6, mode=spec["mode"])
+    content = answer.text
+    if classify_answer(answer) == "fallback":
+        # The chat's "try naming a character" advice means nothing in a report.
+        content = ("Aucune rédaction de cette section n’a pu être vérifiée dans les passages analysés. "
+                   "Les passages consultés sont listés ci-dessous ; les chiffres de la fiche restent comptés sur le texte.")
+    reports.save_section(work_id, section, {
+        "title": spec["title"], "question": spec["question"], "content": content,
+        "citations": cited_passages(answer), "answer_kind": classify_answer(answer),
+        "elapsed_ms": round((perf_counter() - started) * 1000), "model": model_label(assistant),
+    })
+    return _report(assistant, work_id)
+
+
+@api.post("/api/books/{work_id}/share")
+def share_book(work_id: str, request: ShareRequest, user_id: str = Depends(current_user_id)) -> dict:
+    """Open a confidential manuscript to another member of the publishing house."""
+    if user_id == "local":
+        raise HTTPException(status_code=409, detail="Le partage demande l’activation des comptes (AUTH_ENABLED).")
+    colleague = request.username.strip().casefold()
+    if colleague not in _auth_service()._users():
+        raise HTTPException(status_code=404, detail="Aucun compte ne porte ce nom.")
+    try:
+        rule = BookAccess(PROJECT_ROOT / "data").share(work_id, user_id, colleague)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    return {"work_id": work_id, "shared_with": list(rule.get("users", []))}
 
 
 @api.post("/api/progress")

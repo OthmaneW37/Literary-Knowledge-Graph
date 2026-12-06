@@ -27,6 +27,13 @@ MODE_PROMPTS = {
     "characters": "Identify characters actually present in the excerpts. Do not claim an exhaustive cast from a sample.",
     "quotes / search": "Select short exact quotations and explain their relevance; preserve wording and attribution.",
     "compare": "Compare the requested subjects, with separate evidence for each. Disclose missing evidence for either subject.",
+    # Editorial report sections: the excerpts are a sample spread over the book.
+    "themes": ("Name the main themes these excerpts develop, as short bullets. State each theme through what the "
+               "excerpt concretely shows (who does or suffers what), with its source, and present any broader "
+               "reading as an interpretation. Say that the excerpts are a sample of the book."),
+    "style": ("Describe the narrative voice (first or third person, tense), the tone and the style as these excerpts "
+              "show them, as 2 to 4 short bullets. Each bullet names one observable feature and its source; its "
+              "evidence quote is a short sentence that displays that feature. Describe only what the excerpts show."),
 }
 
 RELATIONS_SYSTEM = """Extract explicitly stated literary entities and relations from the provided excerpt.

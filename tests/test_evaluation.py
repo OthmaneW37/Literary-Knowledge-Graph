@@ -311,3 +311,15 @@ def test_name_spellings_are_matched_to_the_book_vocabulary():
     retriever = HybridRetriever(lexical, Analyzer())
     assert retriever._respell_names(["Aliocha", "Fiodor Pavlovitch"], ["meta"]) == {"aliocha": "alyosha", "fiodor": "fyodor"}
     assert retriever._respell_names(["Raskolnikov"], ["meta"]) == {}
+
+
+def test_a_question_without_evidence_gets_its_clarification_in_the_reader_language():
+    from rag.models import Answer
+    from workflows.narrative_graph import NarrativeWorkflow
+
+    english = NarrativeWorkflow._check_evidence({"question": "Who is the landlady?", "answer": Answer(text="", citations=[])})
+    french = NarrativeWorkflow._check_evidence({"question": "Qui est la logeuse ?", "answer": Answer(text="", citations=[])})
+
+    assert english["status"] == french["status"] == "needs_clarification"
+    assert english["clarification"].startswith("I couldn’t find")
+    assert french["clarification"].startswith("Je n’ai pas trouvé")

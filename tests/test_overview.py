@@ -147,3 +147,9 @@ def test_a_rejected_answer_is_retried_once_with_the_fact_check_reason():
     assistant._call_model_once = once
     assert assistant._call_model("Who is Dr. Huld?", [])["answer"] == "Dr. Huld is a lawyer."
     assert calls == ["", "'defence barrister' is not stated"]
+
+
+def test_theme_questions_sample_the_whole_book():
+    assert infer_mode("Quels sont les thèmes principaux ?", "Ask") == "Themes"
+    assert infer_mode("What are the main themes?", "Ask") == "Themes"
+    assert infer_mode("Quels sont les thèmes ?", "Explain") == "Explain"

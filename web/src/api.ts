@@ -3,6 +3,7 @@ export type Book = {
   chapters: number[]; cover_url: string; source: string; archived: boolean;
   summary?:string; subjects?:string[]; first_publish_year?:number|null; cover_origin?:string;
   metadata_sources?:{source_name:string;source_url:string;retrieved_at?:string;summary?:string}[];
+  confidential?:boolean; is_owner?:boolean; shared_with?:string[];
 }
 export type Passage = {
   work_id: string; work_title: string; author: string; chapter: number | string;
@@ -32,6 +33,14 @@ export type Message = {
   elapsed_ms?: number; used_model?: boolean;
   answer_kind?: 'answered'|'quoted'|'fallback'|'premise_rejected'|'spoiler_guarded'|'abstained';
 }
+export type ReportSection = {
+  title:string; question:string; content:string; citations:Passage[]; answer_kind:NonNullable<Message['answer_kind']>;
+  elapsed_ms:number; model:string; generated_at:string;
+}
+export type Report = {
+  work_id:string; title:string; author:string; order:{key:string;title:string}[]; sections:Record<string,ReportSection>;
+  stats:{sentence_words:number;dialogue_share:number;words:number;reading_minutes:number;chapters:number;passages:number;language:string;characters:{name:string;passages:number}[]};
+}
 export type CatalogBook = {
   provider_id: number; title: string; author: string; languages: string[];
   language_display: string; subjects: string[]; summary: string; cover_url: string; download_count: number;
@@ -60,14 +69,22 @@ export type EvalRun = {run_id:string;started_at:string;finished_at:string;state:
 export type EvalProgress = {state:'idle'|'running'|'done'|'cancelled'|'failed';run_id?:string;done?:number;total?:number;passed?:number;current?:string|null;error?:string}
 export type OpenJob = {job_id:string;provider_id:number|string;provider:'gutenberg'|'wikisource';title:string;state:'queued'|'downloading'|'indexing'|'ready'|'done'|'failed';stage:string;work_id:string|null;already_installed:boolean;embedded:number;to_embed:number;error:string|null;warning:string|null}
 export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[];anna_url:string}
+export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; auth_enabled?:boolean; api?: {model:string;host:string}|null}
 const API = '/api'
 
 export class ApiError extends Error { constructor(message:string, public status:number) { super(message) } }
+
+/** Which model writes the answers: the local one (default) or the hosted API. */
+export type ModelBackend = 'local'|'api'
+const BACKEND_KEY = 'narrativelens:backend'
+export const getModelBackend = ():ModelBackend => localStorage.getItem(BACKEND_KEY)==='api'?'api':'local'
+export const setModelBackend = (value:ModelBackend) => localStorage.setItem(BACKEND_KEY,value)
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = localStorage.getItem('narrativelens:token')
   const headers = new Headers(init?.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
+  if (getModelBackend()==='api') headers.set('X-Model-Backend', 'api')
   let response: Response
   try { response = await fetch(`${API}${path}`, {...init, headers}) }
   catch { throw new ApiError('Le serveur est injoignable. Vérifie que l’API est démarrée sur le port 8000.',0) }
@@ -130,11 +147,14 @@ export const api = {
   conversations: (work_ids: string[], max_chapter: number | null) => request<{conversations: {id: string; title: string; updated_at: string}[]}>('/conversations', json({work_ids, max_chapter})),
   loadConversation: (id: string, workIds: string[], chapter: number | null) => request<{id: string; messages: Message[]}>(`/conversations/${id}?${(() => { const p = new URLSearchParams(); workIds.forEach(w => p.append('work_ids',w)); if(chapter)p.set('max_chapter',String(chapter)); return p })()}`),
   archiveConversation: (id: string) => request(`/conversations/${id}/archive`, {method: 'POST'}),
-  health: () => request<{ok: boolean; model?: string; ollama: boolean; neo4j: boolean; auth_enabled?:boolean}>('/health'),
+  health: () => request<Health>('/health'),
   embeddings: () => request<{count: number; embedding_model: string}>('/insights/embeddings', {method: 'POST'}),
   openBook: (book:Pick<DiscoveredBook,'provider'|'provider_id'>) => request<OpenJob>('/catalog/open',json({provider:book.provider==='wikisource'?'wikisource':'gutenberg',provider_id:book.provider==='wikisource'?book.provider_id:Number(book.provider_id)})),
   translate: (text:string) => request<{translation:string;target:string;machine_translation:boolean}>('/translate',json({text,target:'fr'})),
   openJob: (job_id:string) => request<OpenJob>(`/catalog/jobs/${encodeURIComponent(job_id)}`),
+  report: (id:string) => request<Report>(`/books/${encodeURIComponent(id)}/report`),
+  generateReportSection: (id:string,section:string) => request<Report>(`/books/${encodeURIComponent(id)}/report/${encodeURIComponent(section)}`,{method:'POST'}),
+  shareBook: (id:string,username:string) => request<{work_id:string;shared_with:string[]}>(`/books/${encodeURIComponent(id)}/share`,json({username})),
   evaluation: () => request<{categories:Record<string,EvalCategory>;scenarios:EvalScenario[];progress:EvalProgress;runs:EvalRun[]}>('/evaluation/scenarios'),
   runScenario: (id:string) => request<EvalResult>(`/evaluation/scenarios/${encodeURIComponent(id)}/run`,{method:'POST'}),
   startEvaluation: (scenario_ids:string[]|null) => request<EvalProgress>('/evaluation/runs',json({scenario_ids})),

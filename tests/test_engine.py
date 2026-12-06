@@ -143,3 +143,34 @@ def test_retrieval_gives_clear_out_of_scope_message(tmp_path) -> None:
     assert not answer.used_model
     assert "enough evidence" in answer.text.casefold()
     assert not answer.citations
+
+
+def _numbered_passages(count: int) -> list[Passage]:
+    return [Passage(work_id="novel", work_title="Novel", chapter=1 + index // 4, chunk_id=f"novel_{index:03d}",
+                    text=f"Passage number {index} of the novel.") for index in range(count)]
+
+
+class _Index:
+    def __init__(self, passages):
+        self.passages = passages
+        self.works = {"novel": object()}
+
+
+def test_a_question_about_the_beginning_reads_the_first_pages_only() -> None:
+    assistant = LiteraryAssistant.__new__(LiteraryAssistant)
+    assistant.index = _Index(_numbered_passages(40))
+
+    for question in ("Que se passe-t-il au début du livre ?", "What happens at the beginning of the book?"):
+        chosen = assistant._coverage_passages(question, ["novel"], None, [], 6)
+        assert [p.chunk_id for p in chosen] == [f"novel_{index:03d}" for index in range(6)]
+
+    overview = assistant._coverage_passages("Résume le livre.", ["novel"], None, [], 6)
+    assert overview[0].chunk_id == "novel_000" and overview[-1].chunk_id == "novel_039"
+
+
+def test_overview_modes_keep_ranked_passages_when_chapters_are_not_numbered() -> None:
+    assistant = LiteraryAssistant.__new__(LiteraryAssistant)
+    ranked = [Passage(work_id="novel", work_title="Novel", chapter="Prologue", chunk_id="novel_p", text="An opening.")]
+    assistant.index = _Index(ranked)
+
+    assert assistant._coverage_passages("Résume le livre.", ["novel"], None, ranked, 6) == ranked

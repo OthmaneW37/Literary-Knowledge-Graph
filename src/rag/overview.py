@@ -23,6 +23,7 @@ RELATIONS = re.compile(
     r"[^?]{0,40}\b(personnages|characters|people)\b|\b(personnages|characters)\b[^?]{0,40}\b(liens?|relations?|li[ée]s|related|links?)\b",
     re.IGNORECASE)
 CHARACTERS = re.compile(r"\b(personnages? principaux|principaux personnages|qui sont les personnages|main characters|who are the characters)\b", re.IGNORECASE)
+THEMES = re.compile(r"\b(thèmes?|thématiques?|themes?)\b", re.IGNORECASE)
 SUMMARY = re.compile(r"\b(résume|résumé|resume|summari[sz]e|summary|de quoi parle|what is .{0,20}about|intrigue|plot|au début du livre|at the beginning of the book)\b", re.IGNORECASE)
 
 # Capitalised words that are not characters, in the languages of the catalog.
@@ -48,6 +49,8 @@ def infer_mode(question: str, mode: str) -> str:
         return "Relations"
     if CHARACTERS.search(question):
         return "Characters"
+    if THEMES.search(question):
+        return "Themes"
     if SUMMARY.search(question):
         return "Summarize"
     return mode

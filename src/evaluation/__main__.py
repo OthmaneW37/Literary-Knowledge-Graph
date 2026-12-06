@@ -17,6 +17,11 @@ ROOT = Path.cwd()
 
 
 def main() -> None:
+    # The report uses ✓/✗ and accents: a redirected Windows console (cp1252)
+    # would otherwise crash after the whole run has been played.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="python -m evaluation", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["validate", "run"])

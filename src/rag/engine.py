@@ -46,6 +46,14 @@ def _clean_json(value: str) -> dict[str, Any]:
     return json.loads(re.sub(r",\s*([}\]])", r"\1", value[start : end + 1]))
 
 
+# Questions about how a book opens: evidence must come from its first pages.
+OPENING_QUESTION = re.compile(
+    r"\b(au (?:tout )?début|début du (?:livre|roman|récit|texte|conte)|premières? (?:pages?|lignes?|scènes?)|incipit"
+    r"|commence (?:le|l[’']|ce|cette)|at the (?:very )?(?:beginning|start)|beginning of the (?:book|novel|story|text)"
+    r"|(?:first|opening) (?:pages?|lines?|scenes?)|how does (?:the|this) (?:book|novel|story) (?:begin|start|open))\b",
+    re.IGNORECASE)
+
+
 class UnsupportedClaims(ValueError):
     """The claim audit rejected an answer whose quotes were verified."""
 
@@ -175,7 +183,7 @@ class LiteraryAssistant:
         retrieval.graph = self.supported_graph(retrieval.graph, work_ids, max_chapter)
         passages = self._merge_graph_evidence(retrieval.passages, retrieval.graph, work_ids)
         passages = self._filter_chapter(passages, max_chapter)
-        if mode.casefold() in {"summarize", "compare", "characters"}:
+        if mode.casefold() in {"summarize", "compare", "characters", "themes", "style"}:
             passages = self._coverage_passages(question, work_ids, max_chapter, passages, top_k + 2)
         passages = self._add_adjacent_evidence(
             passages,
@@ -443,8 +451,7 @@ class LiteraryAssistant:
                     "Check EACH factual claim and especially WHO it describes. A job, action, family tie or motive belonging "
                     "to another character does NOT support a claim about the requested character. Names appearing together "
                     "are not evidence of identity or kinship. Reject invented details and interpretations presented as facts. "
-                    "Faithful paraphrase, translation or summary of what a source says counts as supported. "
-                    "Names, titles and honorifics copied from the question (Dr., Mrs., Mr.) are not claims to check. "
+                    "Faithful paraphrase, translation or summary of what a source says counts as supported. "                    "Names, titles and honorifics copied from the question (Dr., Mrs., Mr.) are not claims to check. "
                     "The verified quotes are exact excerpts of the sources and are strong evidence. "
                     "Return supported=true only if every factual claim is supported for the correct subject. "
                     "Return JSON {supported: boolean, reason: short explanation}." )},
@@ -474,13 +481,21 @@ class LiteraryAssistant:
             and (lower is None or lower <= int(p.chapter) <= upper)
         ]
         if not candidates:
-            return []
+            # No numbered chapter to sample (e.g. a text without chapter
+            # headings): the ranked passages are still the best evidence.
+            return list(ranked[:limit])
         # Round robin ensures that a longer book cannot consume every slot.
         groups = [[p for p in candidates if p.work_id == work_id] for work_id in sorted(selected)]
         chosen = []
         per_work = max(1, limit // max(1, len(groups)))
+        opening = chapter_match is None and OPENING_QUESTION.search(question)
         for group in groups:
             if not group:
+                continue
+            if opening:
+                # "What happens at the beginning?" is answered by the first
+                # pages, not by a sample that reaches the last chapter.
+                chosen.extend(group[:per_work])
                 continue
             positions = sorted({round(i * (len(group) - 1) / max(1, per_work - 1)) for i in range(min(per_work, len(group)))})
             chosen.extend(group[i] for i in positions)
