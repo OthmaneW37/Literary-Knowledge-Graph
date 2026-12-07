@@ -55,7 +55,7 @@ python training/evaluate_on_scenarios.py --systems diversify,cross_encoder,train
 
 Sous Windows, l’environnement Python doit se trouver dans un chemin court : les DLL CUDA de PyTorch ne se chargent pas au-delà de 260 caractères.
 
-Le modèle (466 Mo) n’est pas versionné dans Git : le copier dans `models/reranker` sur le serveur (le profil `compose.prod.yml` le monte en lecture seule). Avec `MLFLOW_ENABLED=true`, l’entraînement enregistre paramètres, métriques et rapport dans MLflow.
+Le modèle (466 Mo) n’est pas versionné dans Git : il est publié avec la release GitHub v0.3.0 et s’installe dans `models/reranker` avec `python scripts/download_reranker.py` (empreinte SHA-256 vérifiée ; le profil `compose.prod.yml` le monte en lecture seule). Avec `MLFLOW_ENABLED=true`, l’entraînement enregistre paramètres, métriques et rapport dans MLflow.
 
 ## Adapter au fonds d’un éditeur
 

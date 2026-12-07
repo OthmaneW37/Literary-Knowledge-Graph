@@ -599,9 +599,22 @@ def health() -> dict:
         remote = getattr(getattr(assistant, "llm", None), "remote", None)
         api_info = {"model": remote.model, "host": remote.settings.host} if remote else None
         return {"ok": True, "model": assistant.model, "ollama": ollama_ok, "neo4j": graph_ok, "api": api_info,
-                **_auth_status()}
+                "semantic": _semantic_available(assistant, ollama_ok), **_auth_status()}
     except Exception:
-        return {"ok": False, "ollama": False, "neo4j": False, **_auth_status()}
+        return {"ok": False, "ollama": False, "neo4j": False, "semantic": False, **_auth_status()}
+
+
+def _semantic_available(assistant, ollama_ok: bool) -> bool:
+    """Whether passages can be found by meaning, not only by shared keywords.
+
+    Without it, a question asked in another language than the book's finds
+    nothing, so the interface warns the reader instead of answering "no evidence".
+    """
+    semantic = getattr(assistant.hybrid_retriever, "semantic", None)
+    if semantic is None:
+        return False
+    from llm.st_embeddings import embedding_backend
+    return bool(embedding_backend()) or ollama_ok
 
 
 def _auth_status() -> dict:

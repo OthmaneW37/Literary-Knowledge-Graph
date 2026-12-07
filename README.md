@@ -191,7 +191,7 @@ Le serveur stdio s’exécute avec `narrativelens-mcp` après `python -m pip ins
 
 ## Reranker et évaluation
 
-Le reranker par défaut est la diversification déterministe ; avec une carte graphique, le modèle de langue reclasse en plus les 20 meilleurs candidats (`RAG_LLM_RERANK=true`). Le **cross-encoder fine-tuné** remplace ce reclassement sans appel au modèle : `RAG_LLM_RERANK=false`, `RERANKER_PROVIDER=trained`, `RERANKER_PATH=models/reranker` (extra `.[training]` ou `.[visual]`). C’est le réglage conseillé sur un poste sans carte graphique et en mode API.
+Le reranker par défaut est la diversification déterministe ; avec une carte graphique, le modèle de langue reclasse en plus les 20 meilleurs candidats (`RAG_LLM_RERANK=true`). Le **cross-encoder fine-tuné** remplace ce reclassement sans appel au modèle : `RAG_LLM_RERANK=false`, `RERANKER_PROVIDER=trained`, `RERANKER_PATH=models/reranker` (extra `.[training]` ou `.[visual]`). C’est le réglage conseillé sur un poste sans carte graphique et en mode API. Le modèle (environ 470 Mo) n’est pas dans Git : il est publié avec la [release v0.3.0](https://github.com/OthmaneW37/Literary-Knowledge-Graph/releases/tag/v0.3.0) et s’installe avec `python scripts/download_reranker.py` (empreinte SHA-256 vérifiée avant extraction).
 
 ```powershell
 python training/generate_synthetic.py --books 1342:en,14155:fr --per-book 70   # questions écrites par le modèle (API ou --backend local)

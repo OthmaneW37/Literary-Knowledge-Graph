@@ -69,7 +69,7 @@ export type EvalRun = {run_id:string;started_at:string;finished_at:string;state:
 export type EvalProgress = {state:'idle'|'running'|'done'|'cancelled'|'failed';run_id?:string;done?:number;total?:number;passed?:number;current?:string|null;error?:string}
 export type OpenJob = {job_id:string;provider_id:number|string;provider:'gutenberg'|'wikisource';title:string;state:'queued'|'downloading'|'indexing'|'ready'|'done'|'failed';stage:string;work_id:string|null;already_installed:boolean;embedded:number;to_embed:number;error:string|null;warning:string|null}
 export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[];anna_url:string}
-export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null}
+export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; semantic?: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null}
 export type Account = {username:string; role:'admin'|'user'; disabled:boolean; created_at?:number|null}
 const API = '/api'
 

@@ -47,7 +47,7 @@ Un administrateur **ne lit pas** les manuscrits privés des autres : la confiden
 
 ## 4. Reranker fine-tuné
 
-Le dossier `models/reranker` contient le cross-encoder entraîné (voir [reranker-training.md](reranker-training.md)). Il est monté en lecture seule dans le conteneur et activé par `RERANKER_PROVIDER=trained`. Il remplace le reclassement par le modèle de langue quand `RAG_LLM_RERANK=false` : c’est le réglage conseillé sur une machine sans carte graphique, car il ne coûte aucun appel au modèle.
+Le dossier `models/reranker` contient le cross-encoder entraîné (voir [reranker-training.md](reranker-training.md)). Il n’est pas versionné dans Git : `python scripts/download_reranker.py` le télécharge depuis la release GitHub v0.3.0, vérifie son empreinte SHA-256 puis l’installe (`--archive` pour une archive déjà copiée sur un serveur sans accès Internet). Il est monté en lecture seule dans le conteneur et activé par `RERANKER_PROVIDER=trained`. Il remplace le reclassement par le modèle de langue quand `RAG_LLM_RERANK=false` : c’est le réglage conseillé sur une machine sans carte graphique, car il ne coûte aucun appel au modèle.
 
 Pour l’adapter au fonds de la maison, régénérer le jeu d’entraînement sur ses propres textes (`training/generate_synthetic.py --processed-dir …`) puis réentraîner ; comparer avec `training/evaluate_on_scenarios.py` avant de remplacer le modèle en service.
 
