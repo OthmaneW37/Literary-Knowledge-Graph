@@ -254,3 +254,16 @@ def test_stale_extraction_is_rejected() -> None:
         extraction,
         "Josef K. was arrested one morning without having done anything wrong.",
     )
+
+
+def test_balance_works_keeps_rank_and_gives_each_book_a_place():
+    from rag.models import Passage
+    from retrieval.reranker import balance_works
+
+    def passage(work, n):
+        return Passage(work_id=work, work_title=work, chapter=1, chunk_id=f"{work}_{n}", text=f"{work} {n}")
+
+    ranked = [passage("a", 1), passage("a", 2), passage("a", 3), passage("a", 4), passage("b", 1)]
+    assert [p.chunk_id for p in balance_works(ranked, 4, ["a", "b"])] == ["a_1", "a_2", "a_3", "b_1"]
+    assert [p.chunk_id for p in balance_works(ranked, 4, ["a"])] == ["a_1", "a_2", "a_3", "a_4"]
+    assert [p.chunk_id for p in balance_works(ranked, 4, None)] == ["a_1", "a_2", "a_3", "a_4"]

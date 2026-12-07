@@ -48,3 +48,23 @@ def test_semantic_retrieval_filters_selected_work(monkeypatch, tmp_path) -> None
 
     assert [passage.chunk_id for passage in results] == ["a_1"]
     assert np.isclose(results[0].score, 1.0)
+
+
+def test_in_process_embeddings_replace_ollama_when_configured(monkeypatch):
+    import numpy as np
+    from llm.st_embeddings import SentenceTransformerEmbedder, embedding_backend
+
+    class FakeModel:
+        def encode(self, texts, **kwargs):
+            assert kwargs["normalize_embeddings"] is True
+            return np.ones((len(texts), 3), dtype=np.float32)
+
+    embedder = SentenceTransformerEmbedder("fake-model", model=FakeModel())
+    assert embedder.embed(model="ignored", input=["a", "b"], truncate=True, keep_alive="5m") == {"embeddings": [[1.0] * 3] * 2}
+
+    monkeypatch.delenv("EMBEDDING_PROVIDER", raising=False)
+    assert embedding_backend() is None
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "sentence_transformers")
+    monkeypatch.setenv("ST_EMBED_MODEL", "some/model")
+    name, provider = embedding_backend()
+    assert name == "some/model" and isinstance(provider, SentenceTransformerEmbedder)

@@ -23,6 +23,7 @@ Thumbs.db
 data/raw/
 data/processed/
 data/library/
+data/training/
 !data/.gitkeep
 !data/annotations/
 
@@ -39,3 +40,6 @@ build/
 
 # Brainstorming mockups
 .superpowers/
+models/
+backups/
+data.before-restore-*/

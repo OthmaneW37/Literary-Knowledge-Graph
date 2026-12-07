@@ -1,6 +1,6 @@
 # Correspondance de NarrativeLens au projet pédagogique
 
-Référence lue intégralement : **Projet IA Générative Multi Modale V2**, sujet MaintiDoc, 10 pages. Audit du 6 octobre 2026. Le document est un modèle à adapter au domaine littéraire : les choix techniques sont présentés comme possibles, les chiffres de performance comme des objectifs.
+Référence lue intégralement : **Projet IA Générative Multi Modale V2**, sujet MaintiDoc, 10 pages. Audit du 6 octobre 2026, **mis à jour le 7 décembre 2026** (voir la section « Mise à jour du 7 décembre »). Le document est un modèle à adapter au domaine littéraire : les choix techniques sont présentés comme possibles, les chiffres de performance comme des objectifs.
 
 ## Identité conservée
 
@@ -14,15 +14,15 @@ Lectures et imports EPUB, questions françaises/anglaises, citations, progressio
 | 2. Cadrage | Lecteurs/étudiants, livres textuels et illustrés | Corpus actuel : 2 livres, 570 passages ; cible 30-50 documents non atteinte |
 | 3. Architecture | FastAPI, Ollama, LangGraph/LangChain Core, index local, MCP | Extras installés, Docker construit ; CLIP/OCR facultatifs ; bases externes non raccordées |
 | 4. RAG | Ingestion texte/images, BM25/vecteurs/RRF, citations, anti-spoiler | VLM réel vérifié sur image synthétique ; benchmark de retrieval visuel à réaliser. Les images retrouvées ne sont pas toutes envoyées avec les extraits à un VLM de synthèse ; observations et réponses textuelles restent séparées |
-| 5. Fine-tuning | Scripts cross-encoder, partage par livre, métriques | Fuite train/validation corrigée ; entraînement effectif absent faute de jeu humain de 800-1500 exemples |
+| 5. Fine-tuning | **Cross-encoder multilingue fine-tuné** sur 555 questions synthétiques (10 livres distincts du banc d’essai), partage par livre | Livre de test : premier rang 78,6 % → 91,4 %. Banc Kafka : passage de référence dans les 4 retenus 44 % → 63 %. Exemples non relus par un humain ; cible 800-1500 non atteinte (quota d’API) |
 | 6. Agent et MCP | StateGraph borné, RunnableLambda, client/serveur stdio, annotation approuvée | Transport réel testé. Validation humaine en deux routes avec jeton signé, pas de checkpoint LangGraph durable |
 | 7. Prompts/sorties | YAML versionnés, Pydantic, modèles/prompts/index tracés | Les versions déclarées ne remplacent pas un manifeste complet des révisions de modèles |
 | 8. Incertitude | Clarification, preuves absentes, observations explicitement incertaines | Détection générale de contradictions et notation humaine à étendre |
-| 9. Sécurité | Auth, ACL utilisateur/groupe, images protégées, approbation, outils autorisés, budgets | Corpus partagé par défaut, ACL explicites configurables ; quotas cumulés, chiffrement, rétention et limite GPU à compléter |
-| 10. Évaluation | 113 tests Python, 12 tests JS, 11 questions locales, métriques et latences | Les tests de code ne remplacent pas les 150 scénarios annotés. Seulement 5 questions ont des passages gold |
-| 11. MLOps | requirements.lock, package-lock, CI, Docker, événements techniques et rapports JSON | Build/démarrage Docker vérifiés. CI distante non exécutée, MLflow et scan continu à intégrer |
+| 9. Sécurité | Auth, **rôles administrateur/lecteur**, inscription fermée, blocage après 5 échecs, désactivation immédiate, ACL utilisateur/groupe, manuscrits privés, approbation, budgets | Quotas cumulés, chiffrement au repos (disque), rétention et limite GPU à compléter |
+| 10. Évaluation | 185 tests Python, 21 tests JS, **76 scénarios annotés** (61/76 avec Qwen 3.5 9B), comparaison des rerankers sur 41 scénarios avec passage de référence | 76 scénarios sur les 150 visés ; banc complet via API limité par le quota gratuit |
+| 11. MLOps | requirements.lock, package-lock, CI GitHub (verte), Docker démo et **production** (reranker inclus), sauvegarde/restauration vérifiée, MLflow optionnel pour l’entraînement, rapports JSON | Scan de sécurité continu et suivi MLflow des évaluations à intégrer |
 | 12. Planning | Six semaines adaptées à la littérature | Planning indicatif, pas une déclaration de travaux terminés |
-| 13. Livrables | Code, docs, tests, audit, PDF de dix pages | Benchmark final, modèle adapté et campagne de scénarios restent à produire |
+| 13. Livrables | Code, docs, tests, audit, PDF, modèle adapté et son rapport, guide d’exploitation | Campagne complète de 150 scénarios à produire |
 | 14. Démonstration | Livre/image, graphe, preuve, MCP, annotation, refus/injection | Parcours à répéter sur corpus illustré avec comptes et ACL de démonstration |
 
 ## Corrections réalisées pendant cet audit
@@ -58,3 +58,12 @@ Les résultats sont petits et non exhaustifs. Aucun score de fidélité globale,
 ## Travaux nécessitant encore un corpus et des mesures
 
 Constituer un corpus de livres illustrés autorisés ; faire vérifier les labels de pertinence ; réaliser l'entraînement et la comparaison sur un test distinct ; compléter les 150 scénarios, notamment contradictions, ACL et injections ; mesurer CLIP/OCR et génération multimodale sur le matériel ; raccorder MLflow et compléter les contrôles d'exploitation. Le PDF distingue explicitement ces objectifs des capacités déjà vérifiées.
+
+## Mise à jour du 7 décembre 2026
+
+- **Fine-tuning réalisé** : `training/generate_synthetic.py` (questions écrites par un modèle, négatifs difficiles BM25), `training/train_reranker.py` (partage par livre, comparaison base/fine-tuné, MLflow), `training/evaluate_on_scenarios.py` (comparaison dans le moteur). Détails et chiffres : [reranker-training.md](reranker-training.md).
+- **Comptes d’entreprise** : premier compte administrateur, inscription fermée ensuite, onglet Utilisateurs (création, rôle, désactivation, nouveau mot de passe), blocage après 5 échecs, archivage/réindexation réservés à l’administrateur ou au déposant, banc complet réservé à l’administrateur. Tests : `tests/test_accounts.py`.
+- **Mode API fiabilisé** : budget de raisonnement pour les modèles à raisonnement, nouvelles tentatives sur 429/503, `python -m evaluation run --backend api`, choix du modèle conservé dans les tâches de fond.
+- **Sans Ollama** : embeddings Qwen3 calculés par sentence-transformers (`EMBEDDING_PROVIDER=sentence_transformers`).
+- **Exploitation** : `compose.prod.yml`, `scripts/backup.py` (empreintes SHA-256, restauration réversible), [operations.md](operations.md).
+- **Correctif** : `build_all_chunks.py` découpait le corpus de référence en passages de 600 mots, contre 240 dans l’application.

@@ -236,6 +236,7 @@ def test_api_progress_isolated_for_authenticated_users(tmp_path, monkeypatch):
     monkeypatch.setattr(api_module, "get_assistant", lambda: FakeAssistant())
     monkeypatch.setenv("AUTH_ENABLED", "true")
     monkeypatch.setenv("JWT_SECRET", "test-secret-key-which-is-long-enough-123")
+    monkeypatch.setenv("AUTH_OPEN_REGISTRATION", "true")
     client = TestClient(api_module.api)
     for user in ("alice", "bob"):
         assert client.post("/api/auth/register", json={"username": user, "password": "sufficiently-long-password"}).status_code == 200

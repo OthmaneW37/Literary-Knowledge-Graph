@@ -83,14 +83,17 @@ class LiteraryAssistant:
         if retriever is None:
             lexical = LexicalRetriever(manifest_path, processed_dir)
             semantic = None
-            if self.config.embedding_model:
+            from llm.st_embeddings import embedding_backend
+            in_process = embedding_backend()
+            if in_process or self.config.embedding_model:
+                embedding_model, embedding_provider = in_process or (self.config.embedding_model, self.llm)
                 semantic = SemanticRetriever(
                     lexical.index,
-                    model=self.config.embedding_model,
+                    model=embedding_model,
                     cache_dir=Path(manifest_path).parent.parent / "library" / "embeddings",
                     batch_size=self.config.embedding_batch_size,
                     keep_alive=self.config.keep_alive,
-                    embedding_provider=self.llm,
+                    embedding_provider=embedding_provider,
                 )
             retriever = HybridRetriever(
                 lexical=lexical,

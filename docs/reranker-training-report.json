@@ -1,0 +1,45 @@
+{
+  "base_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "trained_model": "models/reranker",
+  "examples": 555,
+  "training_pairs": 1678,
+  "validation_pairs": 255,
+  "validation_accuracy": 0.8627450980392157,
+  "seed": 37,
+  "epochs": 3,
+  "device": "cuda",
+  "training_seconds": 343,
+  "split_groups": {
+    "test": [
+      "gutenberg_2554"
+    ],
+    "validation": [
+      "gutenberg_84"
+    ],
+    "train": [
+      "gutenberg_4650",
+      "gutenberg_5711",
+      "gutenberg_174",
+      "gutenberg_14155",
+      "gutenberg_2610",
+      "gutenberg_1342",
+      "gutenberg_1400"
+    ]
+  },
+  "held_out_test_examples": 70,
+  "test_used_for_training": false,
+  "held_out_test": {
+    "base": {
+      "examples": 70,
+      "hit_at_1": 0.7857142857142857,
+      "mrr": 0.8702380952380954
+    },
+    "trained": {
+      "examples": 70,
+      "hit_at_1": 0.9142857142857143,
+      "mrr": 0.9488095238095239
+    }
+  },
+  "synthetic_examples": 555,
+  "reviewed_examples": 0
+}

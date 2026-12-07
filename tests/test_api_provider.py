@@ -72,4 +72,53 @@ def test_without_a_key_no_api_is_offered(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     assert ApiSettings.from_env() is None
     monkeypatch.setenv("LLM_API_KEY", "k")
+    monkeypatch.delenv("LLM_API_BASE_URL", raising=False)  # a local .env may name another API
     assert ApiSettings.from_env().host == "api.mistral.ai"
+
+
+def test_reasoning_models_get_room_to_think_before_answering():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "[1, 2]"}}]})
+
+    settings = ApiSettings(base_url="https://api.example.test/v1", api_key="k", model="gpt-oss",
+                           reasoning_effort="low", reasoning_reserve=1024)
+    provider = ApiProvider(settings, client=httpx.Client(transport=httpx.MockTransport(handler)))
+    provider.chat(model="m", messages=[{"role": "user", "content": "rank"}], options={"num_predict": 80})
+
+    # An 80-token ranking budget would be eaten by hidden reasoning.
+    assert seen["body"]["reasoning_effort"] == "low"
+    assert seen["body"]["max_tokens"] == 80 + 1024
+
+
+def test_rate_limits_are_retried_as_the_provider_asks(monkeypatch):
+    calls = []
+    monkeypatch.setattr("llm.api_provider.time.sleep", lambda seconds: calls.append(("sleep", seconds)))
+
+    def handler(request):
+        calls.append("call")
+        if calls.count("call") < 3:
+            return httpx.Response(429, headers={"retry-after": "0.7"}, json={"error": "slow down"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    response = _provider(handler).chat(model="m", messages=[{"role": "user", "content": "x"}])
+
+    assert response["message"]["content"] == "ok"
+    assert calls == ["call", ("sleep", 0.7), "call", ("sleep", 0.7), "call"]
+
+
+def test_persistent_rate_limit_gives_up_with_a_clear_message(monkeypatch):
+    monkeypatch.setattr("llm.api_provider.time.sleep", lambda seconds: None)
+    provider = _provider(lambda request: httpx.Response(429, headers={"retry-after": "1"}))
+    with pytest.raises(RuntimeError, match="limite"):
+        provider.chat(model="m", messages=[{"role": "user", "content": "x"}])
+
+
+def test_settings_read_reasoning_options_from_env(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "k")
+    monkeypatch.setenv("LLM_API_REASONING_EFFORT", "LOW")
+    monkeypatch.setenv("LLM_API_REASONING_RESERVE", "512")
+    settings = ApiSettings.from_env()
+    assert settings.reasoning_effort == "low" and settings.reasoning_reserve == 512

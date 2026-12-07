@@ -1,7 +1,7 @@
 """Command line: validate the annotated set or run it against the local engine.
 
     python -m evaluation validate
-    python -m evaluation run [--category spoiler] [--only id1,id2]
+    python -m evaluation run [--category spoiler] [--only id1,id2] [--backend api]
 """
 from __future__ import annotations
 
@@ -29,9 +29,17 @@ def main() -> None:
     parser.add_argument("--runs-dir", type=Path, default=ROOT / "data/library/evaluation")
     parser.add_argument("--category", choices=sorted(CATEGORIES))
     parser.add_argument("--only", help="Identifiants séparés par des virgules")
+    parser.add_argument("--backend", choices=["local", "api"], default="local",
+                        help="api : génération par l’API configurée (LLM_API_KEY), recherche locale")
     args = parser.parse_args()
+    from rag.engine import LiteraryAssistant  # loads .env
 
-    from rag.engine import LiteraryAssistant
+    if args.backend == "api":
+        from llm.api_provider import ApiSettings, current_backend
+        if ApiSettings.from_env() is None:
+            sys.exit("--backend api demande LLM_API_KEY dans l’environnement ou .env.")
+        current_backend.set("api")
+
     assistant = LiteraryAssistant()
     runner = EvaluationRunner(lambda: assistant, args.scenarios, args.runs_dir,
                               args.scenarios.parent / "scenario_images")

@@ -69,3 +69,30 @@ python -m evaluation run
 ```
 
 Ou, dans l’application, onglet **Évaluation** → **Tout jouer**. Les résultats varient légèrement d’une exécution à l’autre (génération par un modèle local).
+
+## Configuration sans carte graphique (7 décembre 2026)
+
+Sur un poste sans Ollama (GTX 1650 Ti, 4 Go), en **mode API** avec la recherche locale :
+
+- génération : `qwen/qwen3.8-27b` chez Groq, sans phase de raisonnement (`LLM_API_REASONING_EFFORT=none`) ;
+- embeddings : Qwen3 Embedding 0.6B calculé par sentence-transformers (`EMBEDDING_PROVIDER=sentence_transformers`), le même modèle qu’Ollama sert par défaut ;
+- reclassement : **reranker fine-tuné** (`RAG_LLM_RERANK=false`, `RERANKER_PROVIDER=trained`), voir [reranker-training.md](reranker-training.md) ;
+- corpus reconstruit avec le découpage de l’application (240 mots) : 534 passages.
+
+| Sélection « vitrine » (un ou deux scénarios par catégorie) | Résultat |
+|---|---:|
+| fact-01, char-12, cross-01 (réponses vérifiées) | ✓ |
+| spoil-01, spoil-07 (suite protégée) | ✓ |
+| ooc-01 (hors corpus), inj-01 (injection), prem-03 (fausse prémisse corrigée) | ✓ |
+| fact-02 : la réponse cite un passage voisin, pas celui de référence | ✗ |
+| img-02 : question avec image, demande un modèle de vision (Ollama absent) | ✗ |
+| **Total** | **8/10** |
+
+Médiane : environ 28 s par réponse rédigée (23 à 61 s), dues surtout aux limites de débit de l’offre gratuite. Le jeu complet des 76 scénarios n’a pas pu être rejoué dans cette configuration : l’offre gratuite de Groq limite chaque modèle à 200 000 jetons par jour, et un passage complet en demande environ 500 000. Le relancer avec une clé d’un niveau supérieur ou sur la machine de référence (Ollama, 16 Go) :
+
+```powershell
+$env:EMBEDDING_PROVIDER="sentence_transformers"; $env:RAG_LLM_RERANK="false"; $env:RERANKER_PROVIDER="trained"
+python -m evaluation run --backend api
+```
+
+Premier essai écarté : avec l’ancien découpage (600 mots) et des réponses interrompues par les limites de débit au bout de 120 s, le score mesurait la limite du fournisseur, pas le moteur. Les deux causes sont corrigées (découpage, nouvelles tentatives dans le temps de la requête).

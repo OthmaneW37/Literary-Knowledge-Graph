@@ -18,7 +18,7 @@ from .graph_retriever import (
 
 from .lexical_retriever import LexicalRetriever
 from .semantic_retriever import SemanticRetriever
-from .reranker import diversify
+from .reranker import balance_works, diversify
 from .spoiler_policy import SpoilerPolicy
 
 from .query_analyzer import (
@@ -119,6 +119,14 @@ class HybridRetriever:
         # -----------------------------------
 
         depth = top_k * 2
+        # A learned cross-encoder ranks a wider pool, like the LLM reranker;
+        # the default path keeps the depth measured on the benchmark.
+        learned_pool = 0
+        if self.rerank and self.llm_reranker is None and (
+                self.learned_reranker is not None
+                or os.getenv("RERANKER_PROVIDER", "diversify").casefold() in {"cross_encoder", "trained"}):
+            learned_pool = max(top_k, int(os.getenv("RERANKER_CANDIDATES", "20")))
+            depth = max(depth, learned_pool)
         lexical_passages: list[Passage] = []
 
         if analysis.use_lexical:
@@ -184,7 +192,7 @@ class HybridRetriever:
             else:
                 passages = self._fuse_rankings(
                     [lexical_passages, semantic_passages, expanded_lexical, *extra_semantic],
-                    top_k * 2 if self.rerank else top_k,
+                    learned_pool or (top_k * 2 if self.rerank else top_k),
                 )
             # The targeted rules below (profession, introductions, openings)
             # apply after either reranker.
@@ -204,7 +212,10 @@ class HybridRetriever:
                         logging.getLogger(__name__).warning("Learned reranker unavailable; using local diversification: %s", exc)
                 if reranker is not None:
                     try:
-                        passages = reranker.rerank(question, passages, top_k)
+                        ranked = reranker.rerank(question, passages, len(passages))
+                        # Same near-duplicate penalty as the default path, then
+                        # one place per selected book when comparing books.
+                        passages = balance_works(diversify(ranked, len(ranked)), top_k, work_ids)
                     except Exception as exc:
                         logging.getLogger(__name__).warning("Reranker failed; using local diversification: %s", exc)
                         passages = diversify(passages, top_k)

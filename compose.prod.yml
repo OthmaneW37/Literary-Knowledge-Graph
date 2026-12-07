@@ -1,0 +1,38 @@
+# Production profile for a publishing house server.
+#   docker compose --env-file .env -f compose.prod.yml up --build -d
+# Generation: the local Ollama model (default) or, if LLM_API_KEY is set, the
+# hosted API chosen per request. Search, embeddings and reranking stay local.
+services:
+  narrativelens:
+    build:
+      context: .
+      args:
+        WITH_RERANKER: "1"
+    ports:
+      - "${NARRATIVELENS_BIND:-127.0.0.1}:8000:8000"
+    env_file: .env
+    environment:
+      OLLAMA_HOST: "${OLLAMA_HOST_DOCKER:-http://host.docker.internal:11434}"
+      MCP_TRANSPORT: stdio
+      AUTH_ENABLED: "true"
+      AUTH_OPEN_REGISTRATION: "${AUTH_OPEN_REGISTRATION:-false}"
+      JWT_SECRET: "${JWT_SECRET:?Définir JWT_SECRET (32 caractères aléatoires minimum) dans .env}"
+      APPROVAL_SECRET: "${APPROVAL_SECRET:?Définir APPROVAL_SECRET dans .env}"
+      RERANKER_PROVIDER: "${RERANKER_PROVIDER:-trained}"
+      RERANKER_PATH: /app/models/reranker
+      MAX_MODEL_CALLS_PER_REQUEST: "${MAX_MODEL_CALLS_PER_REQUEST:-10}"
+      REQUEST_TIMEOUT_SECONDS: "${REQUEST_TIMEOUT_SECONDS:-120}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}

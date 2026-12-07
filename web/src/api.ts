@@ -69,7 +69,8 @@ export type EvalRun = {run_id:string;started_at:string;finished_at:string;state:
 export type EvalProgress = {state:'idle'|'running'|'done'|'cancelled'|'failed';run_id?:string;done?:number;total?:number;passed?:number;current?:string|null;error?:string}
 export type OpenJob = {job_id:string;provider_id:number|string;provider:'gutenberg'|'wikisource';title:string;state:'queued'|'downloading'|'indexing'|'ready'|'done'|'failed';stage:string;work_id:string|null;already_installed:boolean;embedded:number;to_embed:number;error:string|null;warning:string|null}
 export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[];anna_url:string}
-export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; auth_enabled?:boolean; api?: {model:string;host:string}|null}
+export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null}
+export type Account = {username:string; role:'admin'|'user'; disabled:boolean; created_at?:number|null}
 const API = '/api'
 
 export class ApiError extends Error { constructor(message:string, public status:number) { super(message) } }
@@ -108,6 +109,10 @@ export const api = {
   attachBookMetadata:(id:string,book:Pick<DiscoveredBook,'provider'|'provider_id'>)=>request<{saved:boolean}>(`/books/${encodeURIComponent(id)}/metadata`,json(book)),
   login: (username:string,password:string) => request<{access_token:string;token_type:string}>('/auth/login',json({username,password})),
   register: (username:string,password:string) => request<{created:boolean}>('/auth/register',json({username,password})),
+  me: () => request<{username:string;role:'admin'|'user';auth_enabled:boolean}>('/auth/me'),
+  users: () => request<{users:Account[];auth_enabled:boolean}>('/admin/users'),
+  createUser: (data:{username:string;password:string;role:'admin'|'user'}) => request<{created:boolean;role:string}>('/admin/users',json(data)),
+  updateUser: (username:string,data:{role?:'admin'|'user';disabled?:boolean;password?:string}) => request<Account>(`/admin/users/${encodeURIComponent(username)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),
   library: () => request<{works: Book[]; model: string; embedding_model: string; stats: Record<string, number>; progress: Record<string, number>; max_upload_bytes: number}>('/library'),
   chat: (data: {question: string; work_ids: string[]; top_k: number; max_chapter: number | null; mode: string; history: {role: string; content: string}[]; conversation_id: string | null}) => request<Message & {conversation_id: string}>('/chat', json(data)),
   multimodalChat: (data: {question:string;work_ids:string[];top_k:number;max_chapter:number|null;mode:string;file:File|null;history:{role:string;content:string}[];conversation_id:string|null}) => {

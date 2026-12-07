@@ -1,6 +1,7 @@
 """Run scenarios through the same workflow as the chat and keep a run history."""
 from __future__ import annotations
 
+import contextvars
 import logging
 import threading
 from datetime import datetime, timezone
@@ -122,7 +123,9 @@ class EvaluationRunner:
             run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:6]
             self.progress = {"state": "running", "run_id": run_id, "done": 0, "total": len(scenarios),
                              "passed": 0, "current": scenarios[0].id, "results": []}
-        threading.Thread(target=self._run_all, args=(run_id, scenarios), daemon=True).start()
+        # The context carries the per-request model choice (local or API).
+        context = contextvars.copy_context()
+        threading.Thread(target=context.run, args=(self._run_all, run_id, scenarios), daemon=True).start()
         return self.status()
 
     def cancel(self) -> dict:

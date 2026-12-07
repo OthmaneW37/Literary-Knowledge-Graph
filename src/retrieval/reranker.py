@@ -24,3 +24,21 @@ def diversify(passages: list[Passage], top_k: int) -> list[Passage]:
         selected.append(best[1])
         selected_terms.append(set(tokenize(best[1].text)))
     return selected
+
+
+def balance_works(passages: list[Passage], top_k: int, work_ids: list[str] | None) -> list[Passage]:
+    """Keep the ranking, but give each selected book its best passage first.
+
+    A comparison between books needs evidence from each of them; a single
+    reranker score would otherwise fill the context with the wordier book.
+    """
+    present = list(dict.fromkeys(p.work_id for p in passages))
+    wanted = [w for w in (work_ids or []) if w in present]
+    if len(wanted) < 2:
+        return passages[:top_k]
+    firsts = [next(p for p in passages if p.work_id == work) for work in wanted][:top_k]
+    chosen = {id(p) for p in firsts}
+    rest = [p for p in passages if id(p) not in chosen]
+    selected = firsts + rest[:top_k - len(firsts)]
+    order = {id(p): i for i, p in enumerate(passages)}
+    return sorted(selected, key=lambda p: order[id(p)])

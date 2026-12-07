@@ -127,6 +127,16 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class NewUserRequest(Credentials):
+    role: Literal["admin", "user"] = "user"
+
+
+class UserUpdateRequest(BaseModel):
+    role: Literal["admin", "user"] | None = None
+    disabled: bool | None = None
+    password: str | None = Field(default=None, min_length=1, max_length=256)
+
+
 class AnnotationPrepareRequest(BaseModel):
     work_id: str
     chapter: int = Field(ge=1)
@@ -334,8 +344,16 @@ def _auth_service() -> AuthService:
     return AuthService(PROJECT_ROOT / "data/library/users.json", secret)
 
 
+def _auth_enabled() -> bool:
+    return os.getenv("AUTH_ENABLED", "false").casefold() in {"1", "true", "yes"}
+
+
+def _registration_open() -> bool:
+    return os.getenv("AUTH_OPEN_REGISTRATION", "false").casefold() in {"1", "true", "yes"}
+
+
 def current_user_id(authorization: Annotated[str | None, Header()] = None) -> str:
-    if os.getenv("AUTH_ENABLED", "false").casefold() not in {"1", "true", "yes"}:
+    if not _auth_enabled():
         return "local"
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Authentification requise.")
@@ -343,6 +361,25 @@ def current_user_id(authorization: Annotated[str | None, Header()] = None) -> st
         return _auth_service().verify(authorization[7:].strip())
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+
+def is_admin(user_id: str) -> bool:
+    # Without accounts, the single local user administers the installation.
+    return user_id == "local" or _auth_service().role(user_id) == "admin"
+
+
+def current_admin(user_id: str = Depends(current_user_id)) -> str:
+    if not is_admin(user_id):
+        raise HTTPException(status_code=403, detail="Réservé aux administrateurs.")
+    return user_id
+
+
+def _may_manage_book(user_id: str, work_id: str) -> bool:
+    """Archive or reindex: an administrator, or the owner of a private manuscript."""
+    if is_admin(user_id):
+        return True
+    rule = BookAccess(PROJECT_ROOT / 'data').rule(work_id)
+    return bool(rule and rule.get("owner") == user_id)
 
 
 def _conversation_store(user_id: str) -> ConversationStore:
@@ -562,19 +599,35 @@ def health() -> dict:
         remote = getattr(getattr(assistant, "llm", None), "remote", None)
         api_info = {"model": remote.model, "host": remote.settings.host} if remote else None
         return {"ok": True, "model": assistant.model, "ollama": ollama_ok, "neo4j": graph_ok, "api": api_info,
-                "auth_enabled": os.getenv("AUTH_ENABLED", "false").casefold() in {"1", "true", "yes"}}
+                **_auth_status()}
     except Exception:
-        return {"ok": False, "ollama": False, "neo4j": False,
-                "auth_enabled": os.getenv("AUTH_ENABLED", "false").casefold() in {"1", "true", "yes"}}
+        return {"ok": False, "ollama": False, "neo4j": False, **_auth_status()}
+
+
+def _auth_status() -> dict:
+    if not _auth_enabled():
+        return {"auth_enabled": False, "registration_open": False}
+    try:
+        first_account = not _auth_service().has_users()
+    except HTTPException:
+        first_account = False
+    return {"auth_enabled": True, "registration_open": first_account or _registration_open()}
 
 
 @api.post("/api/auth/register")
 def register(request: Credentials) -> dict:
-    if os.getenv("AUTH_ENABLED", "false").casefold() not in {"1", "true", "yes"}:
+    """Self-registration: the first account (it becomes administrator), then
+    only when AUTH_OPEN_REGISTRATION=true. Otherwise an administrator creates
+    accounts from the Users page."""
+    if not _auth_enabled():
         raise HTTPException(status_code=409, detail="L’authentification n’est pas activée.")
+    service = _auth_service()
+    if service.has_users() and not _registration_open():
+        raise HTTPException(status_code=403, detail="Les comptes sont créés par un administrateur.")
     try:
-        _auth_service().register(request.username, request.password)
-        return {"created": True}
+        role = service.register(request.username, request.password)
+        logging.info("Account created: %s (%s)", request.username.strip().casefold(), role)
+        return {"created": True, "role": role}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -583,8 +636,52 @@ def register(request: Credentials) -> dict:
 def login(request: Credentials) -> dict:
     try:
         return {"access_token": _auth_service().login(request.username, request.password), "token_type": "bearer"}
+    except PermissionError as exc:
+        logging.warning("Login refused for %s: %s", request.username.strip().casefold(), exc)
+        raise HTTPException(status_code=429 if "tentatives" in str(exc) else 403, detail=str(exc)) from exc
     except ValueError as exc:
+        logging.info("Failed login for %s", request.username.strip().casefold())
         raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+
+@api.get("/api/auth/me")
+def me(user_id: str = Depends(current_user_id)) -> dict:
+    return {"username": user_id, "role": "admin" if is_admin(user_id) else "user", "auth_enabled": _auth_enabled()}
+
+
+@api.get("/api/admin/users")
+def list_users(admin: str = Depends(current_admin)) -> dict:
+    if not _auth_enabled():
+        return {"users": [], "auth_enabled": False}
+    return {"users": _auth_service().list_users(), "auth_enabled": True}
+
+
+@api.post("/api/admin/users")
+def create_user(request: NewUserRequest, admin: str = Depends(current_admin)) -> dict:
+    if not _auth_enabled():
+        raise HTTPException(status_code=409, detail="L’authentification n’est pas activée.")
+    try:
+        role = _auth_service().register(request.username, request.password, role=request.role)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    logging.info("Account %s (%s) created by %s", request.username.strip().casefold(), role, admin)
+    return {"created": True, "username": request.username.strip().casefold(), "role": role}
+
+
+@api.patch("/api/admin/users/{username}")
+def update_user(username: str, request: UserUpdateRequest, admin: str = Depends(current_admin)) -> dict:
+    if not _auth_enabled():
+        raise HTTPException(status_code=409, detail="L’authentification n’est pas activée.")
+    try:
+        result = _auth_service().update_user(username, role=request.role, disabled=request.disabled,
+                                             password=request.password, acting=admin)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Compte introuvable.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    logging.info("Account %s updated by %s: role=%s disabled=%s password_reset=%s",
+                 username, admin, result["role"], result["disabled"], request.password is not None)
+    return result
 
 
 @api.get("/api/library")
@@ -1130,6 +1227,8 @@ def upload_book(
 def archive_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
     assistant = assistant_or_503()
     ensure_work_ids([work_id], assistant, user_id)
+    if not _may_manage_book(user_id, work_id):
+        raise HTTPException(status_code=403, detail="Seul un administrateur ou le déposant peut archiver ce livre.")
     library.set_archived(work_id, True)
     get_assistant.cache_clear()
     return {"archived": True}
@@ -1137,7 +1236,7 @@ def archive_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
 
 @api.post("/api/library/restore/{work_id}", dependencies=[Depends(current_user_id)])
 def restore_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
-    if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id):
+    if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id) or not _may_manage_book(user_id, work_id):
         raise HTTPException(status_code=403, detail='Accès à ce livre non autorisé.')
     try:
         library.set_archived(work_id, False)
@@ -1149,7 +1248,7 @@ def restore_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
 
 @api.post("/api/library/reindex/{work_id}", dependencies=[Depends(current_user_id)])
 def reindex_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
-    if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id):
+    if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id) or not _may_manage_book(user_id, work_id):
         raise HTTPException(status_code=403, detail='Accès à ce livre non autorisé.')
     try:
         installed = library.reindex(work_id)
@@ -1327,7 +1426,7 @@ def run_evaluation_scenario(scenario_id: str, user_id: str = Depends(current_use
 
 
 @api.post("/api/evaluation/runs")
-def start_evaluation_run(request: EvaluationRunRequest, user_id: str = Depends(current_user_id)) -> dict:
+def start_evaluation_run(request: EvaluationRunRequest, user_id: str = Depends(current_admin)) -> dict:
     works = set(assistant_or_503().index.works)
     ids = [s.id for s in evaluation.scenarios()
            if set(s.work_ids) <= works and (not request.scenario_ids or s.id in request.scenario_ids)]
@@ -1347,7 +1446,7 @@ def evaluation_progress(user_id: str = Depends(current_user_id)) -> dict:
 
 
 @api.post("/api/evaluation/runs/cancel")
-def cancel_evaluation_run(user_id: str = Depends(current_user_id)) -> dict:
+def cancel_evaluation_run(user_id: str = Depends(current_admin)) -> dict:
     return evaluation.cancel()
 
 

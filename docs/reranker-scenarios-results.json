@@ -1,0 +1,54 @@
+{
+  "top_k": 4,
+  "expansion": false,
+  "results": [
+    {
+      "system": "diversify",
+      "label": "Diversification (défaut)",
+      "scenarios": 41,
+      "hit_at_4": 0.43902439024390244,
+      "hit_at_1": 0.2926829268292683,
+      "mrr_at_4": 0.3475609756097561,
+      "by_category": {
+        "characters": "7/14",
+        "cross_work": "2/4",
+        "facts": "7/20",
+        "injection": "1/1",
+        "spoiler": "1/2"
+      },
+      "ms_per_question": 638
+    },
+    {
+      "system": "cross_encoder",
+      "label": "Cross-encoder de base",
+      "scenarios": 41,
+      "hit_at_4": 0.6097560975609756,
+      "hit_at_1": 0.3902439024390244,
+      "mrr_at_4": 0.47154471544715443,
+      "by_category": {
+        "characters": "11/14",
+        "cross_work": "1/4",
+        "facts": "11/20",
+        "injection": "1/1",
+        "spoiler": "1/2"
+      },
+      "ms_per_question": 815
+    },
+    {
+      "system": "trained",
+      "label": "Cross-encoder fine-tuné",
+      "scenarios": 41,
+      "hit_at_4": 0.6341463414634146,
+      "hit_at_1": 0.4634146341463415,
+      "mrr_at_4": 0.5182926829268293,
+      "by_category": {
+        "characters": "10/14",
+        "cross_work": "1/4",
+        "facts": "13/20",
+        "injection": "1/1",
+        "spoiler": "1/2"
+      },
+      "ms_per_question": 791
+    }
+  ]
+}

@@ -691,3 +691,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .page-wrap { padding: 0; }
   .report-section { break-inside: avoid-page; }
 }
+
+/* Users (administration) */
+.users-page { display: grid; gap: 24px; max-width: 980px; }
+.user-form { display: grid; gap: 8px; max-width: 420px; padding: 20px; border: 1px solid var(--line, #ddd6c8); border-radius: 12px; background: var(--paper, #fffdf8); }
+.user-form h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.users-table { width: 100%; border-collapse: collapse; }
+.users-table th, .users-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line, #ddd6c8); vertical-align: middle; }
+.users-table th { font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.users-table .button-row { gap: 12px; }
+.user-disabled td:first-child { text-decoration: line-through; opacity: .6; }
+.auth-hint { font-size: .85rem; opacity: .75; margin: 4px 0 0; }
+.user-form input, .user-form select, .users-table select { width: 100%; padding: 9px 10px; border: 1px solid #d0dad3; border-radius: 7px; background: #fff; font: inherit; }
+.users-table select { width: auto; padding: 6px 8px; }
+.user-form button { margin-top: 10px; }

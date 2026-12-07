@@ -4,16 +4,17 @@ import { api, ApiError, getModelBackend, setModelBackend, type Health, type Mode
 import { GraphCanvas } from './GraphCanvas'
 import { BookImport } from './BookImport'
 import { EvaluationPage } from './Evaluation'
+import { UsersPage } from './Users'
 import { ExplorePage } from './Explore'
 import { ReportPage } from './Report'
 import { jobKey } from './exploreSearch'
 import { TranslateButton } from './AnswerView'
 import { AnswerText, SourceList } from './AnswerView'
 
-type Section = 'Discussion' | 'Fiche éditoriale' | 'Explorer' | 'Bibliothèque' | 'Chapitres' | 'Recherche' | 'Personnages' | 'Graphe' | 'Évaluation' | 'Aperçu'
+type Section = 'Discussion' | 'Fiche éditoriale' | 'Explorer' | 'Bibliothèque' | 'Chapitres' | 'Recherche' | 'Personnages' | 'Graphe' | 'Évaluation' | 'Aperçu' | 'Utilisateurs'
 const sections: {id: Section; icon: string}[] = [
   {id:'Discussion',icon:'◉'}, {id:'Fiche éditoriale',icon:'❧'}, {id:'Explorer',icon:'✦'}, {id:'Bibliothèque',icon:'▤'}, {id:'Chapitres',icon:'☷'},
-  {id:'Recherche',icon:'⌕'}, {id:'Personnages',icon:'♙'}, {id:'Graphe',icon:'⌘'}, {id:'Évaluation',icon:'✓'}, {id:'Aperçu',icon:'◷'},
+  {id:'Recherche',icon:'⌕'}, {id:'Personnages',icon:'♙'}, {id:'Graphe',icon:'⌘'}, {id:'Évaluation',icon:'✓'}, {id:'Aperçu',icon:'◷'}, {id:'Utilisateurs',icon:'⚇'},
 ]
 const answerBadges: Record<string,string> = {spoiler_guarded:'🛡 Suite protégée',premise_rejected:'⚠ Prémisse corrigée',quoted:'❝ Citation exacte',fallback:'Pas de réponse vérifiée',abstained:'Sans preuve'}
 const modes: Record<string,string> = {Question:'Ask',Expliquer:'Explain',Analyser:'Analyze',Résumer:'Summarize',Personnages:'Characters',"Citations et recherche":'Quotes / Search',Comparer:'Compare'}
@@ -66,6 +67,7 @@ function App() {
   const [authEnabled, setAuthEnabled] = useState(false)
   const [authReady, setAuthReady] = useState(false)
   const [authMode, setAuthMode] = useState<'login'|'register'>('login')
+  const [account, setAccount] = useState<{username:string;role:'admin'|'user'}|null>(null)
   const [authUser, setAuthUser] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authenticated, setAuthenticated] = useState(!!localStorage.getItem('narrativelens:token'))
@@ -89,9 +91,14 @@ function App() {
     setLibraryReady(true)
   }, [])
   useEffect(() => {
-    api.health().then(result=>{setAuthEnabled(!!result.auth_enabled);setHealth(result);setAuthReady(true)}).catch(()=>setAuthReady(true))
-    refreshLibrary().catch(e=>{if(e instanceof ApiError&&e.status===401){localStorage.removeItem('narrativelens:token');setAuthenticated(false);setAuthEnabled(true);setAuthReady(true)}else setError(e.message)})
+    api.health().then(result=>{setAuthEnabled(!!result.auth_enabled);setHealth(result);setAuthReady(true);if(!result.registration_open)setAuthMode('login')}).catch(()=>setAuthReady(true))
+    refreshLibrary().catch(e=>{if(e instanceof ApiError&&e.status===401){localStorage.removeItem('narrativelens:token');setAuthenticated(false);setAuthEnabled(true)}else setError(e.message)})
   }, [refreshLibrary])
+  useEffect(() => {
+    if(authEnabled&&!authenticated){setAccount(null);return}
+    api.me().then(result=>setAccount({username:result.username,role:result.role})).catch(()=>setAccount(null))
+  }, [authEnabled, authenticated])
+  const visibleSections = sections.filter(item=>item.id!=='Utilisateurs'||(authEnabled&&account?.role==='admin'))
   useEffect(() => { if(libraryReady)localStorage.setItem('literary:selected', JSON.stringify(selected)) }, [selected,libraryReady])
 
   const selectedBooks = useMemo(() => library.filter(book => selected.includes(book.id)), [library,selected])
@@ -227,7 +234,7 @@ function App() {
       const result=await api.login(authUser,authPassword);localStorage.setItem('narrativelens:token',result.access_token);setAuthenticated(true);await refreshLibrary()
     } catch(e) { setError((e as Error).message) }
   }
-  const logout = () => { localStorage.removeItem('narrativelens:token');setAuthenticated(false);setLibrary([]);setSelected([]);setMessages([]) }
+  const logout = () => { localStorage.removeItem('narrativelens:token');setAuthenticated(false);setAccount(null);setLibrary([]);setSelected([]);setMessages([]) }
   const prepareAnnotation = async () => {
     if(!annotationDraft)return
     try { const result=await api.prepareAnnotation({...annotationDraft,max_chapter:maxChapter});setPreparedAnnotation({approval_token:result.approval_token}) }
@@ -273,7 +280,7 @@ function App() {
           :'Confidentiel : tout reste sur cet appareil. Choisissez l’API si les réponses sont trop lentes.'}</p>
       </>:<div className="model-note"><span className="status-dot"/>Réponses locales avec <strong>{model||'Ollama'}</strong></div>}
       <div className="side-rule"/>
-      <nav className="side-nav" aria-label="Navigation principale">{sections.map(item=><button key={item.id} className={section===item.id?'nav-item nav-item--active':'nav-item'} onClick={()=>chooseSection(item.id)}><span className="nav-icon">{item.icon}</span>{item.id}</button>)}</nav>
+      <nav className="side-nav" aria-label="Navigation principale">{visibleSections.map(item=><button key={item.id} className={section===item.id?'nav-item nav-item--active':'nav-item'} onClick={()=>chooseSection(item.id)}><span className="nav-icon">{item.icon}</span>{item.id}</button>)}</nav>
       <div className="sidebar-bottom"><span className="privacy-mark">◈</span><span>{apiActive?`Génération confiée à ${health?.api?.host}.`:'Les manuscrits restent sur ce serveur.'}</span>{authEnabled&&authenticated&&<button className="text-button" onClick={logout}>Se déconnecter</button>}</div>
     </aside>
 
@@ -283,9 +290,10 @@ function App() {
         {error&&<div className="notice notice--error" role="alert"><span>!</span><p>{error}</p><button onClick={()=>setError('')} aria-label="Fermer">×</button></div>}
         {notice&&<div className="notice notice--success" role="status"><span>✓</span><p>{notice}</p><button onClick={()=>setNotice('')} aria-label="Fermer">×</button></div>}
         {section==='Évaluation'&&<EvaluationPage books={library}/>}
+        {section==='Utilisateurs'&&account?.role==='admin'&&<UsersPage me={account.username}/>}
         {selectedBooks.length>0&&section==='Fiche éditoriale'&&<ReportPage key={selected.join('|')} books={selectedBooks}/>}
         {section==='Explorer'&&<ExplorePage library={library} jobs={openJobs} onOpen={openBook} onRead={readBook} onImportFile={()=>setCatalogOpen(true)}/>}
-        {!selectedBooks.length&&section!=='Évaluation'&&section!=='Explorer'&&!(section==='Bibliothèque'&&library.length>0)&&<div className="empty-state"><div className="empty-ornament">✧</div><h1>Choisis un manuscrit pour commencer.</h1><p>Importe un manuscrit (EPUB, PDF, DOCX ou texte) : il est analysé sur ce serveur, sans être envoyé à un service extérieur. Les 75 000 livres du domaine public de l’onglet Explorer servent de corpus de démonstration.</p><div className="button-row empty-actions"><button className="primary-button" onClick={()=>setCatalogOpen(true)}>Importer un manuscrit</button><button className="secondary-button" onClick={()=>chooseSection('Explorer')}>Essayer avec un classique</button></div></div>}
+        {!selectedBooks.length&&section!=='Évaluation'&&section!=='Explorer'&&section!=='Utilisateurs'&&!(section==='Bibliothèque'&&library.length>0)&&<div className="empty-state"><div className="empty-ornament">✧</div><h1>Choisis un manuscrit pour commencer.</h1><p>Importe un manuscrit (EPUB, PDF, DOCX ou texte) : il est analysé sur ce serveur, sans être envoyé à un service extérieur. Les 75 000 livres du domaine public de l’onglet Explorer servent de corpus de démonstration.</p><div className="button-row empty-actions"><button className="primary-button" onClick={()=>setCatalogOpen(true)}>Importer un manuscrit</button><button className="secondary-button" onClick={()=>chooseSection('Explorer')}>Essayer avec un classique</button></div></div>}
         {selectedBooks.length>0&&section==='Discussion'&&<section className="chat-page">
           <div className="chat-heading"><div><div className="page-kicker">ESPACE DE LECTURE</div><h1>{activeBook?.title}</h1><p>{activeBook?.author}{selectedBooks.length>1?` et ${selectedBooks.length-1} autre(s) livre(s)`:''} · {activeBook?.passage_count.toLocaleString('fr-FR')} passages indexés</p></div><div className="chat-tools"><button className="secondary-button" onClick={newConversation}>＋ Nouvelle discussion</button><button className="icon-button bordered" title="Exporter en Markdown" aria-label="Exporter la discussion en Markdown" disabled={!messages.length} onClick={exportConversation}>⇩</button></div></div>
           <div className="chat-options"><label>Analyser <select value={topK} onChange={e=>setTopK(Number(e.target.value))}>{[3,4,5,6,7,8].map(k=><option key={k} value={k}>{k} passages</option>)}</select></label><div className="conversation-picker"><select value={conversationChoice} onChange={e=>loadConversation(e.target.value)} aria-label="Discussions enregistrées" disabled={loading}><option value="">Discussions enregistrées</option>{conversations.map(c=><option key={c.id} value={c.id}>{c.title} · {conversationDate(c.updated_at)}</option>)}</select>{conversationChoice&&<button className="text-button text-danger" onClick={()=>report(()=>api.archiveConversation(conversationChoice),()=>{conversationRun.current++;setMessages([]);setConversationId(null);setConversationChoice('');setConversations(current=>current.filter(c=>c.id!==conversationChoice))},'Discussion archivée.')}>Archiver</button>}</div></div>
@@ -309,7 +317,7 @@ function App() {
     </main>
     {mobileNav&&<button className="scrim" aria-label="Fermer la navigation" onClick={()=>setMobileNav(false)}/>}
     {annotationDraft&&<div className="modal-backdrop" role="presentation" onClick={e=>e.target===e.currentTarget&&(setAnnotationDraft(null),setPreparedAnnotation(null))}><section className="annotation-modal" role="dialog" aria-modal="true" aria-labelledby="annotation-title"><div className="modal-head"><div><div className="page-kicker">ANNOTATION PERSONNELLE</div><h2 id="annotation-title">Ajouter à mes notes</h2></div><button className="icon-button" onClick={()=>{setAnnotationDraft(null);setPreparedAnnotation(null)}} aria-label="Fermer">×</button></div><label className="field-label" htmlFor="annotation-text">Texte qui sera enregistré</label><textarea id="annotation-text" value={annotationDraft.text} onChange={e=>{setAnnotationDraft({...annotationDraft,text:e.target.value});setPreparedAnnotation(null)}} disabled={!!preparedAnnotation}/><p>Chapitre {annotationDraft.chapter} · Preuve : {annotationDraft.evidence_ids.join(', ')}</p>{preparedAnnotation?<><div className="annotation-exact"><strong>Prêt à enregistrer après confirmation</strong><p>{annotationDraft.text}</p></div><button className="primary-button" onClick={confirmAnnotation}>Confirmer et enregistrer</button></>:<button className="primary-button" onClick={prepareAnnotation} disabled={!annotationDraft.text.trim()}>Préparer l’annotation</button>}</section></div>}
-    {authReady&&authEnabled&&!authenticated&&<div className="auth-overlay"><form className="auth-card" onSubmit={e=>{e.preventDefault();authenticate()}}><div className="page-kicker">NARRATIVELENS</div><h1>{authMode==='login'?'Se connecter':'Créer un compte local'}</h1><p>Les conversations, la progression et les annotations restent séparées par compte.</p>{error&&<div className="notice notice--error" role="alert"><p>{error}</p></div>}<label className="field-label" htmlFor="auth-user">Nom d’utilisateur</label><input id="auth-user" autoComplete="username" value={authUser} onChange={e=>setAuthUser(e.target.value)}/><label className="field-label" htmlFor="auth-password">Mot de passe</label><input id="auth-password" type="password" autoComplete={authMode==='login'?'current-password':'new-password'} value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/><button className="primary-button" type="submit">{authMode==='login'?'Se connecter':'Créer le compte'}</button><button className="text-button" type="button" onClick={()=>setAuthMode(authMode==='login'?'register':'login')}>{authMode==='login'?'Créer un compte':'J’ai déjà un compte'}</button></form></div>}
+    {authReady&&authEnabled&&!authenticated&&<div className="auth-overlay"><form className="auth-card" onSubmit={e=>{e.preventDefault();authenticate()}}><div className="page-kicker">NARRATIVELENS</div><h1>{authMode==='login'?'Se connecter':'Créer un compte local'}</h1>{authMode==='register'&&health?.registration_open&&<p className="auth-hint">Le premier compte créé devient administrateur : il créera ensuite les comptes des lecteurs.</p>}<p>Les conversations, la progression et les annotations restent séparées par compte.</p>{error&&<div className="notice notice--error" role="alert"><p>{error}</p></div>}<label className="field-label" htmlFor="auth-user">Nom d’utilisateur</label><input id="auth-user" autoComplete="username" value={authUser} onChange={e=>setAuthUser(e.target.value)}/><label className="field-label" htmlFor="auth-password">Mot de passe</label><input id="auth-password" type="password" autoComplete={authMode==='login'?'current-password':'new-password'} value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/><button className="primary-button" type="submit">{authMode==='login'?'Se connecter':'Créer le compte'}</button>{(health?.registration_open||authMode==='register')&&<button className="text-button" type="button" onClick={()=>setAuthMode(authMode==='login'?'register':'login')}>{authMode==='login'?'Créer un compte':'J’ai déjà un compte'}</button>}{!health?.registration_open&&<p className="auth-hint">Pas de compte ? Demandez-le à l’administrateur de NarrativeLens.</p>}</form></div>}
     {catalogOpen&&<BookImport target={metadataTarget} onClose={()=>{setCatalogOpen(false);setMetadataTarget(null)}} onDone={async(id,message)=>{await refreshLibrary(id);setCatalogOpen(false);setMetadataTarget(null);setNotice(message);setSection('Bibliothèque')}}/>}
   </div>
 }

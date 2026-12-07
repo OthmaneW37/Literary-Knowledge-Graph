@@ -9,6 +9,7 @@ request budget.
 from __future__ import annotations
 
 import os
+import time
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
@@ -25,6 +26,12 @@ class ApiSettings:
     api_key: str
     model: str
     timeout_seconds: float = 120.0
+    # Reasoning models (gpt-oss, o-series, Qwen3 thinking...) spend tokens on
+    # hidden reasoning before the answer: the engine's small budgets (80 tokens
+    # for a ranking) would leave an empty answer. Empty effort = not sent.
+    reasoning_effort: str = ""
+    reasoning_reserve: int = 0
+    max_retries: int = 4
 
     @classmethod
     def from_env(cls) -> "ApiSettings | None":
@@ -36,6 +43,9 @@ class ApiSettings:
             api_key=key,
             model=os.getenv("LLM_API_MODEL", "mistral-small-latest").strip(),
             timeout_seconds=max(1.0, float(os.getenv("LLM_API_TIMEOUT_SECONDS", "120"))),
+            reasoning_effort=os.getenv("LLM_API_REASONING_EFFORT", "").strip().casefold(),
+            reasoning_reserve=max(0, int(os.getenv("LLM_API_REASONING_RESERVE", "1024") or 0)),
+            max_retries=max(0, int(os.getenv("LLM_API_MAX_RETRIES", "4") or 0)),
         )
 
     @property
@@ -64,6 +74,10 @@ class ApiProvider:
             body["temperature"] = options["temperature"]
         if options.get("num_predict"):
             body["max_tokens"] = options["num_predict"]
+        if self.settings.reasoning_effort:
+            body["reasoning_effort"] = self.settings.reasoning_effort
+            if "max_tokens" in body:
+                body["max_tokens"] += self.settings.reasoning_reserve
         fmt = kwargs.get("format")
         if isinstance(fmt, dict):
             body["response_format"] = {"type": "json_schema",
@@ -75,15 +89,27 @@ class ApiProvider:
     def chat(self, **kwargs: Any) -> dict:
         budget = consume("model")
         timeout = min(self.settings.timeout_seconds, budget.remaining()) if budget else self.settings.timeout_seconds
-        try:
-            response = self.client.post(
-                f"{self.settings.base_url}/chat/completions",
-                json=self.request_body(**kwargs),
-                headers={"Authorization": f"Bearer {self.settings.api_key}"},
-                timeout=timeout,
-            )
-        except httpx.HTTPError as exc:
-            raise RuntimeError(f"L’API {self.settings.host} est injoignable.") from exc
+        deadline = time.monotonic() + timeout
+        attempt = 0
+        while True:
+            try:
+                response = self.client.post(
+                    f"{self.settings.base_url}/chat/completions",
+                    json=self.request_body(**kwargs),
+                    headers={"Authorization": f"Bearer {self.settings.api_key}"},
+                    timeout=max(1.0, deadline - time.monotonic()),
+                )
+            except httpx.HTTPError as exc:
+                raise RuntimeError(f"L’API {self.settings.host} est injoignable.") from exc
+            # Rate limits are routine on shared plans: wait as the provider
+            # asks, within the request's remaining time, then give up clearly.
+            if response.status_code not in {429, 503} or attempt >= self.settings.max_retries:
+                break
+            wait = _retry_after(response, attempt)
+            if time.monotonic() + wait >= deadline:
+                break
+            attempt += 1
+            time.sleep(wait)
         if response.status_code in {401, 403}:
             raise RuntimeError("La clé d’API est refusée : vérifie LLM_API_KEY.")
         if response.status_code == 429:
@@ -95,6 +121,14 @@ class ApiProvider:
 
     def embed(self, **kwargs: Any) -> Any:
         raise RuntimeError("Les embeddings restent calculés par le modèle local.")
+
+
+def _retry_after(response: httpx.Response, attempt: int) -> float:
+    try:
+        wait = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        wait = 2.0 * (2 ** attempt)
+    return min(max(wait, 0.5), 30.0)
 
 
 class RoutedProvider:
