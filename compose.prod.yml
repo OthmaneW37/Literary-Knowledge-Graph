@@ -1,4 +1,4 @@
-# Production profile for a publishing house server.
+# Production profile for an independent bookshop (or editorial team) server.
 #   docker compose --env-file .env -f compose.prod.yml up --build -d
 # Generation: the local Ollama model (default) or, if LLM_API_KEY is set, the
 # hosted API chosen per request. Search, embeddings and reranking stay local.

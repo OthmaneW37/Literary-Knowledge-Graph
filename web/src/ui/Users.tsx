@@ -25,7 +25,7 @@ export function UsersPage({me}:{me:string}) {
   }
 
   return <section className="users-page">
-    <div className="page-title"><div><h1>Utilisateurs</h1><p>Les comptes des lecteurs de la maison. Un administrateur crée les comptes, attribue les rôles et désactive un accès sans supprimer ses données.</p></div></div>
+    <div className="page-title"><div><div className="page-kicker">ADMINISTRATION · ÉQUIPE &amp; ACCÈS</div><h1>Équipe de la librairie</h1><p>Les comptes des libraires et lecteurs. Un administrateur crée les accès, attribue les rôles et désactive un compte sans effacer ses fiches ni ses cartons.</p></div></div>
     {error&&<div className="notice notice--error" role="alert"><p>{error}</p></div>}
     {notice&&<div className="notice" role="status"><p>{notice}</p></div>}
     <form className="user-form" onSubmit={e=>{e.preventDefault();create()}}>

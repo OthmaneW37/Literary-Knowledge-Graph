@@ -1,4 +1,4 @@
-"""Editorial report on a manuscript, for a publisher's reading committee.
+"""Reading report on a press proof or manuscript, for a bookshop or editorial team.
 
 Each written section is an ordinary engine answer: its quotes are verified
 word for word and its claims audited, exactly like a chat answer. Figures
@@ -11,7 +11,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from storage.local import read_json, write_json
+from storage.local import locked_path, read_json, write_json
 
 from .overview import _mentions, main_characters
 
@@ -90,7 +90,9 @@ class ReportStore:
     def save_section(self, work_id: str, key: str, section: dict) -> dict:
         if key not in SECTIONS:
             raise ValueError("Section inconnue.")
-        record = self.load(work_id)
-        record["sections"][key] = {**section, "generated_at": datetime.now(timezone.utc).isoformat()}
-        write_json(self._path(work_id), {"work_id": work_id, **record})
-        return record
+        path = self._path(work_id)
+        with locked_path(path):
+            record = self.load(work_id)
+            record["sections"][key] = {**section, "generated_at": datetime.now(timezone.utc).isoformat()}
+            write_json(path, {"work_id": work_id, **record})
+            return record

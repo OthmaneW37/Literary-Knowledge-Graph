@@ -10,6 +10,7 @@ import sys
 import threading
 import httpx
 from dataclasses import asdict
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -34,7 +35,7 @@ from catalog.gutenberg_catalog import GutenbergCatalog  # noqa: E402
 from catalog.opener import BookOpener  # noqa: E402
 from catalog.wikisource import WikisourceCatalog  # noqa: E402
 from rag.engine import LiteraryAssistant  # noqa: E402
-from storage.local import ConversationStore, read_json, write_json  # noqa: E402
+from storage.local import ConversationStore, locked_path, read_json, write_json  # noqa: E402
 from retrieval.visual_retriever import LocalVisualIndex, MultimodalRetriever, TransformersClipProvider, VisualRecord  # noqa: E402
 from vision import VisionAnalyzer  # noqa: E402
 from vision.models import VisualObservation  # noqa: E402
@@ -52,6 +53,16 @@ from retrieval.spoiler_policy import SpoilerPolicy  # noqa: E402
 from workflows.narrative_graph import NarrativeWorkflow  # noqa: E402
 from rag.prompts import QA_PROMPT_VERSION  # noqa: E402
 from rag.report import SECTIONS as REPORT_SECTIONS, ReportStore, manuscript_stats  # noqa: E402
+from rag.bookseller import (  # noqa: E402
+    BooksellerStore,
+    INTERVIEW_QUESTION,
+    PITCH_QUESTION,
+    default_bookseller_record,
+    early_chapter_cap,
+    extract_opening_quotes,
+    recommend_books_for_customer,
+    work_quick_stats,
+)
 from graph.identities import CharacterIdentities  # noqa: E402
 from vision.ollama_vlm import PROMPT_VERSION as VISUAL_PROMPT_VERSION  # noqa: E402
 from evaluation import CATEGORIES as EVALUATION_CATEGORIES, EvaluationRunner, classify as classify_answer  # noqa: E402
@@ -241,8 +252,24 @@ discovery = BookDiscovery(catalog, wikisource=wikisource)
 library = LibraryImporter(PROJECT_ROOT / "data")
 
 
+@lru_cache(maxsize=4)
+def _visual_index_cached(processed_dir: str, fingerprint: tuple[tuple[str, int], ...]) -> LocalVisualIndex:
+    return LocalVisualIndex(Path(processed_dir))
+
+
+def _get_visual_index() -> LocalVisualIndex:
+    processed = PROJECT_ROOT / "data/processed"
+    fingerprint = (
+        tuple((p.name, p.stat().st_mtime_ns) for p in sorted(processed.glob("*.visuals.json")) if p.is_file())
+        if processed.is_dir()
+        else ()
+    )
+    return _visual_index_cached(str(processed.resolve()), fingerprint)
+
+
 def _reload_assistant() -> LiteraryAssistant:
     get_assistant.cache_clear()
+    _visual_index_cached.cache_clear()
     return get_assistant()
 
 
@@ -255,10 +282,13 @@ annotation_service = AnnotationService(PROJECT_ROOT / "data", os.getenv("APPROVA
 api = FastAPI(title="NarrativeLens API", version="2.0.0")
 
 
+_INFERENCE_SLOT = BoundedSemaphore(max(1, int(os.getenv('MAX_CONCURRENT_INFERENCE', '1'))))
+
+
 class InferenceGuard(BaseHTTPMiddleware):
     def __init__(self, app):
         super().__init__(app)
-        self.slot = BoundedSemaphore(max(1, int(os.getenv('MAX_CONCURRENT_INFERENCE', '1'))))
+        self.slot = _INFERENCE_SLOT
 
     async def dispatch(self, request, call_next):
         # Local model or hosted API, as chosen in the app for this request.
@@ -270,8 +300,12 @@ class InferenceGuard(BaseHTTPMiddleware):
 
     async def _bounded(self, request, call_next):
         path = request.url.path
-        bounded = path in {'/api/chat', '/api/chat/multimodal', '/api/catalog/discover', '/api/translate'} or path.startswith('/api/annotations') \
-            or (path.startswith('/api/evaluation/scenarios/') and path.endswith('/run'))             or (request.method == 'POST' and path.startswith('/api/books/') and '/report/' in path)
+        bounded = (
+            path in {'/api/chat', '/api/chat/multimodal', '/api/catalog/discover', '/api/translate'}
+            or path.startswith('/api/annotations')
+            or (path.startswith('/api/evaluation/scenarios/') and path.endswith('/run'))
+            or (request.method == 'POST' and path.startswith('/api/books/') and ('/report/' in path or '/bookseller/' in path))
+        )
         if not bounded:
             return await call_next(request)
         if not self.slot.acquire(blocking=False):
@@ -298,10 +332,15 @@ class InferenceGuard(BaseHTTPMiddleware):
 
 
 api.add_middleware(InferenceGuard)
+_CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    if origin.strip()
+]
 api.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_origins=_CORS_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -333,7 +372,9 @@ def ensure_work_ids(work_ids: list[str], assistant: LiteraryAssistant, user_id: 
     unknown = [work_id for work_id in work_ids if work_id not in assistant.index.works]
     if unknown:
         raise HTTPException(status_code=404, detail=f"Livre introuvable : {unknown[0]}")
-    if any(not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id) for work_id in work_ids):
+    access = BookAccess(PROJECT_ROOT / "data")
+    policy = access.read_policy()
+    if any(not access.allows(user_id, work_id, policy=policy) for work_id in work_ids):
         raise HTTPException(status_code=403, detail="Accès à ce livre non autorisé.")
 
 
@@ -394,6 +435,16 @@ def _progress_file(user_id: str) -> Path:
         return progress_path
     user_key = hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:24]
     return PROJECT_ROOT / "data/library/users" / user_key / "reading_progress.json"
+
+
+def _bookseller_store(user_id: str = "local") -> BooksellerStore:
+    """Shared bookshop shelf, table-card and press-proof state for the team.
+
+    Individual private manuscripts remain strictly isolated via BookAccess ACLs
+    before any read or write touches this store.
+    """
+    _ = user_id
+    return BooksellerStore(PROJECT_ROOT / "data/library/bookseller.json")
 
 
 def _reranker_version() -> str:
@@ -702,15 +753,22 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
     _warm_catalog()
     assistant = assistant_or_503()
     access = BookAccess(PROJECT_ROOT / "data")
+    policy = access.read_policy()
     records = {item.get("work_id"): item for item in library.records()}
     archived = library.archived_ids()
+    bookseller_records = _bookseller_store(user_id).all_records()
+
+    passages_by_work: dict[str, list] = {}
+    for passage in assistant.index.passages:
+        passages_by_work.setdefault(passage.work_id, []).append(passage)
+
     works = []
     for work_id, work in assistant.index.works.items():
-        if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id):
+        if not access.allows(user_id, work_id, policy=policy):
             continue
         record = records.get(work_id, {})
-        rule = access.rule(work_id) or {}
-        passages = [p for p in assistant.index.passages if p.work_id == work_id]
+        rule = access.rule(work_id, policy=policy) or {}
+        passages = passages_by_work.get(work_id, [])
         chapters = sorted({int(p.chapter) for p in passages if str(p.chapter).isdigit()})
         works.append({
             "id": work_id, "title": work.title, "author": work.author,
@@ -722,11 +780,12 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
             "first_publish_year": record.get("first_publish_year"),
             "confidential": rule.get("visibility") == "private", "is_owner": rule.get("owner") == user_id,
             "shared_with": list(rule.get("users", [])) if rule.get("owner") == user_id else [],
+            "bookseller": bookseller_records.get(work_id, default_bookseller_record()),
         })
     # Archived books are deliberately absent from the retrieval index, but must
     # stay discoverable in the library so they can be restored after a restart.
     for work_id in sorted(archived - set(assistant.index.works)):
-        if not BookAccess(PROJECT_ROOT / 'data').allows(user_id, work_id):
+        if not access.allows(user_id, work_id, policy=policy):
             continue
         record = records.get(work_id)
         if record:
@@ -738,8 +797,8 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
         "works": works,
         "model": assistant.model,
         "embedding_model": assistant.config.embedding_model,
-        "stats": {key: value for key, value in assistant.index.stats().items() if BookAccess(PROJECT_ROOT / 'data').allows(user_id, key)},
-        "progress": {key: value for key, value in read_json(_progress_file(user_id), {}).items() if BookAccess(PROJECT_ROOT / 'data').allows(user_id, key)},
+        "stats": {key: value for key, value in assistant.index.stats().items() if access.allows(user_id, key, policy=policy)},
+        "progress": {key: value for key, value in read_json(_progress_file(user_id), {}).items() if access.allows(user_id, key, policy=policy)},
         "supported_uploads": sorted(library.SUPPORTED_UPLOAD_SUFFIXES),
         "max_upload_bytes": library.MAX_UPLOAD_BYTES,
     }
@@ -906,9 +965,11 @@ def multimodal_chat(
 def get_visual(visual_id: str, user_id: str = Depends(current_user_id)):
     if not re.fullmatch(r"[a-f0-9]{20}", visual_id):
         raise HTTPException(status_code=404, detail="Visuel introuvable.")
-    visual_index = LocalVisualIndex(PROJECT_ROOT / "data/processed")
+    visual_index = _get_visual_index()
+    access = BookAccess(PROJECT_ROOT / "data")
+    policy = access.read_policy()
     record = next((item for item in visual_index.records if item.visual_id == visual_id
-                   and BookAccess(PROJECT_ROOT / 'data').allows(user_id, item.work_id)), None)
+                   and access.allows(user_id, item.work_id, policy=policy)), None)
     if record is None:
         raise HTTPException(status_code=404, detail="Visuel introuvable.")
     path = Path(record.local_path).resolve()
@@ -1273,15 +1334,10 @@ def reindex_book(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
 
 def _report(assistant: LiteraryAssistant, work_id: str) -> dict:
     passages = [p for p in assistant.index.passages if p.work_id == work_id]
-    clean = PROJECT_ROOT / "data/processed" / f"{work_id}.clean.txt"
     work = assistant.index.works[work_id]
-    try:
-        full_text = clean.read_text(encoding="utf-8") if clean.is_file() else None
-    except OSError:
-        full_text = None
     return {
         "work_id": work_id, "title": work.title, "author": work.author,
-        "stats": manuscript_stats(passages, full_text, work.language),
+        "stats": work_quick_stats(assistant, work_id, PROJECT_ROOT, passages=passages),
         "order": [{"key": key, "title": spec["title"]} for key, spec in REPORT_SECTIONS.items()],
         "sections": reports.load(work_id)["sections"],
     }
@@ -1317,6 +1373,196 @@ def generate_report_section(work_id: str, section: str, user_id: str = Depends(c
     return _report(assistant, work_id)
 
 
+class SelectedQuoteInput(BaseModel):
+    chunk_id: str = Field(default="", max_length=120)
+    text: str = Field(min_length=1, max_length=600)
+    chapter: int | str = 1
+
+
+class BooksellerUpdateRequest(BaseModel):
+    status: Literal["to_read", "reading", "favorite", "shelved"] | None = None
+    shelf: str | None = Field(default=None, max_length=80)
+    tags: list[str] | None = Field(default=None, max_length=8)
+    bookseller_name: str | None = Field(default=None, max_length=80)
+    note: str | None = Field(default=None, max_length=1200)
+    audience: str | None = Field(default=None, max_length=200)
+    selected_quote: SelectedQuoteInput | None = None
+
+
+class CounterRecommendRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=1000)
+    max_reading_minutes: int | None = Field(default=None, ge=15, le=3000)
+    only_favorites: bool = False
+    spoiler_safe: bool = True
+    use_model: bool = False
+
+
+def _bookseller_dossier(assistant: LiteraryAssistant, work_id: str, user_id: str) -> dict:
+    store = _bookseller_store(user_id)
+    passages = [p for p in assistant.index.passages if p.work_id == work_id]
+    work = assistant.index.works[work_id]
+    records = {item.get("work_id"): item for item in library.records()}
+    record = store.get(work_id)
+    opening_quotes = extract_opening_quotes(passages, limit=5)
+    if not record.get("selected_quote") and opening_quotes:
+        record = {**record, "selected_quote": opening_quotes[0]}
+    return {
+        "work_id": work_id,
+        "title": work.title,
+        "author": work.author,
+        "cover_url": records.get(work_id, {}).get("cover_url", ""),
+        "stats": work_quick_stats(assistant, work_id, PROJECT_ROOT, passages=passages),
+        "opening_quotes": opening_quotes,
+        "record": record,
+    }
+
+
+@api.get("/api/books/{work_id}/bookseller")
+def get_bookseller_dossier(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    return _bookseller_dossier(assistant, work_id, user_id)
+
+
+@api.put("/api/books/{work_id}/bookseller")
+def update_bookseller_dossier(work_id: str, request: BooksellerUpdateRequest, user_id: str = Depends(current_user_id)) -> dict:
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    patch = request.model_dump(exclude_unset=True)
+    try:
+        _bookseller_store(user_id).update(work_id, patch, updated_by=user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _bookseller_dossier(assistant, work_id, user_id)
+
+
+@api.post("/api/books/{work_id}/bookseller/pitch")
+def generate_bookseller_pitch(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
+    """Draft a spoiler-free bookseller table-card pitch from opening chapters."""
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    passages = [p for p in assistant.index.passages if p.work_id == work_id]
+    chapters = sorted({int(p.chapter) for p in passages if str(p.chapter).isdigit()})
+    cap = early_chapter_cap(chapters)
+    started = perf_counter()
+    answer = assistant.answer(PITCH_QUESTION, work_ids=[work_id], top_k=4, max_chapter=cap, mode="Summarize")
+    clean_pitch = re.sub(r"\s*\[[^\]]+\]", "", answer.text).strip()
+    if classify_answer(answer) != "fallback" and clean_pitch:
+        _bookseller_store(user_id).update(work_id, {"note": clean_pitch[:1200]}, updated_by=user_id)
+    dossier = _bookseller_dossier(assistant, work_id, user_id)
+    dossier["pitch_result"] = {
+        "content": answer.text,
+        "clean_text": clean_pitch,
+        "citations": cited_passages(answer),
+        "answer_kind": classify_answer(answer),
+        "elapsed_ms": round((perf_counter() - started) * 1000),
+        "model": model_label(assistant),
+    }
+    return dossier
+
+
+@api.post("/api/books/{work_id}/bookseller/interview")
+def generate_author_interview(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
+    """Generate citation-verified author interview questions for a bookstore event."""
+    assistant = assistant_or_503()
+    ensure_work_ids([work_id], assistant, user_id)
+    started = perf_counter()
+    answer = assistant.answer(INTERVIEW_QUESTION, work_ids=[work_id], top_k=6, mode="Analyze")
+    interview = {
+        "content": answer.text,
+        "citations": cited_passages(answer),
+        "answer_kind": classify_answer(answer),
+        "elapsed_ms": round((perf_counter() - started) * 1000),
+        "model": model_label(assistant),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    _bookseller_store(user_id).update(work_id, {"interview": interview}, updated_by=user_id)
+    return _bookseller_dossier(assistant, work_id, user_id)
+
+
+@api.post("/api/bookshop/recommend")
+def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(current_user_id)) -> dict:
+    """Recommend books across the active bookstore shelf for a customer's counter inquiry."""
+    assistant = assistant_or_503()
+    access = BookAccess(PROJECT_ROOT / "data")
+    policy = access.read_policy()
+    archived = library.archived_ids()
+    eligible = [
+        work_id for work_id in assistant.index.works
+        if work_id not in archived and access.allows(user_id, work_id, policy=policy)
+    ]
+    records_by_id = {item.get("work_id"): item for item in library.records()}
+    started = perf_counter()
+    matches = recommend_books_for_customer(
+        assistant,
+        PROJECT_ROOT,
+        _bookseller_store(user_id),
+        records_by_id,
+        eligible,
+        request.query.strip(),
+        max_reading_minutes=request.max_reading_minutes,
+        only_favorites=request.only_favorites,
+        spoiler_safe=request.spoiler_safe,
+        limit_books=4,
+    )
+    synthesis = None
+    if request.use_model and matches:
+        if not _INFERENCE_SLOT.acquire(blocking=False):
+            raise HTTPException(status_code=429, detail="Une demande est déjà en cours. Réessaie dans quelques instants.")
+        top_matches = matches[:3]
+        top_ids = [m["work_id"] for m in top_matches]
+        caps = [m["spoiler_cap"] for m in top_matches if m.get("spoiler_cap") is not None]
+        safe_cap = min(caps) if (request.spoiler_safe and caps) else None
+        spoiler_clause = (
+            " Sans jamais dévoiler la fin ni les événements tardifs de l’intrigue."
+            if request.spoiler_safe
+            else ""
+        )
+        prompt = (
+            f"Un client en librairie demande : « {request.query.strip()} ». "
+            "En t’appuyant sur les passages fournis, conseille le ou les titres les plus adaptés et explique pourquoi."
+            + spoiler_clause
+        )
+        budget = configured_budget()
+        token = current_budget.set(budget)
+        try:
+            answer = assistant.answer(
+                prompt,
+                work_ids=top_ids,
+                top_k=min(6, max(3, len(top_ids) * 2)),
+                max_chapter=safe_cap,
+                mode="Compare" if len(top_ids) > 1 else "Explain",
+            )
+            budget.remaining()
+            synthesis = {
+                "content": answer.text,
+                "citations": cited_passages(answer),
+                "answer_kind": classify_answer(answer),
+                "model": model_label(assistant),
+                "spoiler_cap": safe_cap,
+            }
+        except BudgetExceeded as exc:
+            raise HTTPException(status_code=504, detail=str(exc)) from exc
+        finally:
+            current_budget.reset(token)
+            _INFERENCE_SLOT.release()
+
+    serialized = [
+        {
+            **{k: v for k, v in item.items() if k != "passages"},
+            "passages": [passage_dict(p) for p in item["passages"]],
+        }
+        for item in matches
+    ]
+    return {
+        "query": request.query.strip(),
+        "total_eligible": len(eligible),
+        "elapsed_ms": round((perf_counter() - started) * 1000),
+        "recommendations": serialized,
+        "synthesis": synthesis,
+    }
+
+
 @api.post("/api/books/{work_id}/share")
 def share_book(work_id: str, request: ShareRequest, user_id: str = Depends(current_user_id)) -> dict:
     """Open a confidential manuscript to another member of the publishing house."""
@@ -1337,10 +1583,11 @@ def save_progress(request: ProgressRequest, user_id: str = Depends(current_user_
     assistant = assistant_or_503()
     ensure_work_ids(request.work_ids, assistant, user_id)
     target = _progress_file(user_id)
-    progress = read_json(target, {})
-    for work_id in request.work_ids:
-        progress[work_id] = request.chapter
-    write_json(target, progress)
+    with locked_path(target):
+        progress = read_json(target, {})
+        for work_id in request.work_ids:
+            progress[work_id] = request.chapter
+        write_json(target, progress)
     return {"progress": progress}
 
 

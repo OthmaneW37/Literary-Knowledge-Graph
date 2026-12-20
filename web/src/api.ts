@@ -1,9 +1,22 @@
+export type BooksellerStatus = 'to_read' | 'reading' | 'favorite' | 'shelved'
+export type SelectedQuote = { chunk_id: string; text: string; chapter: number | string }
+export type BooksellerInterview = {
+  content: string; citations: Passage[]; answer_kind: NonNullable<Message['answer_kind']>;
+  elapsed_ms: number; model: string; generated_at: string;
+}
+export type BooksellerMeta = {
+  status: BooksellerStatus; shelf: string; tags: string[];
+  bookseller_name: string; note: string; audience: string;
+  selected_quote: SelectedQuote | null; interview: BooksellerInterview | null;
+  updated_at: string; updated_by?: string;
+}
 export type Book = {
   id: string; title: string; author: string; language: string; passage_count: number;
   chapters: number[]; cover_url: string; source: string; archived: boolean;
   summary?:string; subjects?:string[]; first_publish_year?:number|null; cover_origin?:string;
   metadata_sources?:{source_name:string;source_url:string;retrieved_at?:string;summary?:string}[];
   confidential?:boolean; is_owner?:boolean; shared_with?:string[];
+  bookseller?: BooksellerMeta;
 }
 export type Passage = {
   work_id: string; work_title: string; author: string; chapter: number | string;
@@ -69,6 +82,25 @@ export type EvalRun = {run_id:string;started_at:string;finished_at:string;state:
 export type EvalProgress = {state:'idle'|'running'|'done'|'cancelled'|'failed';run_id?:string;done?:number;total?:number;passed?:number;current?:string|null;error?:string}
 export type OpenJob = {job_id:string;provider_id:number|string;provider:'gutenberg'|'wikisource';title:string;state:'queued'|'downloading'|'indexing'|'ready'|'done'|'failed';stage:string;work_id:string|null;already_installed:boolean;embedded:number;to_embed:number;error:string|null;warning:string|null}
 export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[];anna_url:string}
+export type BooksellerDossier = {
+  work_id: string; title: string; author: string; cover_url: string;
+  stats: Report['stats'];
+  opening_quotes: SelectedQuote[];
+  record: BooksellerMeta;
+  pitch_result?: { content: string; clean_text: string; citations: Passage[]; answer_kind: string; elapsed_ms: number; model: string };
+}
+export type CounterRecommendation = {
+  work_id: string; title: string; author: string; language: string; cover_url: string;
+  subjects: string[]; score: number; spoiler_cap: number | null;
+  stats: { words: number; reading_minutes: number; chapters: number; dialogue_share: number; sentence_words: number };
+  bookseller: BooksellerMeta;
+  passages: Passage[];
+}
+export type CounterRecommendResponse = {
+  query: string; total_eligible: number; elapsed_ms: number;
+  recommendations: CounterRecommendation[];
+  synthesis: { content: string; citations: Passage[]; answer_kind: NonNullable<Message['answer_kind']>; model: string; spoiler_cap?: number | null } | null;
+}
 export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; semantic?: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null}
 export type Account = {username:string; role:'admin'|'user'; disabled:boolean; created_at?:number|null}
 const API = '/api'
@@ -159,6 +191,11 @@ export const api = {
   openJob: (job_id:string) => request<OpenJob>(`/catalog/jobs/${encodeURIComponent(job_id)}`),
   report: (id:string) => request<Report>(`/books/${encodeURIComponent(id)}/report`),
   generateReportSection: (id:string,section:string) => request<Report>(`/books/${encodeURIComponent(id)}/report/${encodeURIComponent(section)}`,{method:'POST'}),
+  booksellerDossier: (id:string) => request<BooksellerDossier>(`/books/${encodeURIComponent(id)}/bookseller`),
+  updateBookseller: (id:string,data:Partial<Pick<BooksellerMeta,'status'|'shelf'|'tags'|'bookseller_name'|'note'|'audience'|'selected_quote'>>) => request<BooksellerDossier>(`/books/${encodeURIComponent(id)}/bookseller`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),
+  generateBooksellerPitch: (id:string) => request<BooksellerDossier>(`/books/${encodeURIComponent(id)}/bookseller/pitch`,{method:'POST'}),
+  generateAuthorInterview: (id:string) => request<BooksellerDossier>(`/books/${encodeURIComponent(id)}/bookseller/interview`,{method:'POST'}),
+  recommendAtCounter: (data:{query:string;max_reading_minutes:number|null;only_favorites:boolean;spoiler_safe:boolean;use_model:boolean}) => request<CounterRecommendResponse>('/bookshop/recommend',json(data)),
   shareBook: (id:string,username:string) => request<{work_id:string;shared_with:string[]}>(`/books/${encodeURIComponent(id)}/share`,json({username})),
   evaluation: () => request<{categories:Record<string,EvalCategory>;scenarios:EvalScenario[];progress:EvalProgress;runs:EvalRun[]}>('/evaluation/scenarios'),
   runScenario: (id:string) => request<EvalResult>(`/evaluation/scenarios/${encodeURIComponent(id)}/run`,{method:'POST'}),

@@ -182,3 +182,54 @@ test('the editorial report exports numbered sources and counted figures',()=>{
   assert.match(md,/NarrativeLens \(qwen3\.5:9b\)/)
   assert.equal(readingTime(35),'35 min')
 })
+
+test('bookseller counter and table-card API routes send expected payloads',async t=>{
+  const calls=[]
+  mockNetwork(t,async(path,init)=>{
+    calls.push([path,init?.method||'GET',init?.body?JSON.parse(init.body):null])
+    return Response.json({ok:true,recommendations:[],record:{status:'favorite'}})
+  })
+  await api.booksellerDossier('metamorphosis')
+  await api.updateBookseller('metamorphosis',{status:'favorite',shelf:'Rentrée littéraire'})
+  await api.recommendAtCounter({query:'huis clos familial',max_reading_minutes:150,only_favorites:true,spoiler_safe:true,use_model:false})
+  assert.deepEqual(calls,[
+    ['/api/books/metamorphosis/bookseller','GET',null],
+    ['/api/books/metamorphosis/bookseller','PUT',{status:'favorite',shelf:'Rentrée littéraire'}],
+    ['/api/bookshop/recommend','POST',{query:'huis clos familial',max_reading_minutes:150,only_favorites:true,spoiler_safe:true,use_model:false}],
+  ])
+})
+
+const {visibleNavGroups,groupForSection,sectionLabel,resolveSectionForProfile,defaultSectionForProfile}=await loadSource('../src/ui/navigation.ts')
+test('navigation organizes all sections into 4 clear poles and scopes admin tab',()=>{
+  const readerGroups=visibleNavGroups(false,'librairie')
+  assert.equal(readerGroups.length,4)
+  assert.deepEqual(readerGroups.map(g=>g.id),['comptoir','atelier','fonds','qualite'])
+  assert.equal(readerGroups.flatMap(g=>g.sections).some(s=>s.id==='Utilisateurs'),false)
+
+  const adminGroups=visibleNavGroups(true,'librairie')
+  assert.equal(adminGroups.find(g=>g.id==='qualite')?.sections.some(s=>s.id==='Utilisateurs'),true)
+  assert.equal(groupForSection(adminGroups,'Graphe').id,'atelier')
+  assert.equal(groupForSection(adminGroups,'Bibliothèque').id,'comptoir')
+  assert.equal(sectionLabel('Bibliothèque','librairie'),'Rayonnage SP')
+})
+
+test('double mode Librairie / Lecteur exposes a focused reader workspace and preserves context when switching',()=>{
+  const readerGroups=visibleNavGroups(true,'lecteur')
+  assert.deepEqual(readerGroups.map(g=>g.id),['atelier','bibliotheque','fonds'])
+  const readerSections=readerGroups.flatMap(g=>g.sections).map(s=>s.id)
+  assert.equal(readerSections.includes('Comptoir'),false)
+  assert.equal(readerSections.includes('Évaluation'),false)
+  assert.equal(readerSections.includes('Utilisateurs'),false)
+  assert.equal(sectionLabel('Bibliothèque','lecteur'),'Mes livres')
+  assert.equal(defaultSectionForProfile('librairie'),'Comptoir')
+  assert.equal(defaultSectionForProfile('lecteur'),'Discussion')
+
+  // Default tab switches directly between Comptoir and Cahier
+  assert.equal(resolveSectionForProfile('Comptoir','librairie','lecteur',true),'Discussion')
+  assert.equal(resolveSectionForProfile('Discussion','lecteur','librairie',true),'Comptoir')
+  // Shared views (Graphe, Chapitres, Bibliothèque) stay on the exact same view
+  assert.equal(resolveSectionForProfile('Graphe','librairie','lecteur',true),'Graphe')
+  assert.equal(resolveSectionForProfile('Bibliothèque','lecteur','librairie',true),'Bibliothèque')
+  // Bookshop-only views fall back cleanly to Cahier in reader mode
+  assert.equal(resolveSectionForProfile('Évaluation','librairie','lecteur',true),'Discussion')
+})

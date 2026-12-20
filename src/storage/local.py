@@ -1,19 +1,55 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
+import os
 import re
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+
+_PATH_LOCKS_GUARD = threading.Lock()
+_PATH_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _lock_key(path: str | Path) -> str:
+    raw = os.path.abspath(os.fspath(path))
+    if raw.startswith("\\\\?\\"):
+        raw = raw[4:]
+    return os.path.normcase(raw)
+
+
+@contextmanager
+def locked_path(path: str | Path):
+    """Serialize read-modify-write operations on a local JSON file within the process."""
+    key = _lock_key(path)
+    with _PATH_LOCKS_GUARD:
+        lock = _PATH_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _PATH_LOCKS[key] = lock
+    with lock:
+        yield
 
 
 def read_json(path: Path, default):
     if not path.exists():
         return default
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise ValueError(f"Fichier local illisible : {path.name}. Restaurez-le depuis une sauvegarde.") from exc
+    last_exc: Exception | None = None
+    for attempt in range(6):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except PermissionError as exc:
+            last_exc = exc
+            if attempt < 5:
+                time.sleep(0.015 * (attempt + 1))
+                continue
+        except (OSError, ValueError) as exc:
+            last_exc = exc
+            break
+    raise ValueError(f"Fichier local illisible : {path.name}. Restaurez-le depuis une sauvegarde.") from last_exc
 
 
 def write_json(path: Path, value) -> None:
@@ -22,7 +58,14 @@ def write_json(path: Path, value) -> None:
     temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-        temporary.replace(path)
+        for attempt in range(6):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.015 * (attempt + 1))
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -55,13 +98,20 @@ class ConversationStore:
         belongs to another book or reading limit, starts a new discussion
         instead of overwriting the other one.
         """
-        previous: list[dict] = []
         if conversation_id:
             try:
-                previous = self.load(conversation_id, scope)
+                path = self._path(conversation_id)
             except ValueError:
                 conversation_id = None
-        return self.save(scope, (previous or list(history or [])) + new_messages, conversation_id)
+            else:
+                with locked_path(path):
+                    previous: list[dict] = []
+                    try:
+                        previous = self.load(conversation_id, scope)
+                    except ValueError:
+                        conversation_id = None
+                    return self.save(scope, (previous or list(history or [])) + new_messages, conversation_id)
+        return self.save(scope, list(history or []) + new_messages, None)
 
     def list(self, scope: str) -> list[dict]:
         results = []

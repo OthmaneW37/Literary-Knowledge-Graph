@@ -8,7 +8,7 @@ import secrets
 import time
 from pathlib import Path
 
-from storage.local import read_json, write_json
+from storage.local import locked_path, read_json, write_json
 
 
 class AnnotationService:
@@ -55,15 +55,16 @@ class AnnotationService:
             raise ValueError("Approbation expirée ou contenu modifié. Préparez à nouveau l’annotation.")
         record_id = hashlib.sha256(f"{user_id}:{digest}".encode()).hexdigest()[:32]
         path = self._user_dir(user_id) / "annotations.json"
-        records = read_json(path, [])
-        if not isinstance(records, list):
-            records = []
-        existing = next((item for item in records if item.get("id") == record_id), None)
-        if existing:
-            return {"saved": True, "id": record_id, "already_saved": True}
-        records.append({"id": record_id, **payload, "created_at": int(time.time())})
-        write_json(path, records)
-        return {"saved": True, "id": record_id, "already_saved": False}
+        with locked_path(path):
+            records = read_json(path, [])
+            if not isinstance(records, list):
+                records = []
+            existing = next((item for item in records if item.get("id") == record_id), None)
+            if existing:
+                return {"saved": True, "id": record_id, "already_saved": True}
+            records.append({"id": record_id, **payload, "created_at": int(time.time())})
+            write_json(path, records)
+            return {"saved": True, "id": record_id, "already_saved": False}
 
     def list(self, user_id: str, work_id: str | None = None) -> list[dict]:
         records = read_json(self._user_dir(user_id) / "annotations.json", [])

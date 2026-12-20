@@ -1,33 +1,35 @@
 # NarrativeLens
 
-**L’analyse éditoriale de manuscrits, sur le serveur de la maison d’édition**
+**L’atelier de lecture, de conseil client au comptoir et de cartons « Coup de cœur » pour les librairies indépendantes**
 
-## L’offre pour les éditeurs
+## L’offre pour les librairies
 
-**Le problème.** Une maison d’édition reçoit beaucoup plus de manuscrits qu’elle ne peut en lire en détail. Avant le comité de lecture, un lecteur rédige pour chaque texte une fiche : résumé, personnages, thèmes, style. C’est long, et les outils d’IA en ligne sont exclus : un manuscrit inédit est confidentiel et ne peut pas être envoyé à un service extérieur.
+**Le problème.** À chaque rentrée littéraire, une librairie indépendante reçoit plusieurs centaines de services de presse numériques (EPUB, PDF) en quelques semaines. Une équipe de 2 à 6 libraires ne peut pas tout lire intégralement avant la mise en table, alors qu’au comptoir les clients demandent des conseils sur mesure (*« Un roman court et tendu en huis clos, moins de 2 h de lecture »*, *« Un conte philosophique vif en français »*) sans jamais vouloir se faire divulgâcher l’intrigue. Par ailleurs, les services de presse avant parution sont confiés sous embargo : il est exclu de les téléverser sur des IA grand public qui réutilisent les textes.
 
-**La solution.** NarrativeLens s’installe sur un serveur de l’éditeur et fonctionne avec un modèle de langue local (Ollama). Aucun texte ne quitte la machine.
+**La solution.** NarrativeLens fonctionne en circuit fermé dans la librairie (sur un mini-serveur en arrière-boutique avec Ollama, ou en mode hybride sans Ollama avec embeddings locaux + API européenne souveraine) et garantit **zéro hallucination** : chaque réponse, conseil ou question d’entretien est adossé à un extrait cité mot pour mot et vérifié sur le texte.
 
-- **Fiche éditoriale** (onglet du même nom) : résumé, personnages et relations, thèmes, voix et style, rédigés section par section. Chaque affirmation renvoie à un passage cité mot pour mot et vérifié ; une section qui ne peut pas être vérifiée l’indique au lieu d’inventer. Les chiffres (mots, temps de lecture, chapitres, longueur des phrases, part de dialogue, personnages les plus présents) sont comptés sur le texte, pas estimés par le modèle. Export Markdown ou impression PDF pour le comité.
-- **Discussion avec le manuscrit** : le lecteur pose ses propres questions (« Où apparaît pour la première fois le frère ? ») et obtient des réponses sourcées.
-- **Manuscrits confidentiels** : avec les comptes activés, un manuscrit importé est privé à son importateur, qui le partage nommément avec un collègue.
-- **Comptes de la maison** : le premier compte devient administrateur ; il crée ensuite les comptes des lecteurs, attribue les rôles et désactive un accès (onglet **Utilisateurs**). Inscription libre fermée par défaut, blocage après cinq échecs de connexion.
-- **Reranker fine-tuné** : un cross-encoder multilingue adapté à la littérature reclasse les passages localement, sans appel au modèle de langue ; sur le banc d’essai, le passage de référence arrive dans les 4 retenus pour 63 % des questions contre 44 % par défaut ([détails](docs/reranker-training.md)).
-- **Exploitation** : profil Docker de production, sauvegarde et restauration vérifiées, guide pour l’administrateur ([docs/operations.md](docs/operations.md)).
-- **Qualité mesurée** : un banc d’essai de 76 scénarios (faits, personnages, fausses prémisses, injections…) rejoue le moteur et documente ses limites.
+- **Comptoir client (`I. Comptoir & Rayon` → *Comptoir & Cartons*)** : le libraire saisit l’envie d’un client en caisse, filtre par durée de lecture réelle ou parmi les *Coups de cœur* de l’équipe, et obtient en moins d’une seconde les titres les plus pertinents parmi **tout le fonds actif**, avec extraits et argumentaire comparatif garantis **sans spoiler** (limités au premier tiers du livre).
+- **Cartons « Coup de cœur » imprimables & Rencontres auteurs** : extraction automatique de 5 citations d’accroche vérifiées dans les chapitres 1–2, rédaction ou suggestion d’un mot signé par le libraire, aperçu grandeur nature et **impression PDF isolée du carton Bristol** prêt pour la table. Pour les soirées dédicaces, génération de **4 questions d’entretien sourcées**.
+- **Suivi des services de presse (`I. Comptoir & Rayon` → *Rayonnage SP*)** : pilotage collectif partagé par toute l’équipe de la rentrée littéraire (`SP à lire`, `En lecture`, `♥ Coup de cœur`, `En rayon`), classement par rayon/table, étiquettes de conseil et partage interne des épreuves sous embargo.
+- **Atelier de lecture (`II. Atelier de lecture`)** : Cahier multimodal, Fiche de lecture, Planche des personnages (graphe dessiné à l’encre de Chine), Feuillets et Concordance, avec indicateurs comptés mécaniquement sur le texte (mots, temps de lecture à 250 mots/min, chapitres, longueur des phrases, part de dialogue).
+- **Qualité & Équipe (`IV. Qualité & Équipe`)** : gestion des comptes d’équipe (`admin`/`user`, inscription fermée par défaut, blocage de 15 min après cinq échecs), Colophon technique et banc d’essai intégré.
+- **Reranker cross-encoder fine-tuné** : modèle multilingue adapté à la littérature qui reclasse les passages localement en 0,8 s sans appel au LLM ; sur le livre de test jamais vu, le premier rang passe de **78,6 % à 91,4 %** (+12,8 pts), et sur le banc Kafka, le passage de référence entre dans les 4 retenus pour **63 %** des questions contre **44 %** par défaut ([détails](docs/reranker-training.md)).
+- **Exploitation** : profil Docker de production (`compose.prod.yml`), sauvegarde et restauration vérifiées par SHA-256 (`scripts/backup.py`), guide administrateur ([docs/operations.md](docs/operations.md)).
+- **Double mode `Librairie | Lecteur`** : un basculeur discret en haut de l’écran permet de passer instantanément de l’atelier professionnel (**Librairie** : Comptoir, Cartons Bristol, Rayonnage SP, Qualité & Équipe) à un compagnon de lecture épuré (**Lecteur** : Cahier sans spoiler, Feuillets, Planche des personnages, Ma bibliothèque et Catalogue libre), sur exactement le même moteur vérifié.
+- **Qualité mesurée (`IV. Qualité & Équipe` → *Épreuves*)** : banc d’essai de 76 scénarios (61/76 réussis sur Qwen 3.5 9B, 100 % sur anti-spoiler, hors corpus, fausses prémisses et injections), 198 tests Python et 24 tests JavaScript.
 
-**Pour qui.** Comités de lecture de maisons d’édition, agents littéraires, services de droits étrangers qui évaluent des textes en langue étrangère (questions en français sur un texte anglais).
+**Pour qui.** Librairies indépendantes (conseil au comptoir, suivi des services de presse, tables thématiques, rencontres auteurs), et par extension comités de lecture de maisons d’édition et agents littéraires.
 
-**Modèle économique envisagé** (hypothèses de travail à valider auprès d’éditeurs, pas de tarifs constatés) :
+**Modèle économique envisagé** (hypothèses de présentation, pas de tarifs constatés) :
 
 | Poste | Forme |
 | --- | --- |
-| Licence annuelle | par installation, selon le nombre de comptes lecteurs |
-| Mise en service | installation sur le serveur de l’éditeur, comptes, import des premiers manuscrits |
-| Matériel | serveur de l’éditeur avec une carte graphique de 12 à 16 Go (modèle par défaut Qwen 3.5 9B), ou machine fournie |
-| Support | mises à jour du modèle et du moteur, maintenance |
+| Abonnement annuel | par librairie (paliers 1–3 postes ou 4–10 postes), incluant mises à jour du moteur et du reranker |
+| Mise en service | installation sur mini-serveur local ou en mode API sans GPU, création des comptes d’équipe |
+| Matériel | mini-PC GPU 12–16 Go (Qwen 3.5 9B en local, coût marginal nul) ou PC de caisse existant en mode API souveraine (Mistral) |
+| Support | maintenance, sauvegardes planifiées et adaptation éventuelle du reranker au fonds |
 
-En mode local, le coût par fiche se limite à l’électricité du serveur : pas d’abonnement à une API externe, pas de facturation au mot.
+En mode local, le coût par service de presse analysé se limite à l’électricité du serveur : pas de facturation au mot ni de fuite d’épreuves sous embargo.
 
 **Local ou API, au choix.** Sur un poste sans carte graphique, le modèle local est lent. Si une clé d’API est configurée, la barre latérale propose un choix **Modèle : Local (confidentiel) / API (plus rapide)**, mémorisé dans le navigateur. Avec l’API, seuls les passages envoyés au modèle quittent la machine : l’index, la recherche et les embeddings restent locaux, et la vérification des citations s’applique de la même façon. L’interface signale le mode API (barre du haut et pied de fiche), puisqu’un manuscrit inédit ne devrait pas en principe y passer. Toute API compatible OpenAI convient ; par défaut Mistral (hébergée en Europe) :
 

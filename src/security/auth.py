@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from storage.local import read_json, write_json
+from storage.local import locked_path, read_json, write_json
 
 
 def _b64(data: bytes) -> str:
@@ -57,17 +57,18 @@ class AuthService:
         if not 3 <= len(username) <= 80 or not username.replace("_", "").replace("-", "").isalnum():
             raise ValueError("Nom d’utilisateur invalide.")
         _check_password(password)
-        users = self._users()
-        if username in users:
-            raise ValueError("Ce nom d’utilisateur existe déjà.")
         if role is not None and role not in ROLES:
             raise ValueError("Rôle inconnu.")
-        role = "admin" if not users else (role or "user")
-        salt = secrets.token_bytes(16)
-        users[username] = {"salt": _b64(salt), "password_hash": _b64(self._password_hash(password, salt)),
-                           "role": role, "disabled": False, "created_at": int(time.time())}
-        write_json(self.users_path, users)
-        return role
+        with locked_path(self.users_path):
+            users = self._users()
+            if username in users:
+                raise ValueError("Ce nom d’utilisateur existe déjà.")
+            assigned_role = "admin" if not users else (role or "user")
+            salt = secrets.token_bytes(16)
+            users[username] = {"salt": _b64(salt), "password_hash": _b64(self._password_hash(password, salt)),
+                               "role": assigned_role, "disabled": False, "created_at": int(time.time())}
+            write_json(self.users_path, users)
+            return assigned_role
 
     def list_users(self) -> list[dict]:
         return [{"username": name, "role": record.get("role", "user"), "disabled": bool(record.get("disabled")),
@@ -75,29 +76,32 @@ class AuthService:
 
     def update_user(self, username: str, *, role: str | None = None, disabled: bool | None = None,
                     password: str | None = None, acting: str = "") -> dict:
-        users = self._users()
-        record = users.get(username)
-        if record is None:
-            raise KeyError(username)
         if role is not None and role not in ROLES:
             raise ValueError("Rôle inconnu.")
-        new_role = role or record.get("role", "user")
-        new_disabled = record.get("disabled", False) if disabled is None else disabled
-        if record.get("role") == "admin" and (new_role != "admin" or new_disabled):
-            active_admins = [n for n, r in users.items() if r.get("role") == "admin" and not r.get("disabled")]
-            if active_admins == [username]:
-                raise ValueError("Il faut garder au moins un administrateur actif.")
-        if username == acting and new_disabled:
-            raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
-        record["role"], record["disabled"] = new_role, bool(new_disabled)
         if password is not None:
             _check_password(password)
-            salt = secrets.token_bytes(16)
-            record["salt"], record["password_hash"] = _b64(salt), _b64(self._password_hash(password, salt))
-        write_json(self.users_path, users)
+        with locked_path(self.users_path):
+            users = self._users()
+            record = users.get(username)
+            if record is None:
+                raise KeyError(username)
+            new_role = role or record.get("role", "user")
+            new_disabled = record.get("disabled", False) if disabled is None else disabled
+            if record.get("role") == "admin" and (new_role != "admin" or new_disabled):
+                active_admins = [n for n, r in users.items() if r.get("role") == "admin" and not r.get("disabled")]
+                if active_admins == [username]:
+                    raise ValueError("Il faut garder au moins un administrateur actif.")
+            if username == acting and new_disabled:
+                raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
+            record["role"], record["disabled"] = new_role, bool(new_disabled)
+            if password is not None:
+                salt = secrets.token_bytes(16)
+                record["salt"], record["password_hash"] = _b64(salt), _b64(self._password_hash(password, salt))
+            write_json(self.users_path, users)
+            result = {"username": username, "role": record["role"], "disabled": record["disabled"]}
         with _failures_lock:
             _failures.pop(username, None)
-        return {"username": username, "role": record["role"], "disabled": record["disabled"]}
+        return result
 
     def role(self, username: str) -> str:
         return self._users().get(username, {}).get("role", "user")
