@@ -246,6 +246,9 @@ Les tests mockent les providers d’image et n’ont besoin ni de VLM, ni de CLI
 
 Qdrant et PostgreSQL sont des variables de configuration réservées et ne participent pas au runtime ; MLflow ne suit que les entraînements. Le client FastAPI appelle le serveur MCP stdio lorsque MCP_TRANSPORT=stdio ; le mode direct reste disponible. Les comptes sont stockés localement (PBKDF2, jetons HS256) ; les compteurs d’échecs de connexion sont en mémoire et un seul processus applicatif est pris en charge. Les routes de conversation limitent les appels Ollama/MCP, le temps restant des appels réseau et la concurrence. Les traitements locaux bloquants ne sont pas interrompus de force. Le reranker fine-tuné est entraîné sur des questions synthétiques non relues ; des exemples relus par un lecteur restent à ajouter. Les relations du graphe sont encore principalement des relations de personnages issues du texte.
 
-## Correspondance au sujet pédagogique
+## Correspondance au sujet pédagogique & Supports de soutenance
 
-Consulter [l’audit des 14 rubriques](docs/project-alignment.md), le [profil de démonstration](docs/demo-profile.md) et le PDF `output/pdf/NarrativeLens_Projet_IA_Generative_Multimodale.pdf`.
+- [Audit des 14 rubriques](docs/project-alignment.md), [profil de démonstration](docs/demo-profile.md) et [guide de soutenance](docs/soutenance-librairie.md)
+- Dossier PDF (10 pages) : `output/pdf/NarrativeLens_Projet_IA_Generative_Multimodale.pdf`
+- Présentation PowerPoint (13 diapositives + notes orateur) : `output/presentation/NarrativeLens_Soutenance.pptx` (`scripts/build_soutenance_pptx.py`)
+- Vidéo de démonstration narrée HD (1080p, 2 min 50 s) : `output/demo/NarrativeLens_Demo_Soutenance.mp4` (`scripts/build_demo_video.py`)
