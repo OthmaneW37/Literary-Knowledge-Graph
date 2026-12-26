@@ -66,4 +66,5 @@ NarrativeLens est conçu d’abord pour le lecteur. Si vous travaillez en librai
 - [Documentation technique](docs/technique.md) : configuration `.env`, mode API sans Ollama, reranker, MCP, services optionnels, architecture et commandes.
 - [Exploitation et déploiement](docs/operations.md) : Docker, comptes utilisateurs, sauvegardes et maintenance.
 - [Tests de qualité](docs/evaluation.md) et [résultats mesurés](docs/evaluation-results.md).
+- Modèles locaux réentraînés : [reranker cross-encoder](docs/reranker-training.md) et [classifieur d’intention, anti-spoiler et anti-injection](docs/intent-classifier-training.md).
 - [Principes graphiques et vocabulaire](DESIGN.md) · [Journal des versions](CHANGELOG.md).

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 
+import pytest
+
+from rag.local_index import LocalLiteraryIndex
 from retrieval import (
     GraphRetriever,
     GraphRelationship,
@@ -11,9 +15,12 @@ from retrieval import (
     QueryAnalysis,
     QueryAnalyzer,
 )
+from retrieval.lexical_retriever import LexicalRetriever
 from retrieval.query_analyzer import expand_bilingual_query
 from extraction.entity_resolution import EntityCandidate
 from graph.load_neo4j import extraction_matches_chunk, match_existing_entity
+
+from test_local_index import make_index, make_monte_cristo_index
 
 
 def test_retrieval_package_imports_without_cycle() -> None:
@@ -191,6 +198,55 @@ def test_hybrid_retriever_rejects_named_character_absent_from_selected_book() ->
     ).retrieve("Why does Raskolnikov commit the murder?", work_ids=["kafka"])
 
     assert result.passages == []
+
+
+def lexical_over(index):
+    """The real BM25 adapter over a test index instead of the installed library."""
+    lexical = LexicalRetriever.__new__(LexicalRetriever)
+    lexical.index = index
+    return lexical
+
+
+def english_index_with_the_word_if(tmp_path):
+    """Kafka, where "if" is only the conjunction, even capitalized or quoted."""
+    make_index(tmp_path)
+    (tmp_path / "processed" / "trial.chunks.json").write_text(json.dumps([{
+        "work_id": "trial", "chapter": 1, "chunk_id": "trial_1",
+        "text": "Josef K. was arrested by two warders. If he asked, they laughed. "
+                "'If you like,' one said, as if nothing had happened.",
+    }]), encoding="utf-8")
+    return LocalLiteraryIndex(tmp_path / "annotations" / "manifest.json", tmp_path / "processed")
+
+
+@pytest.mark.parametrize("passage_apostrophe", ["'", "’"])
+@pytest.mark.parametrize("question", [
+    "château d'If", "château d’If",
+    "Que se passe-t-il au château d'If ?", "Que se passe-t-il au château d’If ?",
+])
+def test_hybrid_retriever_finds_an_elided_place_name(tmp_path, question, passage_apostrophe) -> None:
+    index = make_monte_cristo_index(tmp_path, passage_apostrophe)
+    result = HybridRetriever(lexical_over(index), QueryAnalyzer(mode="heuristic")).retrieve(question)
+
+    assert result.analysis.entities == ["If"]
+    assert result.passages[0].chunk_id == "monte_1"
+
+
+@pytest.mark.parametrize("question", [
+    "Que fait Raskolnikov ?", "Que fait d'Artagnan ?", "Que fait d’Artagnan ?", "château d'If", "château d’If",
+])
+def test_hybrid_retriever_still_rejects_names_absent_from_kafka(tmp_path, question) -> None:
+    index = english_index_with_the_word_if(tmp_path)
+    result = HybridRetriever(lexical_over(index), QueryAnalyzer(mode="heuristic")).retrieve(question)
+
+    assert result.passages == []
+
+
+def test_a_question_opening_with_if_is_not_read_as_a_place_name(tmp_path) -> None:
+    index = english_index_with_the_word_if(tmp_path)
+    result = HybridRetriever(lexical_over(index), QueryAnalyzer(mode="heuristic")).retrieve(
+        "If he was arrested, who sent the warders?")
+
+    assert result.passages[0].chunk_id == "trial_1"
 
 
 def test_graph_retriever_reads_canonical_schema() -> None:

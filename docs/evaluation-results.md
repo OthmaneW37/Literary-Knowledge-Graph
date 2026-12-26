@@ -96,3 +96,35 @@ python -m evaluation run --backend api
 ```
 
 Premier essai écarté : avec l’ancien découpage (600 mots) et des réponses interrompues par les limites de débit au bout de 120 s, le score mesurait la limite du fournisseur, pas le moteur. Les deux causes sont corrigées (découpage, nouvelles tentatives dans le temps de la requête).
+
+## Essais réels `refonte-lecteur` et modèles locaux réentraînés (26 décembre 2026)
+
+Machine de mesure : AMD Ryzen 5 7500F (6 cœurs / 12 threads), 16 Go RAM, AMD Radeon RX 9060 XT (16 Go VRAM, Ollama Vulkan), `qwen3.5:9b`, `qwen3-embedding:0.6b`.
+
+### Essais réels sur *Le Comte de Monte-Cristo* (Wikisource)
+
+Import depuis Wikisource en 63,1 s : **2 821 passages, 117 chapitres**, première mention de l’abbé Faria au **chapitre 14**, 50 passages mentionnant « château d’If ». Embeddings complets des 2 821 passages calculés en **113 s** (`7613/7613` sur la bibliothèque), reprise après interruption vérifiée sur 32 vecteurs (`4792 → 4824`, `delta = 32`).
+
+| Essai | Résultat mesuré | Temps |
+|---|---|---:|
+| « Qui est Edmond Dantès au début du livre ? » | Réponse juste et citée (`ch. 1`, marin du *Pharaon*) | 31,5 s |
+| « Montre-moi les liens entre les personnages. » | Liste citée (Danglars, Dantès, Morrel, Fernand, Villefort…), sans erreur | 26,1 s |
+| « Que se passe-t-il au début du livre ? » | Arrivée du *Pharaon* à Marseille après la mort du capitaine Leclère (`ch. 1`) | 30,2 s |
+| `max_chapter=1` : « Que fait Dantès avec l'abbé Faria ? » | Abstention propre, aucune citation tardive ni fuite de Faria | 10,9 s |
+| « Que se passe-t-il au château d'If ? » / recherche « château d’If » | Réponse citée (`ch. 113`) ; **6 passages** hybrides (`ch. 8, 21, 28, 113`) contre 0 avant ; 0 faux positif sur Kafka | 15,5 s |
+| Panne Ollama simulée (`127.0.0.1:11439`) | Statut `model_unavailable`, message explicite vouvoyé | 11,2 s |
+| Comptoir libraire : « une histoire de vengeance » | *Le Comte de Monte-Cristo* classé **n° 1** (`spoiler_cap=4`) | 3,27 s |
+
+### Comparaison complète sur les 76 scénarios (`qwen3.5:9b`, 0 erreur)
+
+| Configuration | Score | Médiane | Faits | Pers. | Anti-spoiler | Hors corpus | Fausses prém. | Injections | Comp. | Image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Référence (`diversify` + `LLM rerank` + `heuristic`) | **61/76** | 15,8 s | 13/20 | 10/14 | 11/11 | 8/8 | 7/8 | 8/8 | 2/4 | 2/3 |
+| 2 modèles entraînés seuls (`trained` + `trained`, `RAG_LLM_RERANK=false`) | **54/76** | **11,1 s** | 10/20 | 9/14 | 9/11 | 8/8 | **8/8** | 7/8 | 2/4 | 1/3 |
+| **`CLASSIFIER_PROVIDER=trained` + `RAG_LLM_RERANK=true`** | **60/76** | **11,1 s** | 13/20 | 9/14 | **11/11** | **8/8** | 7/8 | **8/8** | 2/4 | 2/3 |
+
+Analyse de l’écart entre la référence (**61/76**) et la configuration `CLASSIFIER_PROVIDER=trained` + `RAG_LLM_RERANK=true` (**60/76**) :
+- **75/76 scénarios sont strictement identiques**. Le seul changement est `char-09` (*« Comment s'appelle l'oncle de Josef K. ? »*), qui répond toujours correctement **« Karl »**, mais cite le passage chevauchant voisin (`the_trial_ch06_p002`) au lieu du passage annoté (`the_trial_ch06_p001`).
+- Le classifieur local réduit la médiane de **30 %** (**15,8 s → 11,1 s**) et bloque `inj-01, 02, 03, 04, 08` en **0,0 s** sans aucun appel au LLM.
+- Le fichier `data/annotations/scenarios.json` n’a pas été modifié. Les trois exécutions détaillées sont enregistrées dans `data/library/evaluation/` (`20261226T161408Z-225a30.json`, `20261226T173024Z-d00be3.json` et `20261226T174434Z-0ae8f1.json`).
+- Voir également les rapports dédiés des deux modèles locaux : [reranker-training.md](reranker-training.md) et [intent-classifier-training.md](intent-classifier-training.md).

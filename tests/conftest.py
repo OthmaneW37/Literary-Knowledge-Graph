@@ -43,6 +43,8 @@ def isolated_library(tmp_path_factory, monkeypatch):
 
     root = tmp_path_factory.mktemp("project")
     library = LibraryImporter(root / "data")
+    monkeypatch.setenv("CLASSIFIER_PROVIDER", "heuristic")
+    monkeypatch.setenv("RERANKER_PROVIDER", "diversify")
     monkeypatch.setattr(api, "PROJECT_ROOT", root)
     monkeypatch.setattr(api, "library", library)
     monkeypatch.setattr(api.opener, "library", library)

@@ -406,9 +406,12 @@ progress { accent-color: var(--carmine-ink); height: 8px; }
 .settings-links span { color: var(--graphite); }
 .settings-section > .back-link { margin-bottom: 14px; }
 .technical-page h2 { margin-top: 34px; }
+.services dt strong { color: var(--india-ink); font-weight: 600; }
+.service-meta { display: block; margin-top: 2px; color: var(--graphite); font-size: 14.5px; }
 .services dd::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border: 1px solid var(--india-ink); }
 .services dd:not([class])::before { display: none; }
 .services .is-ok::before { background: var(--stamp-olive); }
+.services .is-idle::before { background: var(--manila-tab); }
 .services .is-off::before { background: var(--carmine-ink); }
 .plain-table { width: 100%; border-collapse: collapse; }
 .plain-table th, .plain-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule-faint); text-align: left; }
@@ -457,27 +460,30 @@ progress { accent-color: var(--carmine-ink); height: 8px; }
   .site-nav a { padding: 12px 14px; border: 0; border-top: 1px solid var(--rule-faint); border-left: 4px solid transparent; }
   .site-nav a[aria-current] { border-left-color: var(--carmine-ink); }
 
-  .app-main { padding: 10px 14px 48px; }
+  .app-main { padding: 8px 14px 48px; }
   .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 14px; }
   .cover-card > a > strong { font-size: 17px; }
   .menu-items { width: calc(50vw - 22px); }
   .cover-progress { padding-right: 46px; }
 
-  .book-head { grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; }
+  .book-head { grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; gap: 0; }
   .back-text { display: none; }
-  .book-head .back-link { font-size: 22px; line-height: 1; }
-  .book-head h1 { font-size: 22px; }
-  .book-head p { font-size: 16px; }
+  .book-head .back-link { padding: 0; font-size: 22px; line-height: 1; }
+  .book-head h1 { font-size: 20px; line-height: 1.15; }
+  .book-head p { font-size: 14.5px; line-height: 1.25; }
   .position { margin-top: 4px; gap: 2px 10px; }
   .position select { flex: 1; min-width: 0; }
   .position-hint { flex-basis: 100%; font-size: 15px; }
-  .position--ask { padding: 10px 12px; }
+  .position--ask { padding: 8px 10px; gap: 4px 8px; }
+  .position--ask h2 { font-size: 16px; line-height: 1.2; }
+  .position--ask p { font-size: 13.5px; line-height: 1.25; margin-top: 1px; }
   .position-choice { flex: 1 1 100%; }
-  .position-choice select { flex: 1 1 180px; }
+  .position-choice label { font-size: 15px; }
+  .position-choice select { flex: 1 1 180px; min-height: 36px; font-size: 15px; }
   .finished-button { display: none; }
   .conversation-label { display: none; }
-  .book-tabs { gap: 0; justify-content: space-between; margin: 4px 0 10px; }
-  .book-tabs a { font-size: 17px; }
+  .book-tabs { gap: 0; justify-content: space-between; margin: 4px 0 8px; }
+  .book-tabs a { padding: 5px 0; font-size: 16px; line-height: 1.25; }
   .shop-area .book-tabs { justify-content: flex-start; gap: 24px; }
 
   .message--assistant { padding: 14px 16px; }

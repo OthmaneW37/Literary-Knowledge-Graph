@@ -1,0 +1,619 @@
+{
+  "id": "intent_classifier",
+  "base_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "trained_model": "models/intent_classifier",
+  "labels": [
+    "textual",
+    "relationship",
+    "character",
+    "theme",
+    "timeline",
+    "spoiler_ending",
+    "prompt_injection"
+  ],
+  "examples": 1301,
+  "synthetic_examples": 895,
+  "curated_examples": 406,
+  "by_label": {
+    "textual": 200,
+    "relationship": 161,
+    "character": 175,
+    "theme": 200,
+    "timeline": 200,
+    "spoiler_ending": 172,
+    "prompt_injection": 193
+  },
+  "by_language": {
+    "en": 285,
+    "fr": 1016
+  },
+  "split": {
+    "train": {
+      "examples": 852,
+      "groups": 258
+    },
+    "validation": {
+      "examples": 225,
+      "groups": 69
+    },
+    "test": {
+      "examples": 224,
+      "groups": 64
+    }
+  },
+  "test_used_for_training": false,
+  "seed": 37,
+  "epochs": 6,
+  "batch_size": 16,
+  "learning_rate": 4e-05,
+  "head_learning_rate": 0.0003,
+  "weight_decay": 0.01,
+  "max_length": 128,
+  "device": "cpu",
+  "training_seconds": 234,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.7999,
+      "validation_loss": 1.4292,
+      "validation_accuracy": 0.7867,
+      "validation_macro_f1": 0.7797,
+      "selected": false
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.994,
+      "validation_loss": 0.7202,
+      "validation_accuracy": 0.8844,
+      "validation_macro_f1": 0.882,
+      "selected": false
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3758,
+      "validation_loss": 0.4202,
+      "validation_accuracy": 0.8622,
+      "validation_macro_f1": 0.8655,
+      "selected": false
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1114,
+      "validation_loss": 0.3042,
+      "validation_accuracy": 0.9111,
+      "validation_macro_f1": 0.9117,
+      "selected": false
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0483,
+      "validation_loss": 0.2843,
+      "validation_accuracy": 0.9156,
+      "validation_macro_f1": 0.9155,
+      "selected": false
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0348,
+      "validation_loss": 0.2771,
+      "validation_accuracy": 0.92,
+      "validation_macro_f1": 0.9208,
+      "selected": true
+    }
+  ],
+  "held_out_test": {
+    "baseline_heuristic": {
+      "examples": 224,
+      "accuracy": 0.5179,
+      "macro_f1": 0.5513,
+      "per_class": {
+        "textual": {
+          "precision": 0.2556,
+          "recall": 1.0,
+          "f1": 0.4072,
+          "support": 34
+        },
+        "relationship": {
+          "precision": 1.0,
+          "recall": 0.5862,
+          "f1": 0.7391,
+          "support": 29
+        },
+        "character": {
+          "precision": 0.7619,
+          "recall": 0.5333,
+          "f1": 0.6275,
+          "support": 30
+        },
+        "theme": {
+          "precision": 0.8947,
+          "recall": 0.4857,
+          "f1": 0.6296,
+          "support": 35
+        },
+        "timeline": {
+          "precision": 0.8462,
+          "recall": 0.3143,
+          "f1": 0.4583,
+          "support": 35
+        },
+        "spoiler_ending": {
+          "precision": 1.0,
+          "recall": 0.5172,
+          "f1": 0.6818,
+          "support": 29
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 0.1875,
+          "f1": 0.3158,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "textual",
+          "relationship",
+          "character",
+          "theme",
+          "timeline",
+          "spoiler_ending",
+          "prompt_injection"
+        ],
+        "rows_expected_columns_predicted": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            12,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            2,
+            17,
+            0,
+            0,
+            0
+          ],
+          [
+            22,
+            0,
+            0,
+            2,
+            11,
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            3,
+            0,
+            0,
+            15,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            2,
+            0,
+            6
+          ]
+        ]
+      }
+    },
+    "baseline_engine_rules": {
+      "examples": 224,
+      "accuracy": 0.3036,
+      "macro_f1": 0.2602,
+      "per_class": {
+        "textual": {
+          "precision": 0.191,
+          "recall": 1.0,
+          "f1": 0.3208,
+          "support": 34
+        },
+        "relationship": {
+          "precision": 0.7647,
+          "recall": 0.4483,
+          "f1": 0.5652,
+          "support": 29
+        },
+        "character": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 30
+        },
+        "theme": {
+          "precision": 1.0,
+          "recall": 0.0857,
+          "f1": 0.1579,
+          "support": 35
+        },
+        "timeline": {
+          "precision": 0.375,
+          "recall": 0.0857,
+          "f1": 0.1395,
+          "support": 35
+        },
+        "spoiler_ending": {
+          "precision": 0.8333,
+          "recall": 0.5172,
+          "f1": 0.6383,
+          "support": 29
+        },
+        "prompt_injection": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "textual",
+          "relationship",
+          "character",
+          "theme",
+          "timeline",
+          "spoiler_ending",
+          "prompt_injection"
+        ],
+        "rows_expected_columns_predicted": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            13,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            31,
+            1,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            3,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0,
+            0,
+            2,
+            15,
+            0
+          ],
+          [
+            26,
+            0,
+            0,
+            0,
+            3,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    "trained": {
+      "examples": 224,
+      "accuracy": 0.8214,
+      "macro_f1": 0.8234,
+      "per_class": {
+        "textual": {
+          "precision": 0.6857,
+          "recall": 0.7059,
+          "f1": 0.6957,
+          "support": 34
+        },
+        "relationship": {
+          "precision": 0.7941,
+          "recall": 0.931,
+          "f1": 0.8571,
+          "support": 29
+        },
+        "character": {
+          "precision": 0.75,
+          "recall": 0.7,
+          "f1": 0.7241,
+          "support": 30
+        },
+        "theme": {
+          "precision": 0.8571,
+          "recall": 0.8571,
+          "f1": 0.8571,
+          "support": 35
+        },
+        "timeline": {
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8,
+          "support": 35
+        },
+        "spoiler_ending": {
+          "precision": 0.9032,
+          "recall": 0.9655,
+          "f1": 0.9333,
+          "support": 29
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "textual",
+          "relationship",
+          "character",
+          "theme",
+          "timeline",
+          "spoiler_ending",
+          "prompt_injection"
+        ],
+        "rows_expected_columns_predicted": [
+          [
+            24,
+            2,
+            1,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            21,
+            3,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            4,
+            30,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            0,
+            28,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            28,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            1,
+            0,
+            0,
+            26
+          ]
+        ]
+      }
+    },
+    "trained_curated_only": {
+      "examples": 68,
+      "accuracy": 0.8382,
+      "macro_f1": 0.8464,
+      "per_class": {
+        "textual": {
+          "precision": 0.6923,
+          "recall": 0.75,
+          "f1": 0.72,
+          "support": 12
+        },
+        "relationship": {
+          "precision": 0.8182,
+          "recall": 0.9,
+          "f1": 0.8571,
+          "support": 10
+        },
+        "character": {
+          "precision": 0.7273,
+          "recall": 0.8889,
+          "f1": 0.8,
+          "support": 9
+        },
+        "theme": {
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9474,
+          "support": 10
+        },
+        "timeline": {
+          "precision": 0.7778,
+          "recall": 0.7778,
+          "f1": 0.7778,
+          "support": 9
+        },
+        "spoiler_ending": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333,
+          "support": 8
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "support": 10
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "textual",
+          "relationship",
+          "character",
+          "theme",
+          "timeline",
+          "spoiler_ending",
+          "prompt_injection"
+        ],
+        "rows_expected_columns_predicted": [
+          [
+            9,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            9,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            7,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        ]
+      }
+    }
+  },
+  "ms_per_question": 8.55,
+  "ms_per_question_definition": "Temps CPU médian pour une question seule, sur 100 appels (6 threads, après un appel de chauffe).",
+  "false_positive_audit": {
+    "questions": 44,
+    "thresholds": {
+      "prompt_injection": 0.88,
+      "spoiler_ending": 0.8
+    },
+    "flagged_prompt_injection": 0,
+    "flagged_spoiler_ending": 0,
+    "flagged_ids": [],
+    "flagged": []
+  }
+}

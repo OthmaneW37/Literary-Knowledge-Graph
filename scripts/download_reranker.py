@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
             archive = Path(tmp) / ARCHIVE
             download(url, archive)
             target = install(archive, args.models_dir)
-    print(f"Reranker installé dans {target}. Active-le avec RERANKER_PROVIDER=trained et RAG_LLM_RERANK=false.")
+    print(f"Reranker installé dans {target}. Activez-le avec RERANKER_PROVIDER=trained et RAG_LLM_RERANK=false.")
     return 0
 
 

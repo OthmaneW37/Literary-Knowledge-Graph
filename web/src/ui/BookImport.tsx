@@ -115,8 +115,6 @@ export function BookImport({
     }
   }
 
-  const annaUrl = `https://annas-archive.gd/search?${new URLSearchParams({ q: query, ext: 'epub' })}`
-
   return (
     <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && close()}>
       <section
@@ -242,9 +240,6 @@ export function BookImport({
                 ) : (
                   <p className="book-import-warning">Le texte complet n’est pas disponible ici. Importez votre fichier ci-dessous.</p>
                 )}
-                <a className="text-button" href={selection.anna_url} target="_blank" rel="noreferrer">
-                  Chercher sur Anna’s Archive ↗
-                </a>
               </aside>
             )}
           </div>
@@ -255,14 +250,6 @@ export function BookImport({
               <button className="text-button" disabled={!!stage || !result.has_next} onClick={() => search(result.page + 1)}>Suivant →</button>
             </div>
           )}
-
-          <div className="book-anna">
-            <div>
-              <strong>Recherche sur Anna’s Archive</strong>
-              <p>Ouvre la recherche dans un autre onglet pour trouver un fichier EPUB, puis importez-le ci-dessous.</p>
-            </div>
-            <a className="secondary-button" href={annaUrl} target="_blank" rel="noreferrer">Ouvrir ↗</a>
-          </div>
 
           {!target && (
             <section className="book-local-upload">

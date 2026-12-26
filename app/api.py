@@ -347,7 +347,7 @@ class InferenceGuard(BaseHTTPMiddleware):
         if not bounded:
             return await call_next(request)
         if not self.slot.acquire(blocking=False):
-            return JSONResponse({'detail': 'Une demande est déjà en cours. Réessaie dans quelques instants.'}, status_code=429)
+            return JSONResponse({'detail': 'Une demande est déjà en cours. Réessayez dans quelques instants.'}, status_code=429)
         budget = configured_budget()
         token = current_budget.set(budget)
         started = perf_counter()
@@ -428,7 +428,7 @@ def ensure_readable(work_ids: list[str], assistant: LiteraryAssistant, user_id: 
     if empty is not None:
         raise HTTPException(status_code=409, detail=(
             f"Le texte de « {assistant.index.works[empty].title} » n’est pas installé sur cette machine. "
-            "Importe le livre avant de l’interroger."))
+            "Importez le livre avant de l’interroger."))
 
 
 def ensure_model_answered(answer) -> None:
@@ -699,7 +699,7 @@ def conversation_scope(assistant: LiteraryAssistant, work_ids: list[str], max_ch
 @api.get("/api/health")
 def health() -> dict:
     offline = {"ok": False, "ollama": False, "neo4j": False, "semantic": False, "semantic_progress": None,
-               "model_available": False, "model_message": None, "installed_models": []}
+               "model_available": False, "model_message": None, "installed_models": [], "trained_models": []}
     try:
         assistant = assistant_or_503()
         installed, status = _model_status(assistant)
@@ -707,10 +707,86 @@ def health() -> dict:
         return {**offline, "ok": True, "ollama": installed is not None,
                 "neo4j": bool(assistant.hybrid_retriever.graph.available),
                 "api": {"model": remote.model, "host": remote.settings.host} if remote else None,
+                "trained_models": _trained_models_status(assistant),
                 **status, **_semantic_status(assistant, installed), **_auth_status()}
     except Exception:
         logging.exception("Health check failed")
         return {**offline, **_auth_status()}
+
+
+def _trained_models_status(assistant) -> list[dict]:
+    """Status and measured metrics of the locally fine-tuned models."""
+    models: list[dict] = []
+
+    raw_reranker = Path(os.getenv("RERANKER_PATH", "").strip() or "models/reranker")
+    reranker_path = raw_reranker if raw_reranker.is_absolute() or raw_reranker.exists() else PROJECT_ROOT / raw_reranker
+    reranker_available = (
+        (reranker_path / "config.json").is_file()
+        and any((reranker_path / name).is_file() for name in ("model.safetensors", "pytorch_model.bin"))
+    )
+    reranker_provider = os.getenv("RERANKER_PROVIDER", "diversify").strip().casefold()
+    reranker_active = (
+        reranker_available
+        and reranker_provider == "trained"
+        and bool(getattr(assistant.hybrid_retriever, "rerank", True))
+        and getattr(assistant.hybrid_retriever, "llm_reranker", None) is None
+    )
+    try:
+        r_report = json.loads((reranker_path / "training_report.json").read_text(encoding="utf-8"))
+        if not isinstance(r_report, dict):
+            r_report = {}
+    except (OSError, ValueError):
+        r_report = {}
+    r_test = r_report.get("held_out_test") or {}
+    r_base, r_trained = r_test.get("base") or {}, r_test.get("trained") or {}
+    r_metrics: dict[str, str | float | int] = {}
+    if r_base.get("hit_at_1") is not None and r_trained.get("hit_at_1") is not None:
+        r_metrics["Hit@1"] = f"{r_base['hit_at_1']:.1%} → {r_trained['hit_at_1']:.1%}"
+    if r_base.get("mrr") is not None and r_trained.get("mrr") is not None:
+        r_metrics["MRR"] = f"{r_base['mrr']:.3f} → {r_trained['mrr']:.3f}"
+    if r_report.get("ms_per_query") is not None:
+        r_metrics["Latence"] = f"{r_report['ms_per_query']} ms"
+    models.append({
+        "id": "reranker",
+        "name": "Reranker cross-encoder littéraire",
+        "base_model": r_report.get("base_model", os.getenv("RERANKER_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")),
+        "path": str(reranker_path),
+        "available": reranker_available,
+        "active": reranker_active,
+        "examples": r_report.get("examples"),
+        "metrics": r_metrics,
+    })
+
+    try:
+        from classification import get_intent_classifier
+
+        clf_status = get_intent_classifier().status()
+        raw_m = clf_status.get("metrics") or {}
+        c_metrics: dict[str, str | float | int] = {}
+        if raw_m.get("baseline_accuracy") is not None and raw_m.get("accuracy") is not None:
+            c_metrics["Exactitude"] = f"{raw_m['baseline_accuracy']:.1%} → {raw_m['accuracy']:.1%}"
+        elif raw_m.get("accuracy") is not None:
+            c_metrics["Exactitude"] = f"{raw_m['accuracy']:.1%}"
+        if raw_m.get("baseline_macro_f1") is not None and raw_m.get("macro_f1") is not None:
+            c_metrics["Macro-F1"] = f"{raw_m['baseline_macro_f1']:.3f} → {raw_m['macro_f1']:.3f}"
+        elif raw_m.get("macro_f1") is not None:
+            c_metrics["Macro-F1"] = f"{raw_m['macro_f1']:.3f}"
+        if raw_m.get("ms_per_question") is not None:
+            c_metrics["Latence"] = f"{raw_m['ms_per_question']} ms"
+        models.append({
+            "id": clf_status["id"],
+            "name": clf_status["name"],
+            "base_model": clf_status["base_model"],
+            "path": clf_status["path"],
+            "available": bool(clf_status["available"]),
+            "active": bool(clf_status["active"]),
+            "examples": clf_status.get("examples"),
+            "metrics": c_metrics,
+        })
+    except Exception:
+        logging.exception("Failed to read intent classifier status")
+
+    return models
 
 
 def _model_status(assistant) -> tuple[list[str] | None, dict]:
@@ -1167,7 +1243,7 @@ def build_graph(request: GraphRequest, user_id: str = Depends(current_user_id)) 
                         break
     except Exception as exc:
         logging.warning("Graph extraction failed: %s", type(exc).__name__)
-        raise HTTPException(status_code=503, detail="L’analyse du graphe a été interrompue. Vérifie Ollama puis reprends ; les passages terminés sont conservés.") from exc
+        raise HTTPException(status_code=503, detail="L’analyse du graphe a été interrompue. Vérifiez Ollama puis reprenez ; les passages terminés sont conservés.") from exc
     raw = assistant.hybrid_retriever.graph.local_store.explore(request.work_ids, max_chapter=request.max_chapter)
     return {**result, **graph_dict(raw, assistant, request.work_ids, request.max_chapter)}
 
@@ -1344,7 +1420,7 @@ def upload_book(
             try:
                 metadata = discovery.details(metadata_provider, metadata_id)
             except CatalogError:
-                metadata_warning = "Le livre a été importé, mais sa fiche externe est indisponible. Tu peux la compléter depuis la bibliothèque."
+                metadata_warning = "Le livre a été importé, mais sa fiche externe est indisponible. Vous pouvez la compléter depuis la bibliothèque."
         installed = library.install_upload(content, file.filename or "livre.txt", title, author, language, metadata=metadata)
         if user_id != "local" and not installed.already_installed:
             # A manuscript imported by a signed-in member stays visible to
@@ -1571,7 +1647,7 @@ def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(
     synthesis = None
     if request.use_model and matches:
         if not _INFERENCE_SLOT.acquire(blocking=False):
-            raise HTTPException(status_code=429, detail="Une demande est déjà en cours. Réessaie dans quelques instants.")
+            raise HTTPException(status_code=429, detail="Une demande est déjà en cours. Réessayez dans quelques instants.")
         top_matches = matches[:3]
         top_ids = [m["work_id"] for m in top_matches]
         caps = [m["spoiler_cap"] for m in top_matches if m.get("spoiler_cap") is not None]
@@ -1787,7 +1863,7 @@ def evaluation_image(name: str, user_id: str = Depends(current_user_id)):
         raise HTTPException(status_code=404, detail="Image introuvable.")
     path = evaluation.images_dir / name
     if not path.is_file():
-        raise HTTPException(status_code=404, detail="Image introuvable. Lance scripts/make_scenario_images.py.")
+        raise HTTPException(status_code=404, detail="Image introuvable. Lancez scripts/make_scenario_images.py.")
     return FileResponse(path, media_type="image/png")
 
 

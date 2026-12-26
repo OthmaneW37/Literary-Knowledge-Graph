@@ -65,7 +65,7 @@ export type CatalogBook = {
 export type DiscoveredBook = {
   provider:'gutendex'|'openlibrary'|'wikisource';provider_id:string;title:string;author:string;languages:string[];work_id?:string;
   cover_url:string;summary:string;subjects:string[];people:string[];first_publish_year?:number|null;
-  source_name:string;source_url:string;can_download:boolean;format:string;anna_url:string;
+  source_name:string;source_url:string;can_download:boolean;format:string;
 }
 export type EvalCheck = {name:string;passed:boolean;detail:string}
 export type EvalCitation = {work_id:string;work_title:string;chapter:number|string;chunk_id:string;text:string;page:number|null;citation_label:string}
@@ -85,7 +85,7 @@ export type EvalSummary = {total:number;passed:number;errors:number;by_category:
 export type EvalRun = {run_id:string;started_at:string;finished_at:string;state:string;model:string;scenario_count:number;summary:EvalSummary}
 export type EvalProgress = {state:'idle'|'running'|'done'|'cancelled'|'failed';run_id?:string;done?:number;total?:number;passed?:number;current?:string|null;error?:string}
 export type OpenJob = {job_id:string;provider_id:number|string;provider:'gutenberg'|'wikisource';title:string;state:'queued'|'downloading'|'indexing'|'ready'|'done'|'failed';stage:string;work_id:string|null;already_installed:boolean;embedded:number;to_embed:number;error:string|null;warning:string|null}
-export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[];anna_url:string}
+export type DiscoveryResult ={books:DiscoveredBook[];count:number;page:number;has_next:boolean;query:string;warnings:string[]}
 export type BooksellerDossier = {
   work_id: string; title: string; author: string; cover_url: string;
   stats: Report['stats'];
@@ -105,8 +105,19 @@ export type CounterRecommendResponse = {
   recommendations: CounterRecommendation[];
   synthesis: { content: string; citations: Passage[]; answer_kind: NonNullable<Message['answer_kind']>; model: string; spoiler_cap?: number | null } | null;
 }
+export type TrainedModelStatus = {
+  id: string
+  name: string
+  base_model: string
+  path: string
+  available: boolean
+  active: boolean
+  examples?: number | null
+  metrics?: Record<string, string | number>
+}
 export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; semantic?: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null;
-  model_available?:boolean; model_message?:string|null; installed_models?:string[]; semantic_progress?:{embedded:number;total:number}|null}
+  model_available?:boolean; model_message?:string|null; installed_models?:string[]; semantic_progress?:{embedded:number;total:number}|null;
+  trained_models?: TrainedModelStatus[]}
 export type Account = {username:string; role:'admin'|'user'; disabled:boolean; created_at?:number|null}
 const API = '/api'
 

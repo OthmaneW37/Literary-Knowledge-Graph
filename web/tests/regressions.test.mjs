@@ -287,3 +287,46 @@ test('an outage and its question are not sent back to the model',()=>{
   const messages=[{role:'user',content:'A'},{role:'assistant',content:'B',answer_kind:'answered'},{role:'user',content:'C'},{role:'assistant',content:'panne',answer_kind:'model_unavailable'}]
   assert.deepEqual(answeredHistory(messages),[{role:'user',content:'A'},{role:'assistant',content:'B'}])
 })
+
+test('Anna’s Archive is completely removed from BookImport, api types, and styles',async()=>{
+  const [bookImport,apiSource,styles]=await Promise.all([
+    readFile(new URL('../src/ui/BookImport.tsx',import.meta.url),'utf8'),
+    readFile(new URL('../src/api.ts',import.meta.url),'utf8'),
+    readFile(new URL('../src/ui/styles.css',import.meta.url),'utf8'),
+  ])
+  assert.doesNotMatch(bookImport,/annas-archive/i)
+  assert.doesNotMatch(bookImport,/Anna[’']s Archive/i)
+  assert.doesNotMatch(bookImport,/anna_url/i)
+  assert.doesNotMatch(apiSource,/anna_url/i)
+  assert.doesNotMatch(styles,/\.book-anna\b/)
+})
+
+test('printable bookseller table card micro-text stays readable (>= 13px / >= 14px)',async()=>{
+  const styles=await readFile(new URL('../src/ui/styles.css',import.meta.url),'utf8')
+  const fontSizeFor=selector=>{
+    const escaped=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+    const match=styles.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`))
+    assert.ok(match,`Missing CSS rule for ${selector}`)
+    const sizeMatch=match[1].match(/font-size:\s*([0-9.]+)px/)
+    assert.ok(sizeMatch,`Missing px font-size in ${selector}`)
+    return Number(sizeMatch[1])
+  }
+  for (const selector of ['.ptc-top-stamp span','.ptc-top-stamp em','.ptc-metrics','.ptc-quote footer','.ptc-audience']) {
+    assert.ok(fontSizeFor(selector)>=13,`${selector} font-size must be >= 13px`)
+  }
+  assert.ok(fontSizeFor('.ptc-rule')>=14,'.ptc-rule font-size must be >= 14px')
+})
+
+test('TechnicalStatus displays locally fine-tuned models cleanly',async()=>{
+  const [statusSource,apiSource]=await Promise.all([
+    readFile(new URL('../src/ui/TechnicalStatus.tsx',import.meta.url),'utf8'),
+    readFile(new URL('../src/api.ts',import.meta.url),'utf8'),
+  ])
+  assert.match(apiSource,/export type TrainedModelStatus\b/)
+  assert.match(apiSource,/trained_models\?:\s*TrainedModelStatus\[\]/)
+  assert.match(statusSource,/Modèles locaux réentraînés/)
+  assert.match(statusSource,/trained_models/)
+  assert.match(statusSource,/Actif/)
+  assert.match(statusSource,/Installé \(inactif\)/)
+  assert.match(statusSource,/Non entraîné/)
+})

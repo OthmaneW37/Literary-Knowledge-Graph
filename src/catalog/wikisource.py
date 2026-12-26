@@ -81,7 +81,7 @@ class WikisourceCatalog:
                 "first_publish_year": None, "source_name": "Wikisource",
                 "source_url": f"https://{language}.wikisource.org/wiki/{quote(title.replace(' ', '_'))}",
                 "can_download": True, "format": "texte intégral",
-                "work_id": work_id_for(title, language), "anna_url": ""}
+                "work_id": work_id_for(title, language)}
 
     def _page(self, language: str, title: str) -> BeautifulSoup:
         payload = self._api(language, action="parse", page=title, prop="text", redirects=1)
@@ -127,6 +127,6 @@ class WikisourceCatalog:
         body = compose(sections)
         if len(body.split()) < MIN_WORDS:
             raise CatalogError("Cette page Wikisource ne contient pas le texte d’une œuvre (liste d’éditions ou "
-                               "sommaire). Choisis une édition précise dans les résultats.")
+                               "sommaire). Choisissez une édition précise dans les résultats.")
         return {"title": title, "author": author or "Auteur inconnu", "language": language, "text": body,
                 "source_url": f"https://{language}.wikisource.org/wiki/{quote(title.replace(' ', '_'))}"}

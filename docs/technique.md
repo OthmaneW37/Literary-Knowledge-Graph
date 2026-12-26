@@ -39,7 +39,7 @@ Prérequis : Python 3.11+, Node.js 20+, npm et Ollama (optionnel en mode API). S
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev,legacy-ui]"
+python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
 ollama pull qwen3.5:9b
 ollama pull qwen3-embedding:0.6b
@@ -48,7 +48,6 @@ literary-library embeddings
 
 Extras définis dans `pyproject.toml` (leur absence ne bloque pas le démarrage du serveur) :
 - `.[dev]` : `pytest`
-- `.[legacy-ui]` : ancienne interface `streamlit`
 - `.[visual]` : `sentence-transformers` + `Pillow` (embeddings visuels CLIP)
 - `.[ocr]` : `pytesseract` + `Pillow` (nécessite également Tesseract OCR installé sur le système et présent dans `PATH` ; l’OCR ne s’applique qu’aux pages PDF sans texte exploitable lorsque `OCR_ENABLED=true`)
 - `.[orchestration]` : `langgraph` + `langchain-core` (sinon un chemin Python direct compatible est utilisé)
@@ -186,13 +185,13 @@ Variables dédiées : `NARRATIVELENS_DATA_DIR` (défaut `data`) et `NARRATIVELEN
 
 Par défaut, `RERANKER_PROVIDER=diversify` applique une diversification déterministe, et `RAG_LLM_RERANK=true` utilise le modèle de langue pour reclasser les 20 meilleurs candidats.
 
-Le cross-encoder multilingue fine-tuné (`mmarco-mMiniLMv2-L12-H384`, environ 470 Mo) remplace le reclassement par LLM sans appel au modèle de génération :
+Le cross-encoder multilingue fine-tuné (`mmarco-mMiniLMv2-L12-H384`, environ 470 Mo) peut remplacer le reclassement par LLM sans appel au modèle de génération :
 
 ```powershell
 python scripts/download_reranker.py
 ```
 
-Le script télécharge l’archive de la release `v0.3.0`, vérifie son empreinte SHA-256 et l’installe dans `models/reranker`. Activez-le ensuite dans `.env` :
+Le script télécharge l’archive de la release `v0.3.0`, vérifie son empreinte SHA-256 et l’installe dans `models/reranker`. Pour l’activer seul (sans reclassement LLM) dans `.env` :
 
 ```env
 RERANKER_PROVIDER=trained
@@ -200,19 +199,39 @@ RERANKER_PATH=models/reranker
 RAG_LLM_RERANK=false
 ```
 
-Résultats mesurés (détails dans [docs/reranker-training.md](reranker-training.md)) :
-- Livre de test jamais vu (*Crime and Punishment*) : premier rang passé de **78,6 % à 91,4 %** (+12,8 pts).
-- Banc Kafka (41 questions) : passage de référence dans les 4 retenus pour **63 %** des questions contre **44 %** avec la diversification par défaut.
+Résultats mesurés localement le 26 décembre 2026 sur 647 exemples disjoints de Kafka (détails dans [docs/reranker-training.md](reranker-training.md)) :
+- Livre de test jamais vu (*Crime and Punishment*, 66 questions) : premier rang passé de **66,7 % à 83,3 %** (+16,7 pts), MRR de **0,790 à 0,912** (latence CPU : **1 288 ms** pour 20 candidats).
+- Banc Kafka (41 questions, embeddings locaux `qwen3-embedding:0.6b`) : passage de référence dans les 4 retenus passé de **46 %** (diversification) et **51 %** (modèle de base) à **56 %** (fine-tuné, MRR **0,46**).
 
 Scripts pour générer des données, réentraîner et comparer :
 
 ```powershell
-python training/generate_synthetic.py --books 1342:en,14155:fr --per-book 70
-python training/train_reranker.py data/training/synthetic.jsonl --output models/reranker --epochs 3
-python training/evaluate_on_scenarios.py --systems diversify,cross_encoder,trained
+python training/generate_synthetic.py --download-only --books 1342:en,1400:en,345:en,174:en,84:en,2554:en,14155:fr,5711:fr,4650:fr,2610:en
+python training/curated_examples.py
+python training/generate_synthetic.py --backend local --model qwen3.5:9b --per-book 60 --output data/training/synthetic.jsonl
+python training/train_reranker.py data/training/synthetic.jsonl data/training/curated_literary_qa.jsonl --output models/reranker --epochs 3 --batch-size 8
+python training/evaluate_on_scenarios.py --backend local --systems diversify,cross_encoder,trained
 ```
 
 Les scripts `training/build_dataset.py`, `training/evaluate_reranker.py` et `python -m rag.evaluate` restent également disponibles.
+
+## Classifieur local d’intention, anti-spoiler et anti-injection
+
+Un second modèle léger (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, 118 M de paramètres) classe chaque question parmi 7 intentions (`textual`, `relationship`, `character`, `theme`, `timeline`, `spoiler_ending`, `prompt_injection`) avant la recherche et le garde-fou anti-spoiler (`src/classification/intent_classifier.py`).
+
+Variables `.env` :
+
+```env
+CLASSIFIER_PROVIDER=auto      # auto | trained | heuristic
+CLASSIFIER_PATH=models/intent_classifier
+```
+
+En l’absence de checkpoint ou de `torch`/`transformers`, il bascule automatiquement sur des règles déterministes françaises/anglaises. Résultats mesurés le 26 décembre 2026 sur 224 questions de test jamais vues (détails dans [docs/intent-classifier-training.md](intent-classifier-training.md)) :
+- Macro-F1 : **0,260** (vraies règles moteur) → **0,551** (règles de secours) → **0,823** (fine-tuné ; exactitude **82,1 %**).
+- `spoiler_ending` : F1 **0,93** · `prompt_injection` : F1 **0,90** (précision **1,00**) · Latence CPU : **8,55 ms/question**.
+- Audit faux positifs sur les 44 questions légitimes du banc d’essai : **0 alerte**.
+
+L’état et les métriques des deux modèles locaux sont exposés par `/api/health` (`trained_models`) et affichés dans **Réglages → État technique**.
 
 ## Banc d’essai et évaluation
 
@@ -260,7 +279,7 @@ Les tests Python simulent les fournisseurs d’image et ne nécessitent ni VLM, 
 - `src/ingestion` : chargeurs de formats, extraction visuelle, OCR optionnel et découpage (`RAG_CHUNK_SIZE=240`, `RAG_CHUNK_OVERLAP=40`).
 - `src/retrieval` : BM25, embeddings, graphe, `SpoilerPolicy`, recherche visuelle et fusion RRF.
 - `src/vision` : fournisseur VLM et observations visuelles structurées.
-- `src/reranking`, `training` : reranker cross-encoder optionnel, génération de données et entraînement.
+- `src/reranking`, `src/classification`, `training` : reranker cross-encoder, classifieur d’intention/anti-spoiler/anti-injection, génération de données et entraînement.
 - `src/workflows` : workflow LangGraph optionnel et chemin Python direct.
 - `src/mcp_server`, `src/security` : serveur MCP, approbation par jeton, comptes et authentification JWT.
 - `src/rag`, `src/catalog`, `src/graph`, `src/storage` : moteur RAG, catalogues, graphe et stockage local.
@@ -275,7 +294,7 @@ Les tests Python simulent les fournisseurs d’image et ne nécessitent ni VLM, 
 - Les comptes sont stockés localement (PBKDF2, jetons HS256) ; les compteurs d’échecs de connexion sont en mémoire et un seul processus applicatif est pris en charge.
 - Les routes de conversation bornent les appels modèle (`MAX_MODEL_CALLS_PER_REQUEST`), les appels MCP (`MAX_MCP_CALLS_PER_REQUEST`), le délai (`REQUEST_TIMEOUT_SECONDS`) et la concurrence (`MAX_CONCURRENT_INFERENCE`). Les appels locaux bloquants ne sont pas interrompus de force.
 - La section « Voix et style » d’une fiche est fréquemment rejetée par la vérification avec le modèle 9B ; l’interface affiche alors les extraits consultés et les statistiques comptées.
-- Le reranker fine-tuné a été entraîné sur des questions synthétiques non relues ; des exemples annotés à la main restent à ajouter.
+- Les jeux d’entraînement du reranker (587 synthétiques + 60 `curated-audit`) et du classifieur d’intention sont produits ou vérifiés avec l’aide d’IA ; des exemples annotés à la main par des lecteurs humains restent à ajouter.
 - Les relations du graphe portent principalement sur les personnages extraits du texte.
 
 ## Documents complémentaires du projet

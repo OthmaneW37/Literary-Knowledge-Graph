@@ -80,10 +80,10 @@ class OllamaProvider:
     def problem(self, model: str) -> str | None:
         """Why `model` cannot answer right now, in words the reader can act on."""
         if self.models() is None:
-            return "Ollama ne répond pas. Lance l’application Ollama, puis réessaie."
+            return "Ollama ne répond pas. Lancez l’application Ollama, puis réessayez."
         if self._installed(self.active_model(model)):
             return None
-        return (f"Le modèle « {model} » n’est pas installé. Installe-le avec la commande : ollama pull {model}")
+        return (f"Le modèle « {model} » n’est pas installé. Installez-le avec la commande : ollama pull {model}")
 
     def notice(self, model: str) -> str | None:
         active = self.active_model(model)
@@ -130,15 +130,15 @@ class OllamaProvider:
             if exc.status_code == 404:
                 self._models_at = float("-inf")
                 raise ModelUnavailable(
-                    f"Le modèle « {model} » n’est pas installé. Installe-le avec la commande : ollama pull {model}") from exc
+                    f"Le modèle « {model} » n’est pas installé. Installez-le avec la commande : ollama pull {model}") from exc
             raise ModelUnavailable(f"Ollama n’a pas pu faire fonctionner « {model} » : {exc.error}") from exc
         except httpx.TimeoutException as exc:
             seconds = round(budget.seconds if budget else self.timeout_seconds)
             raise ModelUnavailable(f"Le modèle local n’a pas répondu dans le délai prévu ({seconds} s). "
-                                   "Réessaie, ou choisis un modèle plus léger.") from exc
+                                   "Réessayez, ou choisissez un modèle plus léger.") from exc
         except (ConnectionError, httpx.TransportError) as exc:
             self._models_at = float("-inf")
-            raise ModelUnavailable("Ollama ne répond pas. Lance l’application Ollama, puis réessaie.") from exc
+            raise ModelUnavailable("Ollama ne répond pas. Lancez l’application Ollama, puis réessayez.") from exc
         finally:
             if budget:
                 client._client.close()

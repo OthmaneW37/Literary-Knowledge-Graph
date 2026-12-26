@@ -113,9 +113,9 @@ class ApiProvider:
             attempt += 1
             time.sleep(wait)
         if response.status_code in {401, 403}:
-            raise ModelUnavailable("La clé d’API est refusée : vérifie LLM_API_KEY.")
+            raise ModelUnavailable("La clé d’API est refusée : vérifiez LLM_API_KEY.")
         if response.status_code == 429:
-            raise ModelUnavailable("L’API limite le nombre de demandes : réessaie dans un instant.")
+            raise ModelUnavailable("L’API limite le nombre de demandes : réessayez dans un instant.")
         if response.status_code >= 400:
             raise ModelUnavailable(f"L’API a répondu {response.status_code}.")
         content = response.json()["choices"][0]["message"].get("content") or ""

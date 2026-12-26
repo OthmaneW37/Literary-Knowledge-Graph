@@ -19,6 +19,7 @@ export function TechnicalStatus({ library, books, health, onCheck }: { library: 
     return `${synced} relations envoyées à Neo4j.`
   }
   const progress = health?.semantic_progress
+  const trainedModels = health?.trained_models ?? []
   const services: [string, boolean, string][] = health ? [
     ['Ollama (modèles locaux)', health.ollama, health.ollama ? 'En service' : 'Ne répond pas'],
     [`Modèle des réponses${library.model ? ` (${library.model})` : ''}`, health.model_available ?? health.ollama, health.model_available === false ? health.model_message || 'Indisponible' : health.ollama ? 'Disponible' : 'Indisponible tant qu’Ollama ne répond pas'],
@@ -47,6 +48,42 @@ export function TechnicalStatus({ library, books, health, onCheck }: { library: 
         <button className="secondary-button" disabled={!!busy} onClick={() => run('embed', async () => { const done = await api.embeddings(); await onCheck(); return `${done.count.toLocaleString('fr-FR')} passages analysés avec ${done.embedding_model}.` })}>{busy === 'embed' ? 'Calcul en cours…' : 'Calculer ou réparer les embeddings'}</button>
         <button className="secondary-button" disabled={!!busy || !books.length || !health?.neo4j} onClick={() => run('sync', sync)}>{busy === 'sync' ? 'Envoi en cours…' : 'Synchroniser avec Neo4j'}</button>
       </div>
+
+      <h2>Modèles locaux réentraînés</h2>
+      {trainedModels.length ? (
+        <dl className="services">
+          {trainedModels.map(model => {
+            const statusClass = model.active ? 'is-ok' : model.available ? 'is-idle' : 'is-off'
+            const statusLabel = model.active ? 'Actif' : model.available ? 'Installé (inactif)' : 'Non entraîné'
+            const metrics = Object.entries(model.metrics || {})
+            return (
+              <div key={model.id}>
+                <dt>
+                  <strong>{model.name}</strong>
+                  <span className="service-meta">Base : {model.base_model}</span>
+                </dt>
+                <dd className={statusClass}>
+                  <span>{statusLabel}</span>
+                  {model.examples != null && (
+                    <span className="service-meta">
+                      {model.examples.toLocaleString('fr-FR')} {model.examples > 1 ? 'exemples d’entraînement' : 'exemple d’entraînement'}
+                    </span>
+                  )}
+                  {!!metrics.length && (
+                    <span className="service-meta">
+                      {metrics
+                        .map(([key, value]) => `${key} : ${typeof value === 'number' ? value.toLocaleString('fr-FR') : value}`)
+                        .join(' · ')}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      ) : (
+        <p>Aucun modèle local réentraîné n’est déclaré par le serveur pour le moment.</p>
+      )}
 
       <h2>Livres analysés</h2>
       {books.length ? (

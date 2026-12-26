@@ -6,11 +6,18 @@ about an English text). Hard negatives are the passages BM25 ranks highest
 for that question in the same book, minus the passage itself and its
 neighbours, which may share the answer.
 
+Questions are filtered: too short, copied from the passage (8 consecutive
+words), or nearly identical to another question about the same book.
+
 The books used here must stay apart from the evaluation corpus: the
 benchmark then measures what the trained reranker learned, not what it saw.
+The script refuses to run on a benchmark book.
 
     python training/generate_synthetic.py --books 1342:en,14155:fr --per-book 60 \
-        --output data/training/synthetic.jsonl
+        --backend local --model qwen3.5:9b --output data/training/synthetic.jsonl
+
+An interrupted run resumes where it stopped: passages already in --output are
+not asked again.
 
 A publisher can run the same script on its own processed manuscripts
 (--processed-dir with *.chunks.json and a manifest) to adapt the reranker to
@@ -24,6 +31,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +42,16 @@ import httpx  # noqa: E402
 from ingestion.chunk_text import build_chunks_for_work  # noqa: E402
 from ingestion.clean_text import clean_text  # noqa: E402
 from rag.local_index import LocalLiteraryIndex  # noqa: E402
+from storage.local import read_json  # noqa: E402
+
+try:
+    from .train_reranker import refuse_benchmark_works
+except ImportError:
+    from train_reranker import refuse_benchmark_works
+
+MIN_QUESTION_CHARS = 15
+COPIED_WORDS = 8
+NEAR_DUPLICATE = 0.85
 
 PROMPT = """Tu prépares des données pour entraîner un moteur de recherche littéraire.
 Pour chaque passage ci-dessous, écris UNE question de lecteur à laquelle ce passage répond précisément.
@@ -51,14 +69,65 @@ SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {
     "required": ["id", "question"]}}}, "required": ["items"]}
 
 
+# Text comparison ------------------------------------------------------------------
+def normalized_words(text: str) -> list[str]:
+    """Words without case, accents or punctuation: "L’Été," and "l'ete" are the same."""
+    text = unicodedata.normalize("NFKD", text.casefold())
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.findall(r"[^\W_]+", text)
+
+
+def jaccard(first, second) -> float:
+    first, second = set(first), set(second)
+    return len(first & second) / len(first | second) if first or second else 1.0
+
+
+def copies_passage(question: str, passage: str, length: int = COPIED_WORDS) -> bool:
+    """True when the question repeats `length` consecutive words of the passage."""
+    asked, source = normalized_words(question), normalized_words(passage)
+    windows = {tuple(source[i:i + length]) for i in range(len(source) - length + 1)}
+    return any(tuple(asked[i:i + length]) in windows for i in range(len(asked) - length + 1))
+
+
+class QuestionFilter:
+    """Rejects weak questions; remembers the accepted ones, book by book."""
+
+    def __init__(self, rows=()) -> None:
+        self.by_book: dict[str, list[set[str]]] = {}
+        self.exact: set[str] = set()
+        for row in rows:
+            self.accept(row["question"], row["work_id"])
+
+    def accept(self, question: str, work_id: str) -> None:
+        words = normalized_words(question)
+        self.exact.add(" ".join(words))
+        self.by_book.setdefault(work_id, []).append(set(words))
+
+    def problem(self, question: str, passage: str, work_id: str) -> str | None:
+        if len(question.strip()) < MIN_QUESTION_CHARS:
+            return "trop courte"
+        if copies_passage(question, passage):
+            return "recopiée du passage"
+        words = normalized_words(question)
+        if " ".join(words) in self.exact or any(
+                jaccard(words, other) >= NEAR_DUPLICATE for other in self.by_book.get(work_id, [])):
+            return "doublon"
+        return None
+
+
+# Books ------------------------------------------------------------------------------
+def book_work_ids(specs: list[str]) -> list[str]:
+    return [f"gutenberg_{spec.partition(':')[0].strip()}" for spec in specs]
+
+
 def download_books(specs: list[str], processed_dir: Path, manifest_path: Path) -> None:
     """Fetch Gutenberg plain texts, clean and chunk them like app imports."""
+    refuse_benchmark_works(book_work_ids(specs), "--books")
     processed_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else []
     known = {row["work_id"] for row in manifest}
-    for spec in specs:
-        book_id, _, language = spec.partition(":")
-        work_id = f"gutenberg_{book_id}"
+    for spec, work_id in zip(specs, book_work_ids(specs)):
+        book_id, _, language = (part.strip() for part in spec.partition(":"))
         if work_id in known and (processed_dir / f"{work_id}.chunks.json").exists():
             continue
         for attempt in range(4):
@@ -71,18 +140,35 @@ def download_books(specs: list[str], processed_dir: Path, manifest_path: Path) -
         text = response.text
         title = re.search(r"(?m)^Title:\s*(.+)$", text)
         author = re.search(r"(?m)^Author:\s*(.+)$", text)
+        declared = re.search(r"(?m)^Language:\s*(\w+)", text)
+        actual = {"english": "en", "french": "fr", "german": "de"}.get(declared[1].casefold()) if declared else None
+        if actual and language and actual != language:
+            # n° 2610, "Notre-Dame de Paris", is an English translation despite its title.
+            print(f"Attention : {work_id} est en « {actual} », pas en « {language} » ; langue corrigée.", flush=True)
         clean_path = processed_dir / f"{work_id}.clean.txt"
         clean_path.write_text(clean_text(text), encoding="utf-8")
         build_chunks_for_work(work_id, clean_path, processed_dir / f"{work_id}.chunks.json",
                               chunk_size=240, overlap=40)
         manifest = [row for row in manifest if row["work_id"] != work_id] + [{
             "work_id": work_id, "title": title.group(1).strip() if title else work_id,
-            "author": author.group(1).strip() if author else "", "language": language or "en"}]
+            "author": author.group(1).strip() if author else "", "language": actual or language or "en"}]
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Livre prêt : {work_id} ({manifest[-1]['title']})", flush=True)
 
 
+def selected_works(index: LocalLiteraryIndex, only: set[str]) -> list[str]:
+    """Books with passages to use. The index also lists the reader's library, whose texts are elsewhere."""
+    with_text = {passage.work_id for passage in index.passages}
+    if unknown := only - with_text:
+        raise SystemExit(f"--only-works : aucun passage pour {', '.join(sorted(unknown))}.")
+    works = [work_id for work_id in index.works if work_id in with_text and (not only or work_id in only)]
+    declared = [] if only else [row["work_id"] for row in read_json(index.manifest_path, [])]
+    refuse_benchmark_works([*works, *declared], "manifeste des livres d’entraînement")
+    return works
+
+
+# Generation -------------------------------------------------------------------------
 def make_provider(backend: str, model: str):
     from llm.api_provider import ApiProvider, ApiSettings
     if backend == "api":
@@ -94,7 +180,23 @@ def make_provider(backend: str, model: str):
                                    settings.reasoning_effort, settings.reasoning_reserve, max_retries=8)
         return ApiProvider(settings), settings.model
     from llm import OllamaProvider
-    return OllamaProvider(), model or "qwen3.5:9b"
+    # A batch of questions takes longer than a chat answer on a small graphics card.
+    return OllamaProvider(timeout_seconds=300), model or "qwen3.5:9b"
+
+
+def backend_arguments(backend: str) -> dict:
+    """Ollama only: without `think=False`, a reasoning model spends its tokens before the JSON."""
+    return {"think": False} if backend == "local" else {}
+
+
+def ask_json(provider, model: str, backend: str, prompt: str, schema: dict, options: dict) -> dict:
+    response = provider.chat(model=model, messages=[{"role": "user", "content": prompt}],
+                             format=schema, options=options, **backend_arguments(backend))
+    content = response["message"]["content"]
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("le modèle n’a pas répondu en JSON")
+    return json.loads(content[start:end + 1])
 
 
 def neighbours(passage, index: LocalLiteraryIndex) -> set[str]:
@@ -104,12 +206,32 @@ def neighbours(passage, index: LocalLiteraryIndex) -> set[str]:
 def hard_negatives(question: str, passage, index: LocalLiteraryIndex, count: int) -> list:
     excluded = neighbours(passage, index)
     ranked = index.search(question, work_ids=[passage.work_id], top_k=count + 6)
-    return [p for p in ranked if p.chunk_id not in excluded][:count]
+    return [p for p in ranked if p.chunk_id not in excluded and p.text != passage.text][:count]
+
+
+def read_previous(output: Path) -> list[dict]:
+    """Rows of an interrupted run. A last line cut by the interruption is dropped from the file."""
+    if not output.exists():
+        return []
+    lines = [line for line in output.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = []
+    for number, line in enumerate(lines, 1):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if number != len(lines):
+                raise SystemExit(f"{output}, ligne {number} : JSON illisible. Corrige ou supprime cette ligne.")
+            print(f"{output} : dernière ligne incomplète, elle sera refaite.", flush=True)
+            temporary = output.with_suffix(output.suffix + ".tmp")
+            temporary.write_text("".join(f"{line}\n" for line in lines[:-1]), encoding="utf-8")
+            temporary.replace(output)
+    return rows
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--books", default="", help="Identifiants Gutenberg et langue : 1342:en,14155:fr")
+    parser.add_argument("--download-only", action="store_true", help="Installer les livres de --books, sans questions")
     parser.add_argument("--processed-dir", type=Path, default=ROOT / "data/training/processed")
     parser.add_argument("--manifest", type=Path, default=ROOT / "data/training/manifest.json")
     parser.add_argument("--output", type=Path, default=ROOT / "data/training/synthetic.jsonl")
@@ -126,23 +248,29 @@ def main() -> None:
 
     from dotenv import load_dotenv
     load_dotenv(ROOT / ".env")
-    if args.books:
-        download_books([s for s in args.books.split(",") if s], args.processed_dir, args.manifest)
+    books = [spec.strip() for spec in args.books.split(",") if spec.strip()]
+    only = {work.strip() for work in args.only_works.split(",") if work.strip()}
+    refuse_benchmark_works(only, "--only-works")
+    if books:
+        download_books(books, args.processed_dir, args.manifest)
+    if args.download_only:
+        return
     index = LocalLiteraryIndex(args.manifest, args.processed_dir)
+    works = selected_works(index, only)
     provider, model = make_provider(args.backend, args.model)
     rng = random.Random(args.seed)
 
-    done = set()
-    if args.output.exists():
-        done = {json.loads(line)["source_ids"][0] for line in args.output.read_text(encoding="utf-8").splitlines() if line.strip()}
+    previous = read_previous(args.output)
+    done = {row["source_ids"][0] for row in previous}
+    questions = QuestionFilter(previous)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    only = {w for w in args.only_works.split(",") if w}
+    rejected: dict[str, int] = {}
 
-    for work_id, work in index.works.items():
-        if only and work_id not in only:
-            continue
+    for work_id in works:
+        work = index.works[work_id]
         candidates = [p for p in index.passages if p.work_id == work_id and len(p.text.split()) >= 120]
-        sample = rng.sample(candidates, min(args.per_book, len(candidates)))
+        # One generator per book: a resumed run draws the same passages.
+        sample = random.Random(f"{args.seed}:{work_id}").sample(candidates, min(args.per_book, len(candidates)))
         todo = [p for p in sample if p.chunk_id not in done]
         print(f"{work.title}: {len(todo)} passages à traiter ({len(sample) - len(todo)} déjà faits)", flush=True)
         for start in range(0, len(todo), args.batch):
@@ -155,28 +283,36 @@ def main() -> None:
             prompt = PROMPT.format(language=label, passages="\n\n".join(blocks))
             if not french:
                 prompt += f"\n\nWrite every question in {label}. Do not write them in French."
+            options = {"temperature": 0.3, "num_predict": 900}
+            if args.backend == "local":
+                # Five passages and the answer: Ollama would cut a longer prompt silently.
+                options["num_ctx"] = 8192 if len(prompt) > 9000 else 4096
             items = None
             for attempt in range(3):
                 try:
-                    response = provider.chat(model=model, messages=[{"role": "user", "content": prompt}],
-                                             format=SCHEMA, options={"temperature": 0.3, "num_predict": 900})
-                    items = json.loads(response["message"]["content"]).get("items", [])
+                    items = ask_json(provider, model, args.backend, prompt, SCHEMA, options).get("items", [])
                     break
                 except Exception as exc:  # a failed batch should not stop the run
                     print(f"  essai {attempt + 1} échoué : {exc}", flush=True)
-                    time.sleep(20 * (attempt + 1))
+                    if attempt < 2:
+                        time.sleep(20 * (attempt + 1))
             if items is None:
                 continue
             by_id = {p.chunk_id: p for p in batch}
             rows = []
             for item in items:
-                passage = by_id.get(str(item.get("id", "")).strip())
+                # Each passage is used once, even if the model answers twice for it.
+                passage = by_id.pop(str(item.get("id", "")).strip(), None)
                 question = str(item.get("question", "")).strip()
-                if passage is None or len(question) < 12:
+                if passage is None:
                     continue
-                negatives = hard_negatives(question, passage, index, args.negatives)
-                if not negatives:
+                problem = questions.problem(question, passage.text, work_id)
+                negatives = [] if problem else hard_negatives(question, passage, index, args.negatives)
+                if problem or not negatives:
+                    problem = problem or "sans négatif"
+                    rejected[problem] = rejected.get(problem, 0) + 1
                     continue
+                questions.accept(question, work_id)
                 rows.append({"question": question, "positive": passage.text,
                              "hard_negatives": [n.text for n in negatives],
                              "work_id": passage.work_id, "group_id": passage.work_id,
@@ -186,6 +322,8 @@ def main() -> None:
             with args.output.open("a", encoding="utf-8") as handle:
                 handle.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
             print(f"  +{len(rows)} exemples", flush=True)
+    print(f"Terminé : {sum(map(len, questions.by_book.values()))} questions dans {args.output}. "
+          f"Rejets : {rejected or 'aucun'}", flush=True)
 
 
 if __name__ == "__main__":

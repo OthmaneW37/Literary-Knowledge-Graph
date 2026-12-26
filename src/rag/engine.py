@@ -112,8 +112,7 @@ class LiteraryAssistant:
                 if self.config.llm_rerank else None,
             )
         self.hybrid_retriever = retriever
-        # Kept as a public compatibility alias for the Streamlit sidebar and
-        # callers that inspect works or corpus statistics.
+        # Kept as a public alias for callers that inspect works or corpus statistics.
         self.index = retriever.lexical.index
         self._llm_reranker = getattr(retriever, "llm_reranker", None)
 
@@ -851,7 +850,7 @@ class LiteraryAssistant:
         french = cls._answer_language(question) == "French"
         text = str(cause) if french else f"The answering model is unavailable: {cause}"
         if passages:
-            text += (" Les passages du livre les plus proches de ta question sont listés ci-dessous." if french
+            text += (" Les passages du livre les plus proches de votre question sont listés ci-dessous." if french
                      else " The closest passages of the book are listed below.")
         return Answer(text=text, citations=passages[:3], used_model=False,
                       raw={"model_unavailable": True, "error": str(cause), "question": question})
@@ -861,7 +860,7 @@ class LiteraryAssistant:
         # Unverified material is never presented as an answer: say so plainly
         # and list the closest passages as "consulted", for the reader to judge.
         return Answer(
-            text=("Je n’ai pas trouvé dans le texte de réponse que je puisse vérifier. Essaie de préciser un personnage, "
+            text=("Je n’ai pas trouvé dans le texte de réponse que je puisse vérifier. Essayez de préciser un personnage, "
                   "une scène ou un chapitre ; les passages consultés sont listés ci-dessous."
                   if LiteraryAssistant._answer_language(question) == "French"
                   else "I could not find an answer in the text that I can verify. Try naming a character, a scene "
@@ -873,7 +872,7 @@ class LiteraryAssistant:
 
 
 def visualization_to_dot(visualization: Visualization) -> str:
-    """Convert a validated visualization to Graphviz DOT for Streamlit."""
+    """Convert a validated visualization to Graphviz DOT."""
     lines = [
         "digraph LiteraryGraph {",
         "rankdir=TB;",
