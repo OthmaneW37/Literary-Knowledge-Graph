@@ -17,6 +17,8 @@ from typing import Any
 import httpx
 from security.budget import consume
 
+from .errors import ModelUnavailable
+
 current_backend: ContextVar[str | None] = ContextVar("narrativelens_backend", default=None)
 
 
@@ -100,7 +102,7 @@ class ApiProvider:
                     timeout=max(1.0, deadline - time.monotonic()),
                 )
             except httpx.HTTPError as exc:
-                raise RuntimeError(f"L’API {self.settings.host} est injoignable.") from exc
+                raise ModelUnavailable(f"L’API {self.settings.host} est injoignable.") from exc
             # Rate limits are routine on shared plans: wait as the provider
             # asks, within the request's remaining time, then give up clearly.
             if response.status_code not in {429, 503} or attempt >= self.settings.max_retries:
@@ -111,11 +113,11 @@ class ApiProvider:
             attempt += 1
             time.sleep(wait)
         if response.status_code in {401, 403}:
-            raise RuntimeError("La clé d’API est refusée : vérifie LLM_API_KEY.")
+            raise ModelUnavailable("La clé d’API est refusée : vérifie LLM_API_KEY.")
         if response.status_code == 429:
-            raise RuntimeError("L’API limite le nombre de demandes : réessaie dans un instant.")
+            raise ModelUnavailable("L’API limite le nombre de demandes : réessaie dans un instant.")
         if response.status_code >= 400:
-            raise RuntimeError(f"L’API a répondu {response.status_code}.")
+            raise ModelUnavailable(f"L’API a répondu {response.status_code}.")
         content = response.json()["choices"][0]["message"].get("content") or ""
         return {"message": {"role": "assistant", "content": content}}
 
@@ -151,4 +153,7 @@ class RoutedProvider:
         return self.local.embed(**kwargs)
 
     def active_model(self, local_model: str) -> str:
-        return f"{self.remote.model} (API)" if self.uses_api() and self.remote else local_model
+        if self.uses_api() and self.remote:
+            return f"{self.remote.model} (API)"
+        resolve = getattr(self.local, "active_model", None)
+        return resolve(local_model) if resolve else local_model

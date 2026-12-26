@@ -6,8 +6,8 @@ import { readingTime, reportMarkdown } from './reportFormat'
 import type { WorkspaceProfile } from './navigation'
 
 const kindNotes: Record<string, string> = {
-  abstained: 'L’ouvrage dépouillé ne fournit pas suffisamment de preuves directes pour établir cette rubrique.',
-  quoted: 'Extraits littéraux retenus tels quels, sans paraphrase validée.',
+  abstained: 'Le livre ne contient pas assez d’éléments directs pour rédiger cette partie.',
+  quoted: 'Extraits repris mot pour mot, sans reformulation.',
 }
 
 const sectionNumerals = ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.']
@@ -67,31 +67,26 @@ export function ReportPage({ books, mode = 'librairie' }: { books: Book[]; mode?
       <div className="report-blanche-frame">
         <div className="page-title report-head" style={{ marginBottom: 20 }}>
           <div>
-            <div className="page-kicker">
-              {mode === 'lecteur'
-                ? 'FICHE DE LECTURE PERSONNELLE · EXTRAITS VÉRIFIÉS'
-                : 'FICHE DE LECTURE LIBRAIRE · SERVICE DE PRESSE SOURCÉ'}
-            </div>
             <h1>{book.title}</h1>
             <p>
               <em>{book.author}</em> —{' '}
               {mode === 'lecteur'
-                ? 'synthèse critique et repères de lecture : toute assertion renvoie à un passage vérifié mot pour mot.'
-                : 'synthèse approfondie pour l’équipe de la librairie : toute assertion renvoie à un passage vérifié mot pour mot.'}
+                ? 'fiche du livre avec extraits vérifiés dans le texte.'
+                : 'fiche du livre pour votre équipe, avec extraits vérifiés dans le texte.'}
             </p>
           </div>
           <div className="report-actions">
             {books.length > 1 && (
-              <select aria-label="Ouvrage" value={book.id} onChange={e => setBookId(e.target.value)} disabled={!!running}>
+              <select aria-label="Livre" value={book.id} onChange={e => setBookId(e.target.value)} disabled={!!running}>
                 {books.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}
               </select>
             )}
             <button className="primary-button" onClick={() => generate(missing.length ? missing : keys)} disabled={!report || !!running}>
-              {running ? 'Composition en cours…' : !written ? 'Composer la fiche' : missing.length ? 'Achever les rubriques' : 'Recomposer intégralement'}
+              {running ? 'Rédaction en cours…' : !written ? 'Créer la fiche' : missing.length ? 'Compléter la fiche' : 'Tout régénérer'}
             </button>
             {running && (
               <button className="text-button text-danger" onClick={() => { stop.current = true }}>
-                Interrompre après cette rubrique
+                Arrêter après cette partie
               </button>
             )}
             <button className="secondary-button" onClick={exportMarkdown} disabled={!written}>Exporter .md</button>
@@ -110,38 +105,38 @@ export function ReportPage({ books, mode = 'librairie' }: { books: Book[]; mode?
         {!report || !stats ? (
           error ? (
             <div className="graph-empty">
-              <p>La fiche de lecture n’a pas pu être ouverte.</p>
+              <p>Impossible d’ouvrir la fiche.</p>
               <button className="secondary-button" onClick={() => setAttempt(n => n + 1)}>Réessayer</button>
             </div>
           ) : (
             <div className="graph-empty" role="status">
               <span className="loader" />
-              <p>Calibrage typographique et comptage lexical de l’ouvrage…</p>
+              <p>Calcul des statistiques du livre…</p>
             </div>
           )
         ) : (
           <>
-            <div className="report-stats" aria-label="Métriques comptées sur l’ouvrage">
-              <div><strong>{stats.words.toLocaleString('fr-FR')}</strong><small>mots comptés</small></div>
-              <div><strong>{readingTime(stats.reading_minutes)}</strong><small>durée de lecture</small></div>
+            <div className="report-stats" aria-label="Statistiques du livre">
+              <div><strong>{stats.words.toLocaleString('fr-FR')}</strong><small>mots</small></div>
+              <div><strong>{readingTime(stats.reading_minutes)}</strong><small>temps de lecture</small></div>
               <div><strong>{stats.chapters || '—'}</strong><small>chapitres</small></div>
-              <div><strong>{(stats.language || '—').toUpperCase()}</strong><small>langue détectée</small></div>
-              <div><strong>{stats.sentence_words.toLocaleString('fr-FR')}</strong><small>mots / phrase</small></div>
-              <div><strong>{stats.dialogue_share} %</strong><small>part dialoguée</small></div>
+              <div><strong>{(stats.language || '—').toUpperCase()}</strong><small>langue</small></div>
+              <div><strong>{stats.sentence_words.toLocaleString('fr-FR')}</strong><small>mots par phrase</small></div>
+              <div><strong>{stats.dialogue_share} %</strong><small>de dialogues</small></div>
             </div>
 
             {stats.characters.length > 0 && (
               <div className="report-cast" style={{ marginBottom: 0 }}>
-                <h2>Figures récurrentes relevées</h2>
+                <h2>Personnages les plus cités</h2>
                 <div className="report-chips">
                   {stats.characters.map(c => (
                     <span key={c.name}>
                       {c.name}
-                      <small>{c.passages} f°</small>
+                      <small>{c.passages} {c.passages > 1 ? 'extraits' : 'extrait'}</small>
                     </span>
                   ))}
                 </div>
-                <small className="report-hint">Décompte mécanique des noms propres dans les passages indexés (hors estimation du modèle).</small>
+                <small className="report-hint">Comptage automatique des noms propres dans le texte du livre.</small>
               </div>
             )}
           </>
@@ -164,11 +159,11 @@ export function ReportPage({ books, mode = 'librairie' }: { books: Book[]; mode?
 
           <p className="report-footnote">
             {Object.values(report.sections).some(s => s.model.endsWith('(API)'))
-              ? 'Note de confidentialité : certaines rubriques ont été composées via un modèle API distant ; les extraits correspondants ont transité hors de ce serveur.'
-              : 'Certificat local : fiche composée exclusivement sur ce serveur, sans transmission du texte à un service tiers.'}{' '}
+              ? 'Certaines parties ont été rédigées via une API externe ; les extraits utilisés ont été envoyés à ce service.'
+              : 'Fiche rédigée en local sur cet ordinateur, sans envoi du texte à un service externe.'}{' '}
             {mode === 'lecteur'
-              ? 'Confrontez toujours les pièces justificatives dans votre édition.'
-              : 'Confrontez toujours les pièces justificatives avant diffusion à l’équipe de la librairie.'}
+              ? 'Relisez toujours les extraits cités pour vérifier la réponse.'
+              : 'Relisez toujours les extraits cités avant de partager cette fiche à votre équipe.'}
           </p>
         </>
       )}
@@ -204,15 +199,15 @@ function SectionCard({
           </small>
         )}
         <button className="text-button" onClick={onGenerate} disabled={busy}>
-          {section ? 'Recomposer la rubrique' : 'Rédiger cette rubrique'}
+          {section ? 'Régénérer' : 'Rédiger'}
         </button>
       </header>
       {running ? (
         <div className="thinking" role="status">
           <span className="loader" />
           <div>
-            <strong>Dépouillement des passages et contrôle mot à mot des citations…</strong>
-            <small>Comptez de 10 à 60 secondes par rubrique avec le moteur local.</small>
+            <strong>Analyse des extraits et vérification des citations…</strong>
+            <small>Comptez 10 à 60 secondes par partie en mode local.</small>
           </div>
         </div>
       ) : section ? (
@@ -224,7 +219,7 @@ function SectionCard({
           )}
         </>
       ) : (
-        <p className="report-placeholder">Rubrique en attente de rédaction.</p>
+        <p className="report-placeholder">Cette partie n’est pas encore rédigée.</p>
       )}
     </article>
   )

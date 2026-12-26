@@ -1,41 +1,14 @@
-export type Section =
-  | 'Comptoir'
-  | 'Discussion'
-  | 'Fiche éditoriale'
-  | 'Chapitres'
-  | 'Graphe'
-  | 'Personnages'
-  | 'Recherche'
-  | 'Bibliothèque'
-  | 'Explorer'
-  | 'Évaluation'
-  | 'Aperçu'
-  | 'Utilisateurs'
-
+/** Bookshop tools are an option: 'librairie' when enabled, 'lecteur' otherwise. */
 export type WorkspaceProfile = 'librairie' | 'lecteur'
-
-export type NavGroupId = 'comptoir' | 'atelier' | 'bibliotheque' | 'fonds' | 'qualite'
-
-export type NavSectionItem = {
-  id: Section
-  label: string
-}
-
-export type NavGroup = {
-  id: NavGroupId
-  numeral: string
-  label: string
-  secondary?: boolean
-  sections: NavSectionItem[]
-}
 
 const WORKSPACE_STORAGE_KEY = 'narrativelens:workspace'
 
+/** Off unless the user explicitly chose the bookshop workspace. */
 export function getStoredWorkspace(): WorkspaceProfile {
   try {
-    return localStorage.getItem(WORKSPACE_STORAGE_KEY) === 'lecteur' ? 'lecteur' : 'librairie'
+    return localStorage.getItem(WORKSPACE_STORAGE_KEY) === 'librairie' ? 'librairie' : 'lecteur'
   } catch {
-    return 'librairie'
+    return 'lecteur'
   }
 }
 
@@ -43,121 +16,72 @@ export function setStoredWorkspace(profile: WorkspaceProfile): void {
   try {
     localStorage.setItem(WORKSPACE_STORAGE_KEY, profile)
   } catch {
-    // Ignore storage errors in restricted contexts.
+    // Storage can be blocked: the choice then lasts for this visit only.
   }
 }
 
-export const NAV_GROUPS: NavGroup[] = [
-  {
-    id: 'comptoir',
-    numeral: 'I.',
-    label: 'Comptoir & Rayon',
-    sections: [
-      { id: 'Comptoir', label: 'Comptoir & Cartons' },
-      { id: 'Bibliothèque', label: 'Rayonnage SP' },
-    ],
-  },
-  {
-    id: 'atelier',
-    numeral: 'II.',
-    label: 'Atelier de lecture',
-    sections: [
-      { id: 'Discussion', label: 'Cahier' },
-      { id: 'Fiche éditoriale', label: 'Fiche lecture' },
-      { id: 'Graphe', label: 'Planche & Liens' },
-      { id: 'Personnages', label: 'Personnages' },
-      { id: 'Chapitres', label: 'Feuillets' },
-      { id: 'Recherche', label: 'Concordance' },
-    ],
-  },
-  {
-    id: 'fonds',
-    numeral: 'III.',
-    label: 'Catalogue',
-    sections: [{ id: 'Explorer', label: 'Fonds classique' }],
-  },
-  {
-    id: 'qualite',
-    numeral: 'IV.',
-    label: 'Qualité & Équipe',
-    secondary: true,
-    sections: [
-      { id: 'Évaluation', label: 'Épreuves' },
-      { id: 'Utilisateurs', label: 'Équipe' },
-      { id: 'Aperçu', label: 'Colophon' },
-    ],
-  },
+export type BookTab = 'questions' | 'lire' | 'personnages' | 'fiche'
+export type SettingsSection = 'accueil' | 'utilisateurs' | 'qualite' | 'technique'
+export type ShopSection = 'conseil' | 'carton' | 'suivi'
+
+export type Route =
+  | { page: 'livres' }
+  | { page: 'trouver' }
+  /** `detail` is the open chapter in Lire, or the chosen view in Personnages. */
+  | { page: 'livre'; id: string; tab: BookTab; detail?: string }
+  | { page: 'reglages'; section: SettingsSection }
+  | { page: 'librairie'; section: ShopSection; id?: string }
+
+export const BOOK_TABS: { id: BookTab; label: string }[] = [
+  { id: 'questions', label: 'Questions' },
+  { id: 'lire', label: 'Lire' },
+  { id: 'personnages', label: 'Personnages' },
+  { id: 'fiche', label: 'Fiche' },
 ]
+const SETTINGS_SECTIONS: SettingsSection[] = ['accueil', 'utilisateurs', 'qualite', 'technique']
+const SHOP_SECTIONS: ShopSection[] = ['conseil', 'carton', 'suivi']
 
-export const READER_NAV_GROUPS: NavGroup[] = [
-  {
-    id: 'atelier',
-    numeral: 'I.',
-    label: 'Lecture & Cahier',
-    sections: [
-      { id: 'Discussion', label: 'Cahier' },
-      { id: 'Chapitres', label: 'Feuillets' },
-      { id: 'Graphe', label: 'Planche & Liens' },
-      { id: 'Personnages', label: 'Personnages' },
-      { id: 'Recherche', label: 'Concordance' },
-      { id: 'Fiche éditoriale', label: 'Fiche lecture' },
-    ],
-  },
-  {
-    id: 'bibliotheque',
-    numeral: 'II.',
-    label: 'Ma bibliothèque',
-    sections: [{ id: 'Bibliothèque', label: 'Mes livres' }],
-  },
-  {
-    id: 'fonds',
-    numeral: 'III.',
-    label: 'Explorer',
-    sections: [{ id: 'Explorer', label: 'Catalogue libre' }],
-  },
-]
+const decode = (value: string) => { try { return decodeURIComponent(value) } catch { return value } }
+const oneOf = <T extends string>(values: T[], value: string | undefined): T => values.find(item => item === value) ?? values[0]
 
-export function visibleNavGroups(
-  canManageUsers: boolean,
-  profile: WorkspaceProfile = 'librairie',
-): NavGroup[] {
-  const source = profile === 'lecteur' ? READER_NAV_GROUPS : NAV_GROUPS
-  return source
-    .map(group => ({
-      ...group,
-      sections: group.sections.filter(item => item.id !== 'Utilisateurs' || canManageUsers),
-    }))
-    .filter(group => group.sections.length > 0)
-}
-
-export function defaultSectionForProfile(profile: WorkspaceProfile): Section {
-  return profile === 'lecteur' ? 'Discussion' : 'Comptoir'
-}
-
-export function resolveSectionForProfile(
-  current: Section,
-  previousProfile: WorkspaceProfile,
-  nextProfile: WorkspaceProfile,
-  canManageUsers: boolean,
-): Section {
-  const nextDefault = defaultSectionForProfile(nextProfile)
-  if (current === defaultSectionForProfile(previousProfile)) {
-    return nextDefault
+/** Reads a location hash. Anything unknown opens the book list. */
+export function parseRoute(hash: string): Route {
+  const [page, first, second, third] = hash.replace(/^#?\/?/, '').split('/').filter(Boolean).map(decode)
+  if (page === 'trouver') return { page }
+  if (page === 'livre' && first) {
+    return { page, id: first, tab: oneOf(BOOK_TABS.map(tab => tab.id), second), ...(third ? { detail: third } : {}) }
   }
-  const nextGroups = visibleNavGroups(canManageUsers, nextProfile)
-  const stillVisible = nextGroups.some(group => group.sections.some(item => item.id === current))
-  return stillVisible ? current : nextDefault
+  if (page === 'reglages') return { page, section: oneOf(SETTINGS_SECTIONS, first) }
+  if (page === 'librairie') return { page, section: oneOf(SHOP_SECTIONS, first), ...(second ? { id: second } : {}) }
+  return { page: 'livres' }
 }
 
-export function groupForSection(groups: NavGroup[], section: Section): NavGroup {
-  return groups.find(group => group.sections.some(item => item.id === section)) ?? groups[0]
+export function routeHash(route: Route): string {
+  const parts: string[] = [route.page]
+  if (route.page === 'livre') parts.push(route.id, route.tab, route.detail ?? '')
+  if (route.page === 'reglages' && route.section !== 'accueil') parts.push(route.section)
+  if (route.page === 'librairie') parts.push(route.section, route.id ?? '')
+  return `#/${parts.filter(Boolean).map(encodeURIComponent).join('/')}`
 }
 
-export function sectionLabel(section: Section, profile: WorkspaceProfile = 'librairie'): string {
-  const source = profile === 'lecteur' ? READER_NAV_GROUPS : NAV_GROUPS
-  for (const group of source) {
-    const found = group.sections.find(item => item.id === section)
-    if (found) return found.label
-  }
-  return section
+/** The page actually shown: restricted pages fall back to their nearest open parent. */
+export function allowedRoute(route: Route, access: { shopTools: boolean; admin: boolean }): Route {
+  if (route.page === 'librairie' && !access.shopTools) return { page: 'livres' }
+  if (route.page === 'reglages' && route.section === 'utilisateurs' && !access.admin) return { page: 'reglages', section: 'accueil' }
+  return route
 }
+
+export type NavItem = { label: string; route: Route }
+
+/** Header entries; adding a book stays a button. */
+export function mainNav(shopTools: boolean): NavItem[] {
+  return [
+    { label: 'Mes livres', route: { page: 'livres' } },
+    { label: 'Trouver un livre', route: { page: 'trouver' } },
+    ...(shopTools ? [{ label: 'Librairie', route: { page: 'librairie', section: 'conseil' } as Route }] : []),
+    { label: 'Réglages', route: { page: 'reglages', section: 'accueil' } },
+  ]
+}
+
+/** Header entry to highlight; a book belongs to “Mes livres”. */
+export const navPage = (route: Route): Route['page'] => (route.page === 'livre' ? 'livres' : route.page)

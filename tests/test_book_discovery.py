@@ -112,3 +112,13 @@ def test_upload_reads_multipart_metadata_fields(monkeypatch, tmp_path):
         assert record['language'] == 'en'
     finally:
         module.api.dependency_overrides.pop(module.current_user_id, None)
+
+
+def test_the_real_library_refuses_any_write_from_a_test():
+    from pathlib import Path
+
+    from app import api as api_module
+    root = Path(__file__).resolve().parents[1] / "data/library"
+    with pytest.raises(PermissionError, match="real library"):
+        (root / "access_policy.json").open("a")
+    assert api_module.PROJECT_ROOT != root.parents[1]

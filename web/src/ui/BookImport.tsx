@@ -49,7 +49,7 @@ export function BookImport({
     const request = page === 1 ? { query: query.trim(), language, source } : lastSearch.current
     if (request.query.length < 2 || stage) return
     const run = ++epoch.current
-    setStage('Interrogation des répertoires bibliographiques…')
+    setStage('Recherche dans les catalogues…')
     setError(''); setSelection(null); setFile(null); setTitle(''); setAuthor(''); setFileLanguage('')
     try {
       const data = await api.discoverBooks({ ...request, page, use_model: assisted && page === 1 })
@@ -65,7 +65,7 @@ export function BookImport({
 
   const choose = async (book: DiscoveredBook) => {
     const run = ++epoch.current
-    setStage('Lecture de la notice bibliographique…')
+    setStage('Chargement des informations du livre…')
     setError(''); setFile(null)
     try {
       const detail = await api.bookDetails(book)
@@ -84,15 +84,15 @@ export function BookImport({
   const acquire = async () => {
     if (stage || !selection) return
     setError('')
-    setStage(target ? 'Association de la notice…' : 'Téléchargement, découpage en feuillets et indexation…')
+    setStage(target ? 'Enregistrement des informations…' : 'Téléchargement et préparation du livre…')
     try {
       if (target) {
         await api.attachBookMetadata(target.id, selection)
-        await onDone(target.id, 'Notice, couverture et repères bibliographiques associés.')
+        await onDone(target.id, 'Informations et couverture enregistrées.')
         return
       }
       const installed = await api.installCatalog(Number(selection.provider_id))
-      await onDone(installed.work_id, installed.warning || 'Le volume et sa notice sont inscrits au rayonnage.')
+      await onDone(installed.work_id, installed.warning || 'Le livre a été ajouté à votre bibliothèque.')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -104,10 +104,10 @@ export function BookImport({
     if (!file || stage) return
     if (file.size > 50 * 1024 * 1024) { setError('Le fichier dépasse la limite de 50 Mo.'); return }
     setError('')
-    setStage('Dépouillement du fichier, extraction des planches et indexation locale…')
+    setStage('Analyse du fichier et préparation du livre…')
     try {
       const installed = await api.upload(file, title, author, fileLanguage, selection || undefined)
-      await onDone(installed.work_id, installed.warning || 'Manuscrit déposé et indexé sur le serveur.')
+      await onDone(installed.work_id, installed.warning || 'Livre ajouté à votre bibliothèque.')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -140,15 +140,14 @@ export function BookImport({
       >
         <header className="modal-head">
           <div>
-            <div className="page-kicker">GUICHET DE DÉPÔT &amp; CATALOGAGE</div>
-            <h2 id="book-import-title">{target ? 'Compléter la notice bibliographique' : 'Déposer un manuscrit ou relier une édition'}</h2>
-            <p>{target ? `${target.title} — ${target.author}` : 'Importez une épreuve locale (EPUB, PDF, DOCX, TXT) ou recherchez une notice de référence.'}</p>
+            <h2 id="book-import-title">{target ? 'Compléter les informations du livre' : 'Ajouter un livre'}</h2>
+            <p>{target ? `${target.title} — ${target.author}` : 'Importez un fichier (EPUB, PDF, DOCX, TXT, MD) ou cherchez un livre gratuit.'}</p>
           </div>
-          <button className="icon-button" disabled={!!stage} onClick={close} aria-label="Fermer l’ajout de livre">×</button>
+          <button className="icon-button" disabled={!!stage} onClick={close} aria-label="Fermer">×</button>
         </header>
 
         <form className="book-web-search" onSubmit={e => { e.preventDefault(); search() }}>
-          <label className="field-label" htmlFor="book-query">Recherche catalographique (titre, auteur, ISBN ou description)</label>
+          <label className="field-label" htmlFor="book-query">Rechercher un livre (titre, auteur ou ISBN)</label>
           <div>
             <input
               id="book-query"
@@ -157,20 +156,20 @@ export function BookImport({
               placeholder="Ex. Franz Kafka La Métamorphose"
               maxLength={200}
             />
-            <button className="primary-button" disabled={!!stage || query.trim().length < 2}>Interroger les catalogues</button>
+            <button className="primary-button" disabled={!!stage || query.trim().length < 2}>Rechercher</button>
           </div>
           <div className="book-search-options">
-            <select value={source} onChange={e => setSource(e.target.value)} aria-label="Catalogue de recherche" disabled={!!stage}>
-              <option value="all">Tous les répertoires</option>
-              <option value="gutendex">Éditions intégrales · Gutenberg</option>
-              <option value="openlibrary">Notices &amp; éditions · Open Library</option>
+            <select value={source} onChange={e => setSource(e.target.value)} aria-label="Source de recherche" disabled={!!stage}>
+              <option value="all">Toutes les sources</option>
+              <option value="gutendex">Livres gratuits (Gutenberg)</option>
+              <option value="openlibrary">Fiches de livres (Open Library)</option>
             </select>
-            <select aria-label="Langue recherchée" value={language} onChange={e => setLanguage(e.target.value)} disabled={!!stage}>
+            <select aria-label="Langue" value={language} onChange={e => setLanguage(e.target.value)} disabled={!!stage}>
               {languages.map(([name, value]) => <option key={value} value={value}>{name}</option>)}
             </select>
             <label>
               <input type="checkbox" checked={assisted} onChange={e => setAssisted(e.target.checked)} disabled={!!stage} />
-              Reformulation assistée par le modèle
+              Aider la recherche avec l’IA
             </label>
           </div>
         </form>
@@ -182,8 +181,8 @@ export function BookImport({
 
           {result && (
             <div className="book-results-heading">
-              <span>{result.count.toLocaleString('fr-FR')} notices relevées pour « {result.query} »</span>
-              <span>Folio {result.page}</span>
+              <span>{result.count.toLocaleString('fr-FR')} résultats pour « {result.query} »</span>
+              <span>Page {result.page}</span>
             </div>
           )}
 
@@ -205,20 +204,19 @@ export function BookImport({
                     <strong>{book.title}</strong>
                     <small>{book.author}{book.first_publish_year ? ` (${book.first_publish_year})` : ''}</small>
                     <span className="book-result-source">
-                      {book.source_name} · {book.can_download ? `${book.format} téléchargeable` : 'Notice seule · fichier à joindre'}
+                      {book.source_name} · {book.can_download ? `${book.format} à télécharger` : 'Informations seules (fichier à importer)'}
                     </span>
                   </span>
                   <span aria-hidden="true">›</span>
                 </button>
               ))}
               {result && !result.books.length && (
-                <p style={{ padding: '12px' }}>Aucune notice trouvée. Essayez le nom de l’auteur ou le titre original.</p>
+                <p style={{ padding: '12px' }}>Aucun livre trouvé. Essayez le nom de l’auteur ou le titre d’origine.</p>
               )}
             </div>
 
             {selection && (
               <aside className="book-preview">
-                <div className="page-kicker">NOTICE RETENUE</div>
                 {selection.cover_url && (
                   <img
                     className="book-preview-cover"
@@ -229,20 +227,20 @@ export function BookImport({
                 )}
                 <h3>{selection.title}</h3>
                 <p><em>{selection.author}</em></p>
-                <a href={selection.source_url} target="_blank" rel="noreferrer">Référence : {selection.source_name} ↗</a>
+                <a href={selection.source_url} target="_blank" rel="noreferrer">Voir sur {selection.source_name} ↗</a>
                 {!!selection.summary && (
                   <details className="book-summary">
-                    <summary>Résumé catalographique (peut révéler l’intrigue)</summary>
+                    <summary>Résumé (peut révéler l’intrigue)</summary>
                     <p>{selection.summary}</p>
                   </details>
                 )}
                 {!!selection.subjects.length && <p className="book-subjects">{selection.subjects.slice(0, 6).join(' · ')}</p>}
                 {target || selection.can_download ? (
                   <button className="primary-button" disabled={!!stage} onClick={acquire}>
-                    {target ? 'Associer cette notice' : `Télécharger (${selection.format}) et indexer`}
+                    {target ? 'Enregistrer ces informations' : `Télécharger (${selection.format}) et ajouter`}
                   </button>
                 ) : (
-                  <p className="book-import-warning">Cette notice n’inclut pas le texte intégral. Joignez votre fichier ci-dessous.</p>
+                  <p className="book-import-warning">Le texte complet n’est pas disponible ici. Importez votre fichier ci-dessous.</p>
                 )}
                 <a className="text-button" href={selection.anna_url} target="_blank" rel="noreferrer">
                   Chercher sur Anna’s Archive ↗
@@ -260,17 +258,17 @@ export function BookImport({
 
           <div className="book-anna">
             <div>
-              <strong>Recherche externe Anna’s Archive</strong>
-              <p>Ouvre la recherche dans un onglet séparé afin de récupérer un fichier EPUB, que vous pourrez ensuite déposer ci-dessous.</p>
+              <strong>Recherche sur Anna’s Archive</strong>
+              <p>Ouvre la recherche dans un autre onglet pour trouver un fichier EPUB, puis importez-le ci-dessous.</p>
             </div>
-            <a className="secondary-button" href={annaUrl} target="_blank" rel="noreferrer">Ouvrir la recherche ↗</a>
+            <a className="secondary-button" href={annaUrl} target="_blank" rel="noreferrer">Ouvrir ↗</a>
           </div>
 
           {!target && (
             <section className="book-local-upload">
-              <h3>{selection ? 'Joindre le fichier correspondant à cette notice' : 'Déposer directement un manuscrit ou fichier local'}</h3>
+              <h3>{selection ? 'Importer le fichier de ce livre' : 'Importer un fichier depuis votre ordinateur'}</h3>
               <label className="file-pick">
-                {file ? 'Remplacer le fichier sélectionné' : 'Choisir un fichier EPUB, PDF, DOCX, TXT ou MD'}
+                {file ? 'Changer de fichier' : 'Choisir un fichier (EPUB, PDF, DOCX, TXT ou MD)'}
                 <input
                   type="file"
                   accept=".epub,.pdf,.docx,.txt,.md"
@@ -278,23 +276,23 @@ export function BookImport({
                   onChange={e => { setFile(e.target.files?.[0] || null); setError('') }}
                 />
               </label>
-              <p>Métadonnées, chapitrage et planches illustrées intégrées sont extraits automatiquement sur ce poste.</p>
+              <p>Le titre, les chapitres et les images du livre sont détectés automatiquement sur votre ordinateur.</p>
               {file && (
                 <>
                   <p style={{ fontFamily: 'var(--mono)', fontSize: 12 }}>
                     <strong>{file.name}</strong> · {(file.size / 1024 / 1024).toFixed(1)} Mo
-                    {selection ? ` · Notice liée : ${selection.source_name}` : ''}
+                    {selection ? ` · Informations liées : ${selection.source_name}` : ''}
                   </p>
                   <div className="upload-fields">
-                    <input aria-label="Titre du fichier" placeholder="Titre (auto-détecté si EPUB)" value={title} onChange={e => setTitle(e.target.value)} />
-                    <input aria-label="Auteur du fichier" placeholder="Auteur (auto-détecté si EPUB)" value={author} onChange={e => setAuthor(e.target.value)} />
-                    <select aria-label="Langue du fichier" value={fileLanguage} onChange={e => setFileLanguage(e.target.value)}>
-                      <option value="">Langue : auto</option>
+                    <input aria-label="Titre du livre" placeholder="Titre (détecté automatiquement pour un EPUB)" value={title} onChange={e => setTitle(e.target.value)} />
+                    <input aria-label="Auteur du livre" placeholder="Auteur (détecté automatiquement pour un EPUB)" value={author} onChange={e => setAuthor(e.target.value)} />
+                    <select aria-label="Langue du livre" value={fileLanguage} onChange={e => setFileLanguage(e.target.value)}>
+                      <option value="">Langue : automatique</option>
                       {languages.slice(1).map(([name, value]) => <option key={value} value={value}>{name}</option>)}
                     </select>
                   </div>
                   <button className="primary-button" disabled={!!stage} onClick={upload}>
-                    Indexer le manuscrit sur ce serveur
+                    Ajouter ce livre
                   </button>
                 </>
               )}
@@ -303,7 +301,7 @@ export function BookImport({
         </div>
 
         <footer className="book-import-footer">
-          Seuls les feuillets du texte importé servent de preuves citées ; les notices externes demeurent strictement indicatives.
+          Seul le texte de votre livre sert aux réponses et aux extraits cités ; les informations externes ne sont là qu’à titre indicatif.
         </footer>
       </section>
     </div>

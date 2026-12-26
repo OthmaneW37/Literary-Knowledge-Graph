@@ -4,7 +4,8 @@ Project Gutenberg mostly holds English editions; Wikisource holds many French
 works and historical French translations (e.g. "Les Frères Karamazov",
 translated by Halpérine-Kaminsky and Morice). A work is assembled from its
 main page and its ordered sub-pages ("Livre I", "Livre II"...), converted to
-Markdown with one heading per part, then indexed like any other book.
+Markdown with one heading per part (see `wikisource_layout`), then indexed like
+any other book.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from .gutendex import CatalogError
+from .wikisource_layout import compose
 
 # Wikimedia asks automated clients to identify themselves with a contact URL.
 USER_AGENT = "NarrativeLens/2.0 (https://github.com/OthmaneW37/Literary-Knowledge-Graph; educational reading assistant)"
@@ -122,8 +124,7 @@ class WikisourceCatalog:
                 found = soup.select_one(".headertemplate-author")
                 author = found.get_text(" ", strip=True) if found else ""
             sections.append((part.split("/", 1)[1], self._text(soup)))
-        sections = [(name, text) for name, text in sections if text]
-        body = "\n\n".join(f"# Chapitre {number} — {name}\n\n{text}" for number, (name, text) in enumerate(sections, start=1))
+        body = compose(sections)
         if len(body.split()) < MIN_WORDS:
             raise CatalogError("Cette page Wikisource ne contient pas le texte d’une œuvre (liste d’éditions ou "
                                "sommaire). Choisis une édition précise dans les résultats.")

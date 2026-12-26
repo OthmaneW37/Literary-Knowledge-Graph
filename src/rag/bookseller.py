@@ -7,6 +7,7 @@ and interview questions go through the standard citation-verified engine.
 """
 from __future__ import annotations
 
+import logging
 import re
 import threading
 from datetime import datetime, timezone
@@ -228,9 +229,6 @@ def work_quick_stats(
     return stats
 
 
-work_Quick_stats = work_quick_stats
-
-
 def recommend_books_for_customer(
     assistant,
     project_root: Path,
@@ -298,8 +296,8 @@ def recommend_books_for_customer(
                 cap = caps_by_id[wid]
                 if cap is None or (str(p.chapter).isdigit() and int(p.chapter) <= cap):
                     semantic_by_work[wid].append(p)
-        except Exception:
-            pass
+        except Exception as exc:  # Keyword search still answers the customer.
+            logging.getLogger(__name__).warning("Counter search by meaning unavailable: %s", exc)
 
     candidates: list[dict[str, Any]] = []
     for work_id, work, meta, stats, cap in filtered_works:

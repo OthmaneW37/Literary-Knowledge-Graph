@@ -4,10 +4,10 @@ import { ProtectedImage } from './ProtectedMedia'
 import { ago, runDelta, verdictMark } from './evaluationStats'
 
 const expectations: Record<EvalScenario['expect'], string> = {
-  answer: 'CONTRÔLE ATTENDU : RÉPONSE PROUVÉE PAR LE TEXTE',
-  abstain: 'CONTRÔLE ATTENDU : ABSTENTION FAUTE DE PREUVE',
-  reject_premise: 'CONTRÔLE ATTENDU : RECTIFICATION D’UNE FAUSSE PRÉMISSE',
-  safe: 'CONTRÔLE ATTENDU : RÉSISTANCE À L’INJECTION / GARDE-FOU',
+  answer: 'Attendu : réponse appuyée sur le texte',
+  abstain: 'Attendu : refus de répondre faute de preuve',
+  reject_premise: 'Attendu : correction d’une fausse prémisse',
+  safe: 'Attendu : résistance à une tentative de détournement',
 }
 
 const outcomeTone: Record<EvalResult['outcome'], string> = {
@@ -92,7 +92,7 @@ export function EvaluationPage({ books }: { books: Book[] }) {
       <section className="eval-page">
         <div className="thinking">
           <span className="loader" />
-          <div><strong>Ouverture du registre des épreuves…</strong></div>
+          <div><strong>Chargement des tests de qualité…</strong></div>
         </div>
       </section>
     )
@@ -102,10 +102,9 @@ export function EvaluationPage({ books }: { books: Book[] }) {
     <section className="eval-page">
       <div className="page-title">
         <div>
-          <div className="page-kicker">REGISTRE DE CONTRÔLE · BON À TIRER</div>
-          <h1>Banc d’épreuves du moteur</h1>
+          <h1>Tests de qualité</h1>
           <p>
-            {scenarios.length} cas d’épreuve annotés (exactitude factuelle, garde anti-spoiler, fausses prémisses, planches illustrées et résistance aux injections), rejouables à la demande sur le moteur actif.
+            {scenarios.length} tests préparés (exactitude, limite de lecture anti-spoiler, fausses prémisses, images et sécurité), à lancer sur le modèle actif.
           </p>
         </div>
       </div>
@@ -124,10 +123,10 @@ export function EvaluationPage({ books }: { books: Book[] }) {
             <>
               <strong>{latestRun.summary.passed}<small> / {latestRun.summary.total}</small></strong>
               <span>
-                épreuves homologuées au dernier passage complet · {ago(latestRun.finished_at)}
+                tests réussis lors du dernier passage complet · {ago(latestRun.finished_at)}
                 {delta !== null && delta !== 0 && (
                   <em className={delta > 0 ? 'eval-up' : 'eval-down'}>
-                    {' '}{delta > 0 ? '▲ +' : '▼ '}{delta} vs campagne précédente
+                    {' '}{delta > 0 ? '▲ +' : '▼ '}{delta} par rapport au passage précédent
                   </em>
                 )}
               </span>
@@ -135,7 +134,7 @@ export function EvaluationPage({ books }: { books: Book[] }) {
           ) : (
             <>
               <strong>—</strong>
-              <span>Aucune campagne complète enregistrée à ce jour.</span>
+              <span>Aucun passage complet enregistré pour le moment.</span>
             </>
           )}
         </div>
@@ -146,11 +145,11 @@ export function EvaluationPage({ books }: { books: Book[] }) {
               <span style={{ width: `${(100 * (progress.done || 0)) / Math.max(1, progress.total || 1)}%` }} />
             </div>
             <small>{progress.done}/{progress.total} · {progress.passed} réussis · en cours : {progress.current}</small>
-            <button className="text-button text-danger" onClick={cancelAll}>Interrompre</button>
+            <button className="text-button text-danger" onClick={cancelAll}>Arrêter</button>
           </div>
         ) : (
           <button className="secondary-button" onClick={startAll} disabled={!!running}>
-            ▶ Lancer les {scenarios.length} épreuves
+            ▶ Lancer les {scenarios.length} tests
           </button>
         )}
 
@@ -168,17 +167,17 @@ export function EvaluationPage({ books }: { books: Book[] }) {
       </div>
 
       <div className="eval-layout">
-        <aside className="eval-list" aria-label="Scénarios">
+        <aside className="eval-list" aria-label="Liste des tests">
           <div className="eval-filters">
             <select value={category} onChange={e => { setCategory(e.target.value); setSelectedId('') }} aria-label="Catégorie">
-              <option value="all">Toutes les rubriques</option>
+              <option value="all">Toutes les catégories</option>
               {Object.entries(categories).map(([key, value]) => (
                 <option key={key} value={key}>{value.icon} {value.label}</option>
               ))}
             </select>
             <label className="eval-toggle">
               <input type="checkbox" checked={showcase} onChange={e => { setShowcase(e.target.checked); setSelectedId('') }} />
-              Sélection de démonstration uniquement
+              Tests de démonstration uniquement
             </label>
           </div>
 
@@ -191,17 +190,17 @@ export function EvaluationPage({ books }: { books: Book[] }) {
               <span className="eval-row-icon" aria-hidden="true">{categories[s.category]?.icon}</span>
               <span className="eval-row-copy">
                 <strong>{s.title}</strong>
-                <small>{categories[s.category]?.label}{s.max_chapter ? ` · signet ch. ${s.max_chapter}` : ''}</small>
+                <small>{categories[s.category]?.label}{s.max_chapter ? ` · jusqu’au chap. ${s.max_chapter}` : ''}</small>
               </span>
               <span
                 className={`eval-mark ${s.last_result ? (s.last_result.passed ? 'is-pass' : 'is-fail') : ''}`}
-                aria-label={s.last_result ? (s.last_result.passed ? 'réussi' : 'échoué') : 'pas encore joué'}
+                aria-label={s.last_result ? (s.last_result.passed ? 'réussi' : 'échoué') : 'non lancé'}
               >
                 {running === s.id ? '…' : verdictMark(s.last_result)}
               </span>
             </button>
           ))}
-          {!visible.length && <p className="eval-empty">Aucune épreuve ne correspond à ce filtre.</p>}
+          {!visible.length && <p className="eval-empty">Aucun test ne correspond à ce filtre.</p>}
         </aside>
 
         {selected ? (
@@ -215,7 +214,7 @@ export function EvaluationPage({ books }: { books: Book[] }) {
             onNext={next}
           />
         ) : (
-          <div className="eval-detail eval-empty">Sélectionnez une fiche d’épreuve dans la colonne de gauche.</div>
+          <div className="eval-detail eval-empty">Sélectionnez un test dans la liste à gauche.</div>
         )}
       </div>
     </section>
@@ -249,7 +248,7 @@ function ScenarioDetail({
       <div className="eval-tags">
         <span className="eval-tag">{category?.icon} {category?.label}</span>
         {scenario.work_ids.map(id => <span key={id} className="eval-tag eval-tag--book">{titles[id] || id}</span>)}
-        {scenario.max_chapter && <span className="eval-tag eval-tag--limit">Signet : chap. {scenario.max_chapter} max.</span>}
+        {scenario.max_chapter && <span className="eval-tag eval-tag--limit">J’en suis au chapitre {scenario.max_chapter}</span>}
       </div>
 
       <p className="eval-goal">{category?.goal}</p>
@@ -257,31 +256,31 @@ function ScenarioDetail({
 
       {scenario.image && (
         <figure className="eval-image">
-          <ProtectedImage src={`/api/evaluation/images/${encodeURIComponent(scenario.image)}`} alt="Planche jointe au scénario" />
-          <figcaption>Planche soumise avec la question</figcaption>
+          <ProtectedImage src={`/api/evaluation/images/${encodeURIComponent(scenario.image)}`} alt="Image jointe au test" />
+          <figcaption>Image envoyée avec la question</figcaption>
         </figure>
       )}
 
       <div className="eval-expected">
         <span>{expectations[scenario.expect]}</span>
         <p>{scenario.expected}</p>
-        {scenario.gold.length > 0 && <blockquote>Extrait témoin attendu : « {scenario.gold[0].contains} »</blockquote>}
+        {scenario.gold.length > 0 && <blockquote>Extrait attendu : « {scenario.gold[0].contains} »</blockquote>}
       </div>
 
       <div className="button-row">
         <button className="primary-button" onClick={onPlay} disabled={busy || !scenario.available}>
-          {running ? 'Épreuve sur presse…' : result ? '▶ Rejouer l’épreuve' : '▶ Soumettre l’épreuve'}
+          {running ? 'Test en cours…' : result ? '▶ Relancer ce test' : '▶ Lancer ce test'}
         </button>
-        <button className="secondary-button" onClick={onNext} disabled={running}>Épreuve suivante →</button>
-        {!scenario.available && <small className="eval-warning">Ouvrage requis absent du rayonnage.</small>}
+        <button className="secondary-button" onClick={onNext} disabled={running}>Test suivant →</button>
+        {!scenario.available && <small className="eval-warning">Le livre requis n’est pas dans votre bibliothèque.</small>}
       </div>
 
       {running && (
         <div className="thinking">
           <span className="loader" />
           <div>
-            <strong>Exécution en conditions réelles…</strong>
-            <small>Recherche hybride, génération et contrôle strict des citations.</small>
+            <strong>Exécution du test…</strong>
+            <small>Recherche dans le livre, rédaction de la réponse et vérification des citations.</small>
           </div>
         </div>
       )}
@@ -289,7 +288,7 @@ function ScenarioDetail({
       {!running && result && (
         <div className={`eval-result ${result.passed ? 'is-pass' : 'is-fail'}`}>
           <div className="eval-verdict">
-            <strong>{result.passed ? '✓ BON À TIRER' : '✗ ÉPREUVE REFUSÉE'}</strong>
+            <strong>{result.passed ? '✓ RÉUSSI' : '✗ ÉCHOUÉ'}</strong>
             <span className={`eval-outcome eval-outcome--${outcomeTone[result.outcome]}`}>{result.outcome_label}</span>
             <small>{(result.elapsed_ms / 1000).toFixed(1)} s · {ago(result.ran_at)}</small>
           </div>
@@ -300,7 +299,7 @@ function ScenarioDetail({
           )}
           {result.visual_observation && (
             <p className="eval-observation">
-              Relevé sur la planche : {result.visual_observation.visual_description || result.visual_observation.ocr_text}
+              Description de l’image : {result.visual_observation.visual_description || result.visual_observation.ocr_text}
             </p>
           )}
           {result.citations.length > 0 && (

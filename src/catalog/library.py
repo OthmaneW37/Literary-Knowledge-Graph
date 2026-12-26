@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import logging
 import re
+import shutil
 import tempfile
+import threading
 from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +18,8 @@ from ingestion.loaders import DocumentLoader, detect_language
 from storage.local import read_json, write_json
 
 from .models import CatalogBook, DownloadedBook
+from .renumbering import Renumbering
+from .wikisource_layout import LAYOUT_VERSION, compose, parse
 
 
 @dataclass(frozen=True)
@@ -36,6 +41,7 @@ class LibraryImporter:
         self.processed_dir = self.data_dir / "processed"
         self.library_dir = self.data_dir / "library"
         self.catalog_path = self.library_dir / "installed_books.json"
+        self._repair_lock = threading.Lock()
 
     def install(self, book: CatalogBook, downloaded: DownloadedBook) -> InstalledBook:
         record = {
@@ -70,7 +76,7 @@ class LibraryImporter:
             "work_id": work_id, "title": book["title"], "author": book["author"],
             "language": book["language"], "source": "Wikisource", "source_url": book["source_url"],
             "provider": "wikisource", "provider_id": f"{book['language']}:{book['title']}",
-            "raw_filename": f"{work_id}.md", "cover_url": "",
+            "raw_filename": f"{work_id}.md", "cover_url": "", "layout_version": LAYOUT_VERSION,
             "metadata_sources": [{"source_name": "Wikisource", "source_url": book["source_url"], "summary": "",
                                   "subjects": [], "people": [], "retrieved_at": datetime.now(timezone.utc).isoformat()}],
         }
@@ -230,7 +236,6 @@ class LibraryImporter:
             for target in (raw_path, extracted_path, clean_path, chunks_path, visuals_path):
                 (stage / target.name).replace(target)
             if visual_dir.exists():
-                import shutil
                 shutil.rmtree(visual_dir)
             if staged_visual_dir.exists() and any(staged_visual_dir.iterdir()):
                 visual_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -273,15 +278,59 @@ class LibraryImporter:
         raw_path = self.raw_dir / Path(raw_name).name
         if not raw_path.is_file():
             raise ValueError("Fichier original absent ; importez à nouveau votre exemplaire.")
-        # Bypass the idempotent import check without deleting the current index.
-        return self._rebuild_record(record, raw_path)
+        with self._repair_lock:
+            return self._rebuild_record(record, raw_path)
+
+    def repair_wikisource(self) -> list[str]:
+        """Rebuild once the books imported before chapters were numbered correctly.
+
+        Works from the stored file, without network. A failure leaves the book as
+        it was and is retried at the next start.
+        """
+        repaired = []
+        with self._repair_lock:
+            for record in self._read_records():
+                if record.get("provider") != "wikisource" or record.get("layout_version", 1) >= LAYOUT_VERSION:
+                    continue
+                source = self.raw_dir / Path(record.get("raw_filename", f"{record['work_id']}.md")).name
+                if not source.is_file():
+                    continue
+                archived = record["work_id"] in self.archived_ids()
+                try:
+                    self._rebuild_record(record, source)
+                    if archived:
+                        self.set_archived(record["work_id"])
+                    repaired.append(record["work_id"])
+                except (OSError, ValueError) as exc:
+                    logging.warning("Chapters of %s could not be repaired: %s", record["work_id"], exc)
+        return repaired
 
     def _rebuild_record(self, record: dict, source: Path) -> InstalledBook:
-        work_id = record["work_id"]
-        return self._install_content(
-            work_id, record.get("title", ""), source.read_bytes(), source.suffix.casefold(),
-            dict(record), force=True,
-        )
+        """Reindex from the stored file, and move what was saved to the new numbers."""
+        work_id, record = record["work_id"], dict(record)
+        content = source.read_bytes()
+        if record.get("provider") == "wikisource":
+            text = compose(parse(content.decode("utf-8")))
+            if text.encode("utf-8") != content:
+                backup = source.with_name(source.name + ".bak")
+                if not backup.exists():
+                    shutil.copy2(source, backup)
+                content = text.encode("utf-8")
+        chunks_path = self.processed_dir / f"{work_id}.chunks.json"
+        # The old passages stay on disk until everything has moved, and the version
+        # is recorded last: an interrupted repair starts again from the same point.
+        previous = chunks_path.with_name(f"{work_id}.previous-chunks.json")
+        if not previous.exists() and chunks_path.exists():
+            shutil.copy2(chunks_path, previous)
+        record.pop("layout_version", None)
+        installed = self._install_content(work_id, record.get("title", ""), content, source.suffix.casefold(),
+                                          record, force=True)
+        Renumbering(work_id, read_json(previous, []), read_json(chunks_path, [])).apply(self.library_dir)
+        if record.get("provider") == "wikisource":
+            self._write_records([{**item, "layout_version": LAYOUT_VERSION} if item.get("work_id") == work_id else item
+                                 for item in self._read_records()])
+        previous.unlink(missing_ok=True)
+        return installed
 
     def _read_records(self) -> list[dict]:
         if not self.catalog_path.exists():

@@ -68,8 +68,8 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
   if (!graph.nodes.length) {
     return (
       <div className="graph-empty">
-        <h2>La planche attend son premier dépouillement.</h2>
-        <p>Lancez le dépouillement des passages accessibles pour tracer les médaillons des personnages et leurs liaisons.</p>
+        <h2>Aucun personnage analysé pour le moment.</h2>
+        <p>Lancez l’analyse des extraits déjà lus pour afficher les personnages et leurs relations.</p>
       </div>
     )
   }
@@ -84,7 +84,7 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
           <span className="graph-count">
             {visible.nodes.filter(n => n.kind === 'character').length} personnages
             {visible.nodes.some(n => n.kind === 'group') ? ` · ${visible.nodes.filter(n => n.kind === 'group').length} groupe(s)` : ''}
-            {' · '}{groups.length} {groups.length > 1 ? 'liaisons' : 'liaison'}
+            {' · '}{groups.length} {groups.length > 1 ? 'relations' : 'relation'}
           </span>
         </div>
 
@@ -95,14 +95,14 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
               checked={showOther}
               onChange={e => { setShowOther(e.target.checked); setFocus(null); setSelection(null) }}
             />
-            Inclure lieux, motifs et événements sur la planche
+            Afficher aussi les lieux et les événements
           </label>
-          {focus && <button className="text-button" onClick={reset}>Réinitialiser le cadrage</button>}
+          {focus && <button className="text-button" onClick={reset}>Recentrer</button>}
         </div>
 
         {!!drawn.length && (
-          <div className="graph-scroll" tabIndex={0} aria-label="Planche du graphe, défilement horizontal possible">
-            <svg className="relation-graph" viewBox="0 0 920 560" role="group" aria-label="Planche interactive des relations entre personnages">
+          <div className="graph-scroll" tabIndex={0} aria-label="Carte des relations entre personnages, défilement horizontal possible">
+            <svg className="relation-graph" viewBox="0 0 920 560" role="group" aria-label="Carte interactive des relations entre personnages">
               <defs>
                 <pattern id="bristol-dots" width="16" height="16" patternUnits="userSpaceOnUse">
                   <circle cx="2" cy="2" r="0.95" fill="rgba(22, 20, 18, 0.13)" />
@@ -221,12 +221,12 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
           </div>
         )}
 
-        {!!drawn.length && <p className="graph-scroll-hint">↔ Faites glisser la planche horizontalement pour parcourir tous les médaillons.</p>}
-        {!visible.nodes.length && <p className="graph-no-results">Aucune figure ne correspond à ce filtre.</p>}
+        {!!drawn.length && <p className="graph-scroll-hint">↔ Faites défiler horizontalement pour voir tous les personnages.</p>}
+        {!visible.nodes.length && <p className="graph-no-results">Aucun personnage ne correspond à ce filtre.</p>}
 
         {!!isolated.length && (
           <div className="graph-isolated">
-            <span>FIGURES REPÉRÉES SANS LIAISON TRACÉE ({isolated.length})</span>
+            <span>Personnages sans relation affichée ({isolated.length})</span>
             <div>
               {isolated.map(n => (
                 <button key={n.id} onClick={() => chooseNode(n.id)} aria-pressed={focus === n.id}>
@@ -238,17 +238,16 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
         )}
 
         <div className="graph-bottom">
-          <p className="graph-hint">Cliquez sur un cartouche de liaison pour lire l’extrait source, ou déplacez un médaillon à la souris.</p>
+          <p className="graph-hint">Cliquez sur une relation pour lire l’extrait cité, ou déplacez un personnage à la souris.</p>
           <div className="graph-zoom">
             <button onClick={() => setZoom(z => Math.min(1.6, z + 0.12))} aria-label="Zoom avant">＋</button>
             <button onClick={() => setZoom(z => Math.max(0.7, z - 0.12))} aria-label="Zoom arrière">−</button>
-            <button onClick={reset}>Cadrer</button>
+            <button onClick={reset}>Recentrer</button>
           </div>
         </div>
       </div>
 
       <aside className="graph-evidence">
-        <div className="page-kicker">CARNET DE PREUVES</div>
         {selected ? (
           <>
             <div className="relation-title">
@@ -258,7 +257,7 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
             </div>
             {(selectedGroup?.length || 0) > 1 && (
               <div className="relation-options">
-                <p>Autres liaisons attestées pour ce duo :</p>
+                <p>Autres relations pour ces deux personnages :</p>
                 {selectedGroup?.map((edge, i) => (
                   <button key={i} className="text-button" aria-pressed={edge === selected} onClick={() => setSelection(edge)}>
                     {roman[i] || i + 1}. {edge.label}
@@ -267,14 +266,14 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
               </div>
             )}
             <blockquote>{selected.evidence}</blockquote>
-            <div className="evidence-citation">Réf. feuillet : {selected.evidence_chunk_id}</div>
+            <div className="evidence-citation">Extrait : {selected.evidence_chunk_id}</div>
           </>
         ) : focusedNode ? (
           <>
             <h3>{focusedNode.label}</h3>
             {!!focusedNode.aliases?.length && (
               <div className="character-aliases">
-                <span>Appellations relevées</span>
+                <span>Autres noms utilisés</span>
                 <p>{focusedNode.aliases.join(' · ')}</p>
               </div>
             )}
@@ -290,7 +289,7 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
                   )
                 })}
             </div>
-            <h4>Apparitions dans le texte</h4>
+            <h4>Extraits où ce personnage apparaît</h4>
             {focusedNode.mentions?.map(m => (
               <details key={m.chunk_id}>
                 <summary>{m.citation_label}</summary>
@@ -300,10 +299,10 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
           </>
         ) : (
           <div className="graph-reading-key">
-            <h3>Légende de la planche</h3>
-            <p>La flèche à l’encre oriente la relation du premier personnage vers le second.</p>
-            <p>Les variantes de noms et surnoms sont fondues sous un même médaillon lorsque le texte permet de les relier.</p>
-            <h4>Index de la distribution</h4>
+            <h3>Comment lire cette carte</h3>
+            <p>La flèche indique le sens de la relation, du premier personnage vers le second.</p>
+            <p>Les surnoms et variantes de noms sont regroupés quand le texte permet de les relier.</p>
+            <h4>Liste des personnages</h4>
             <div className="graph-cast-index">
               {visible.nodes.filter(n => connected.has(n.id)).map(n => (
                 <button key={n.id} onClick={() => chooseNode(n.id)}>
@@ -314,7 +313,7 @@ export function GraphCanvas({ graph, query, depth }: { graph: Graph; query: stri
             </div>
             {!!graph.identities?.unresolved_mentions && (
               <small>
-                {graph.identities.unresolved_mentions} mentions ambiguës ont été écartées afin de ne pas créer de doublons fictifs.
+                {graph.identities.unresolved_mentions} mentions ambiguës ont été ignorées pour éviter les doublons.
               </small>
             )}
           </div>

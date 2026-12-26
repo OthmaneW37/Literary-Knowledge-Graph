@@ -57,6 +57,8 @@ class NarrativeWorkflow:
     def _check_evidence(state: NarrativeState) -> dict:
         answer = state.get("answer")
         max_chapter = state.get("max_chapter")
+        if answer is not None and answer.raw.get("model_unavailable"):
+            return {"status": "answered", "clarification": None}  # Its text already gives the real reason.
         within_limit = all(SpoilerPolicy.allows(passage.chapter, max_chapter) for passage in (answer.citations if answer else []))
         if answer is not None and answer.raw.get("premise_rejected") and within_limit:
             return {"status": "answered", "clarification": None}

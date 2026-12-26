@@ -199,37 +199,91 @@ test('bookseller counter and table-card API routes send expected payloads',async
   ])
 })
 
-const {visibleNavGroups,groupForSection,sectionLabel,resolveSectionForProfile,defaultSectionForProfile}=await loadSource('../src/ui/navigation.ts')
-test('navigation organizes all sections into 4 clear poles and scopes admin tab',()=>{
-  const readerGroups=visibleNavGroups(false,'librairie')
-  assert.equal(readerGroups.length,4)
-  assert.deepEqual(readerGroups.map(g=>g.id),['comptoir','atelier','fonds','qualite'])
-  assert.equal(readerGroups.flatMap(g=>g.sections).some(s=>s.id==='Utilisateurs'),false)
 
-  const adminGroups=visibleNavGroups(true,'librairie')
-  assert.equal(adminGroups.find(g=>g.id==='qualite')?.sections.some(s=>s.id==='Utilisateurs'),true)
-  assert.equal(groupForSection(adminGroups,'Graphe').id,'atelier')
-  assert.equal(groupForSection(adminGroups,'Bibliothèque').id,'comptoir')
-  assert.equal(sectionLabel('Bibliothèque','librairie'),'Rayonnage SP')
+const storage=(t,values)=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values[k]??null,setItem:(k,v)=>{values[k]=v}}})
+  t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage})
+}
+const nav=await loadSource('../src/ui/navigation.ts')
+test('every page survives a round trip through the URL, including odd book ids',()=>{
+  const routes=[{page:'livres'},{page:'trouver'},
+    ...nav.BOOK_TABS.map(tab=>({page:'livre',id:'a b/é#1',tab:tab.id})),
+    {page:'livre',id:'x',tab:'lire',detail:'0'},{page:'livre',id:'x',tab:'personnages',detail:'liste'},
+    {page:'reglages',section:'accueil'},{page:'reglages',section:'technique'},
+    {page:'librairie',section:'suivi'},{page:'librairie',section:'carton',id:'x'}]
+  for(const route of routes)assert.deepEqual(nav.parseRoute(nav.routeHash(route)),route)
+  assert.equal(nav.routeHash({page:'livre',id:'x',tab:'questions'}),'#/livre/x/questions')
+})
+test('unknown, incomplete or malformed addresses open a sensible page',()=>{
+  for(const hash of ['','#','#/nulle-part','#/livre'])assert.deepEqual(nav.parseRoute(hash),{page:'livres'})
+  assert.deepEqual(nav.parseRoute('#/livre/x/inconnu'),{page:'livre',id:'x',tab:'questions'})
+  assert.equal(nav.parseRoute('#/livre/%E0%A4%A/lire').tab,'lire')
+})
+test('bookshop tools stay off unless they were explicitly chosen',t=>{
+  const values={};storage(t,values)
+  assert.equal(nav.getStoredWorkspace(),'lecteur')
+  values['narrativelens:workspace']='librairie';assert.equal(nav.getStoredWorkspace(),'librairie')
+  nav.setStoredWorkspace('lecteur');assert.equal(nav.getStoredWorkspace(),'lecteur')
+  assert.deepEqual(nav.mainNav(false).map(i=>i.label),['Mes livres','Trouver un livre','Réglages'])
+  assert.ok(nav.mainNav(true).some(i=>i.label==='Librairie'))
+})
+test('restricted pages are not shown without the option or the role',()=>{
+  const shop={page:'librairie',section:'suivi'},users={page:'reglages',section:'utilisateurs'}
+  assert.deepEqual(nav.allowedRoute(shop,{shopTools:false,admin:true}),{page:'livres'})
+  assert.deepEqual(nav.allowedRoute(shop,{shopTools:true,admin:false}),shop)
+  assert.deepEqual(nav.allowedRoute(users,{shopTools:true,admin:false}),{page:'reglages',section:'accueil'})
+  assert.deepEqual(nav.allowedRoute(users,{shopTools:false,admin:true}),users)
 })
 
-test('double mode Librairie / Lecteur exposes a focused reader workspace and preserves context when switching',()=>{
-  const readerGroups=visibleNavGroups(true,'lecteur')
-  assert.deepEqual(readerGroups.map(g=>g.id),['atelier','bibliotheque','fonds'])
-  const readerSections=readerGroups.flatMap(g=>g.sections).map(s=>s.id)
-  assert.equal(readerSections.includes('Comptoir'),false)
-  assert.equal(readerSections.includes('Évaluation'),false)
-  assert.equal(readerSections.includes('Utilisateurs'),false)
-  assert.equal(sectionLabel('Bibliothèque','lecteur'),'Mes livres')
-  assert.equal(defaultSectionForProfile('librairie'),'Comptoir')
-  assert.equal(defaultSectionForProfile('lecteur'),'Discussion')
+const reading=await loadSource('../src/ui/reading.ts')
+const novel={id:'n',title:'N',author:'',archived:false,passage_count:9,chapters:[0,1,2,3]}
+test('a book never opened is not presented as protected',()=>{
+  assert.deepEqual(reading.readingState(novel,undefined),{kind:'unset'})
+  assert.equal(reading.commonLimit([novel],{}),null)
+  assert.equal(reading.readingLabel(novel,undefined),'Chapitre à indiquer')
+})
+test('the last chapter and a finished book remain two different positions',()=>{
+  assert.deepEqual(reading.readingState(novel,3),{kind:'chapter',chapter:3})
+  assert.deepEqual(reading.readingState(novel,reading.finishedPosition(novel)),{kind:'finished'})
+  assert.equal(reading.chapterLimit({kind:'finished'}),null)
+  assert.deepEqual(reading.readableChapters(novel),[1,2,3])
+})
+test('compared books share the strictest reading limit',()=>{
+  const other={...novel,id:'o'}
+  assert.equal(reading.commonLimit([novel,other],{n:4,o:2}),2)
+  assert.equal(reading.commonLimit([novel,other],{n:4,o:4}),null)
+})
+test('books without text are set apart, even with an older server',()=>{
+  const works=[novel,{...novel,id:'vide',passage_count:0},{...novel,id:'rangé',archived:true,passage_count:0}]
+  const shelves=reading.shelves({works,unavailable:[{id:'vide',title:'N',author:''},{id:'perdu',title:'P',author:''}]})
+  assert.deepEqual(shelves.active.map(b=>b.id),['n'])
+  assert.deepEqual(shelves.archived.map(b=>b.id),['rangé'])
+  assert.deepEqual(shelves.unavailable.map(b=>b.id),['vide','perdu'])
+  assert.deepEqual(reading.shelves({works}).unavailable.map(b=>b.id),['vide'])
+})
+test('analysis progress appears only while it is running',()=>{
+  assert.equal(reading.analysisPercent({embedded:40,total:100}),40)
+  assert.equal(reading.analysisPercent({embedded:999,total:1000}),99)
+  for(const done of [null,undefined,{embedded:5,total:5},{embedded:0,total:0}])assert.equal(reading.analysisPercent(done),null)
+})
+test('reading joins overlapping passages without repeating or losing text',()=>{
+  const text='Le navire entrait dans le port, et chacun courait vers le quai pour le voir.\n\nDantès descendit.'
+  const passages=[{text:text.slice(0,60)},{text:text.slice(25)}]
+  assert.deepEqual(reading.chapterBlocks(passages),[text.split('\n\n')])
+  assert.deepEqual(reading.chapterBlocks([{text:'Un.'},{text:'Deux.'}]),[['Un.','Deux.']])
+  assert.deepEqual(reading.chapterBlocks([{text:'Chapitre 3 – II\n\nTexte.'}],3),[['Texte.']])
+})
 
-  // Default tab switches directly between Comptoir and Cahier
-  assert.equal(resolveSectionForProfile('Comptoir','librairie','lecteur',true),'Discussion')
-  assert.equal(resolveSectionForProfile('Discussion','lecteur','librairie',true),'Comptoir')
-  // Shared views (Graphe, Chapitres, Bibliothèque) stay on the exact same view
-  assert.equal(resolveSectionForProfile('Graphe','librairie','lecteur',true),'Graphe')
-  assert.equal(resolveSectionForProfile('Bibliothèque','lecteur','librairie',true),'Bibliothèque')
-  // Bookshop-only views fall back cleanly to Cahier in reader mode
-  assert.equal(resolveSectionForProfile('Évaluation','librairie','lecteur',true),'Discussion')
+const {conversationMarkdown}=await loadSource('../src/ui/conversationExport.ts')
+test('a model outage is exported as a failure, not as an answer',()=>{
+  const md=conversationMarkdown([{role:'user',content:'Q'},{role:'assistant',content:'En panne',answer_kind:'model_unavailable'}])
+  assert.match(md,/## Réponse impossible\n\nEn panne/)
+  assert.doesNotMatch(md,/## Réponse\n/)
+})
+
+const {answeredHistory}=await loadSource('../src/ui/conversationHistory.ts')
+test('an outage and its question are not sent back to the model',()=>{
+  const messages=[{role:'user',content:'A'},{role:'assistant',content:'B',answer_kind:'answered'},{role:'user',content:'C'},{role:'assistant',content:'panne',answer_kind:'model_unavailable'}]
+  assert.deepEqual(answeredHistory(messages),[{role:'user',content:'A'},{role:'assistant',content:'B'}])
 })

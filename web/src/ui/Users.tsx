@@ -21,11 +21,11 @@ export function UsersPage({me}:{me:string}) {
   const create=()=>act(async()=>{await api.createUser({username,password,role});setUsername('');setPassword('');setRole('user')},`Compte « ${username.trim().toLowerCase()} » créé.`)
   const resetPassword=(user:Account)=>{
     const value=window.prompt(`Nouveau mot de passe pour ${user.username} (12 caractères minimum) :`)
-    if(value)act(()=>api.updateUser(user.username,{password:value}),`Mot de passe de ${user.username} remplacé.`)
+    if(value)act(()=>api.updateUser(user.username,{password:value}),`Mot de passe de ${user.username} mis à jour.`)
   }
 
   return <section className="users-page">
-    <div className="page-title"><div><div className="page-kicker">ADMINISTRATION · ÉQUIPE &amp; ACCÈS</div><h1>Équipe de la librairie</h1><p>Les comptes des libraires et lecteurs. Un administrateur crée les accès, attribue les rôles et désactive un compte sans effacer ses fiches ni ses cartons.</p></div></div>
+    <div className="page-title"><div><h1>Comptes et accès</h1><p>Gérez les comptes de l’application. Un administrateur crée les accès, change les rôles et désactive un compte sans supprimer ses livres ni ses fiches.</p></div></div>
     {error&&<div className="notice notice--error" role="alert"><p>{error}</p></div>}
     {notice&&<div className="notice" role="status"><p>{notice}</p></div>}
     <form className="user-form" onSubmit={e=>{e.preventDefault();create()}}>
@@ -46,7 +46,7 @@ export function UsersPage({me}:{me:string}) {
         <td>{user.disabled?'Désactivé':'Actif'}</td>
         <td className="button-row">
           <button className="text-button" disabled={busy} onClick={()=>resetPassword(user)}>Nouveau mot de passe</button>
-          {user.username!==me&&<button className={user.disabled?'text-button':'text-button text-danger'} disabled={busy} onClick={()=>act(()=>api.updateUser(user.username,{disabled:!user.disabled}),user.disabled?`${user.username} réactivé.`:`${user.username} désactivé : ses sessions sont fermées.`)}>{user.disabled?'Réactiver':'Désactiver'}</button>}
+          {user.username!==me&&<button className={user.disabled?'text-button':'text-button text-danger'} disabled={busy} onClick={()=>act(()=>api.updateUser(user.username,{disabled:!user.disabled}),user.disabled?`${user.username} réactivé.`:`${user.username} désactivé (ses sessions sont fermées).`)}>{user.disabled?'Réactiver':'Désactiver'}</button>}
         </td>
       </tr>)}</tbody>
     </table>

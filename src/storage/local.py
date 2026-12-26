@@ -52,20 +52,25 @@ def read_json(path: Path, default):
     raise ValueError(f"Fichier local illisible : {path.name}. Restaurez-le depuis une sauvegarde.") from last_exc
 
 
+def publish(temporary: Path, path: Path) -> None:
+    """Atomic replace; Windows may briefly refuse it while another thread reads the file."""
+    for attempt in range(6):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.015 * (attempt + 1))
+
+
 def write_json(path: Path, value) -> None:
     """Publish a complete JSON document using an atomic same-directory replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-        for attempt in range(6):
-            try:
-                temporary.replace(path)
-                break
-            except PermissionError:
-                if attempt == 5:
-                    raise
-                time.sleep(0.015 * (attempt + 1))
+        publish(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 

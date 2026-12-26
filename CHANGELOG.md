@@ -1,5 +1,17 @@
 # Journal des versions
 
+## Non publié
+
+Travaux en cours, essais réels à terminer : voir [docs/RESTE-A-FAIRE.md](docs/RESTE-A-FAIRE.md).
+
+- Import Wikisource : la page « Texte entier » n’est plus prise pour le chapitre 1, ce qui révélait la suite malgré la limite de lecture. Les livres déjà importés sont réparés au démarrage.
+- Une panne du modèle est annoncée comme telle, et non plus comme une absence de réponse dans le livre.
+- La recherche par sens est préparée en arrière-plan, enregistrée au fur et à mesure et reprise après un arrêt.
+- Les livres dont le texte est absent ne sont plus proposés.
+- Navigation simplifiée centrée sur le lecteur ; les outils libraire deviennent une option activable dans les réglages.
+- Textes de l’interface clarifiés en français simple (suppression du vocabulaire d’imprimerie décoratif, du jargon technique hors administration et des promesses exagérées).
+- Documentation réorganisée : `README.md` synthétique orienté prise en main, détails techniques déplacés dans [docs/technique.md](docs/technique.md) et lexique d’interface documenté dans [DESIGN.md](DESIGN.md).
+
 ## v0.3.0 — 7 décembre 2026
 
 Version exploitable par une maison d’édition : reranker fine-tuné et mesuré, comptes et rôles, mode API sans Ollama, sauvegardes et profil de production.

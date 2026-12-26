@@ -44,8 +44,12 @@ export type Message = {
   visual_prompt_version?: string|null; reranker_version?: string; index_version?: string;
   visualization?: {title?: string; nodes?: {id: string; label: string; kind: string}[]; edges?: {source: string; target: string; label: string; evidence_chunk_id: string}[]};
   elapsed_ms?: number; used_model?: boolean;
-  answer_kind?: 'answered'|'quoted'|'fallback'|'premise_rejected'|'spoiler_guarded'|'abstained';
+  answer_kind?: 'answered'|'quoted'|'fallback'|'premise_rejected'|'spoiler_guarded'|'abstained'|'model_unavailable';
 }
+export type Annotation = {id:string;work_id:string;chapter:number;text:string;evidence_ids:string[];created_at?:number}
+/** A registered book whose text is missing: nothing can be read or asked. */
+export type UnavailableBook = {id:string;title:string;author:string}
+export type Library = {works:Book[];unavailable?:UnavailableBook[];model:string;embedding_model:string;stats:Record<string,number>;progress:Record<string,number>;max_upload_bytes:number}
 export type ReportSection = {
   title:string; question:string; content:string; citations:Passage[]; answer_kind:NonNullable<Message['answer_kind']>;
   elapsed_ms:number; model:string; generated_at:string;
@@ -101,7 +105,8 @@ export type CounterRecommendResponse = {
   recommendations: CounterRecommendation[];
   synthesis: { content: string; citations: Passage[]; answer_kind: NonNullable<Message['answer_kind']>; model: string; spoiler_cap?: number | null } | null;
 }
-export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; semantic?: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null}
+export type Health = {ok: boolean; model?: string; ollama: boolean; neo4j: boolean; semantic?: boolean; auth_enabled?:boolean; registration_open?:boolean; api?: {model:string;host:string}|null;
+  model_available?:boolean; model_message?:string|null; installed_models?:string[]; semantic_progress?:{embedded:number;total:number}|null}
 export type Account = {username:string; role:'admin'|'user'; disabled:boolean; created_at?:number|null}
 const API = '/api'
 
@@ -120,11 +125,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (getModelBackend()==='api') headers.set('X-Model-Backend', 'api')
   let response: Response
   try { response = await fetch(`${API}${path}`, {...init, headers}) }
-  catch { throw new ApiError('Le serveur est injoignable. Vérifie que l’API est démarrée sur le port 8000.',0) }
+  catch { throw new ApiError('L’application ne répond pas. Vérifiez que le serveur est démarré (port 8000).',0) }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
     const detail = typeof data.detail === 'string' ? data.detail : Array.isArray(data.detail) ? data.detail.map((item:{msg:string})=>item.msg).join(' · ') : null
-    throw new ApiError(detail || (response.status>=500?'Le serveur ne répond pas correctement. Vérifie le service API puis réessaie.':`Erreur ${response.status}`),response.status)
+    throw new ApiError(detail || (response.status>=500?'Le serveur a rencontré une erreur. Réessayez dans un instant.':`Erreur ${response.status}`),response.status)
   }
   return response.json() as Promise<T>
 }
@@ -145,7 +150,7 @@ export const api = {
   users: () => request<{users:Account[];auth_enabled:boolean}>('/admin/users'),
   createUser: (data:{username:string;password:string;role:'admin'|'user'}) => request<{created:boolean;role:string}>('/admin/users',json(data)),
   updateUser: (username:string,data:{role?:'admin'|'user';disabled?:boolean;password?:string}) => request<Account>(`/admin/users/${encodeURIComponent(username)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),
-  library: () => request<{works: Book[]; model: string; embedding_model: string; stats: Record<string, number>; progress: Record<string, number>; max_upload_bytes: number}>('/library'),
+  library: () => request<Library>('/library'),
   chat: (data: {question: string; work_ids: string[]; top_k: number; max_chapter: number | null; mode: string; history: {role: string; content: string}[]; conversation_id: string | null}) => request<Message & {conversation_id: string}>('/chat', json(data)),
   multimodalChat: (data: {question:string;work_ids:string[];top_k:number;max_chapter:number|null;mode:string;file:File|null;history:{role:string;content:string}[];conversation_id:string|null}) => {
     const form = new FormData(); form.set('question',data.question); data.work_ids.forEach(id=>form.append('work_ids',id));
@@ -154,6 +159,7 @@ export const api = {
   },
   prepareAnnotation: (data:{work_id:string;chapter:number;text:string;evidence_ids:string[];max_chapter:number|null}) => request<{action:string;work_id:string;chapter:number;text:string;evidence_ids:string[];approval_token:string}>('/annotations/prepare',json(data)),
   saveAnnotation: (data:{work_id:string;chapter:number;text:string;evidence_ids:string[];max_chapter:number|null;approval_token:string}) => request<{saved:boolean;id:string;already_saved:boolean}>('/annotations/save',json(data)),
+  annotations: (work_id:string) => request<{annotations:Annotation[]}>(`/annotations?${params({work_id})}`),
   search: (data: {query: string; work_ids: string[]; method: string; top_k: number; max_chapter: number | null}) => request<{passages: Passage[]}>('/search', json(data)),
   passages: async (id: string, chapter?: number) => {
     const passages: Passage[] = []; let total=0
@@ -180,7 +186,7 @@ export const api = {
   archiveBook: (id: string) => request(`/library/archive/${encodeURIComponent(id)}`, {method: 'POST'}),
   restoreBook: (id: string) => request(`/library/restore/${encodeURIComponent(id)}`, {method: 'POST'}),
   reindexBook: (id: string) => request(`/library/reindex/${encodeURIComponent(id)}`, {method: 'POST'}),
-  progress: (work_ids: string[], chapter: number) => request('/progress', json({work_ids, chapter})),
+  progress: (work_ids: string[], chapter: number) => request<{progress:Record<string,number>}>('/progress', json({work_ids, chapter})),
   conversations: (work_ids: string[], max_chapter: number | null) => request<{conversations: {id: string; title: string; updated_at: string}[]}>('/conversations', json({work_ids, max_chapter})),
   loadConversation: (id: string, workIds: string[], chapter: number | null) => request<{id: string; messages: Message[]}>(`/conversations/${id}?${(() => { const p = new URLSearchParams(); workIds.forEach(w => p.append('work_ids',w)); if(chapter)p.set('max_chapter',String(chapter)); return p })()}`),
   archiveConversation: (id: string) => request(`/conversations/${id}/archive`, {method: 'POST'}),

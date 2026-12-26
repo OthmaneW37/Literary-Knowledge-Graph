@@ -277,7 +277,8 @@ class HybridRetriever:
                     p for p in index.passages
                     if p.work_id in relevant_works
                     and SpoilerPolicy.allows(p.chapter, max_chapter)
-                    and any(re.search(rf"\b{re.escape(term)}\b", p.text, re.I) for term in aliases if len(term) >= 2)
+                    # Aliases have lost their accents; so must the text ("Dantès").
+                    and any(re.search(rf"\b{re.escape(term)}\b", normalize_text(p.text)) for term in aliases if len(term) >= 2)
                 ]
                 introductions.sort(key=lambda p: (p.work_id, p.chapter if isinstance(p.chapter, int) else 999999, p.chunk_index))
                 if introductions:

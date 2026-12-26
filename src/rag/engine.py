@@ -14,11 +14,13 @@ from .models import Answer, GraphEdge, GraphNode, Passage, Visualization
 from .config import RAGConfig
 from .local_index import tokenize
 from .prompts import EVIDENCE_CHECK_SYSTEM, MODE_PROMPTS, QA_SYSTEM
-from .overview import infer_mode, relationship_answer
+from .compact import AuditInterrupted, UnsupportedClaims, compact_payload
+from .overview import PERSON, infer_mode, relationship_answer
 from ingestion.loaders import detect_language
 from graph.local_store import LocalGraphStore
 from catalog.context import catalog_context
-from llm import LLMProvider, create_provider
+from llm import LLMProvider, ModelUnavailable, create_provider
+from security.budget import BudgetExceeded, current_budget
 
 from retrieval import (
     GraphRetrievalResult,
@@ -54,15 +56,6 @@ OPENING_QUESTION = re.compile(
     re.IGNORECASE)
 
 
-class UnsupportedClaims(ValueError):
-    """The claim audit rejected an answer whose quotes were verified."""
-
-    def __init__(self, payload: dict[str, Any], reason: str = "") -> None:
-        super().__init__("Answer claims are not supported for the correct character")
-        self.payload = payload
-        self.reason = reason
-
-
 class LiteraryAssistant:
     def __init__(
         self,
@@ -79,7 +72,10 @@ class LiteraryAssistant:
             self.config.provider,
             host=self.config.ollama_host,
             timeout_seconds=self.config.ollama_timeout_seconds,
+            default_model=self.config.model,
+            substitute=self.config.model_is_default,
         )
+        self._base_config = self.config
         if retriever is None:
             lexical = LexicalRetriever(manifest_path, processed_dir)
             semantic = None
@@ -119,6 +115,42 @@ class LiteraryAssistant:
         # Kept as a public compatibility alias for the Streamlit sidebar and
         # callers that inspect works or corpus statistics.
         self.index = retriever.lexical.index
+        self._llm_reranker = getattr(retriever, "llm_reranker", None)
+
+    def refresh_profile(self) -> None:
+        """Adapt the settings to the model that answers this request.
+
+        Checked per request because Ollama, or the model, may arrive after the
+        application, and because a hosted API never needs the small profile.
+        """
+        base = getattr(self, "_base_config", None)
+        if base is None:
+            return
+        local = getattr(self.llm, "local", self.llm)
+        if not hasattr(local, "parameters_billions"):
+            return
+        uses_api = getattr(self.llm, "uses_api", None)
+        config = base if uses_api and uses_api() else base.for_model_size(local.parameters_billions(self.model))
+        if config == self.config and local.num_gpu == config.num_gpu:
+            return
+        self.config = config
+        local.num_gpu = config.num_gpu
+        hybrid = self.hybrid_retriever
+        hybrid.llm_reranker = self._llm_reranker if config.llm_rerank else None
+        for component in (getattr(hybrid, "expander", None), self._llm_reranker):
+            if component is not None:
+                component.num_ctx = config.context_window
+        if getattr(hybrid, "expander", None) is not None:
+            hybrid.expander.foreign_only = config.compact
+        if getattr(hybrid, "semantic", None) is not None:
+            hybrid.semantic.batch_size = config.embedding_batch_size
+            hybrid.semantic.share_gpu = config.compact
+
+    def model_problem(self) -> str | None:
+        """Why the model of this request cannot answer, or None when it can (or is remote)."""
+        uses_api = getattr(self.llm, "uses_api", None)
+        problem = getattr(getattr(self.llm, "local", self.llm), "problem", None)
+        return None if problem is None or (uses_api and uses_api()) else problem(self.model)
 
     def retrieve(
         self,
@@ -151,11 +183,17 @@ class LiteraryAssistant:
     ) -> Answer:
         if max_chapter is not None:
             history = [item for item in (history or [])[-12:] if item.get("role") == "user"]
+        self.refresh_profile()
+        compact = getattr(getattr(self, "config", None), "compact", False)
         mode = infer_mode(question, mode)
         if mode == "Relations":
             started = perf_counter()
             try:
                 overview = relationship_answer(self, question, work_ids, max_chapter)
+            except AuditInterrupted as exc:
+                overview = self._quoted_answer(question, exc.payload, self.index.passages)
+            except (ModelUnavailable, BudgetExceeded) as exc:
+                return self._unavailable_answer(question, [], exc)
             except Exception as exc:  # The ordinary path still answers.
                 logging.getLogger(__name__).warning("Relationship overview failed: %s", exc)
                 overview = None
@@ -164,12 +202,15 @@ class LiteraryAssistant:
                 return overview
             mode = "Characters"
         retrieval_started = perf_counter()
+        # "At the beginning" is answered by the first chapters, not by later
+        # passages that mention the same people more often.
+        search_limit = self._opening_limit(question, work_ids, max_chapter)
         retrieval = self.hybrid_retriever.retrieve(
             retrieval_query or question,
             work_ids=work_ids,
             top_k=top_k,
             history=history,
-            max_chapter=max_chapter,
+            max_chapter=search_limit,
         )
         selected = list(dict.fromkeys(work_ids or []))
         if retrieval.passages and 1 < len(selected) <= 3:
@@ -177,7 +218,7 @@ class LiteraryAssistant:
             # others, so each one contributes its own best passages.
             per_work = max(2, -(-top_k // len(selected)))
             pools = [self.hybrid_retriever.retrieve(retrieval_query or question, work_ids=[work_id], top_k=per_work,
-                                                   history=history, max_chapter=max_chapter).passages
+                                                   history=history, max_chapter=search_limit).passages
                      for work_id in selected]
             balanced = [p for group in zip(*[pool + [None] * (per_work - len(pool)) for pool in pools]) for p in group if p]
             if balanced:
@@ -186,15 +227,21 @@ class LiteraryAssistant:
         retrieval.graph = self.supported_graph(retrieval.graph, work_ids, max_chapter)
         passages = self._merge_graph_evidence(retrieval.passages, retrieval.graph, work_ids)
         passages = self._filter_chapter(passages, max_chapter)
+        context_size = top_k if compact else top_k + 2
         if mode.casefold() in {"summarize", "compare", "characters", "themes", "style"}:
-            passages = self._coverage_passages(question, work_ids, max_chapter, passages, top_k + 2)
+            passages = self._coverage_passages(question, work_ids, max_chapter, passages, context_size)
+        if compact and PERSON.search(question):
+            passages = self._with_first_mentions(question, passages, work_ids, search_limit)
         passages = self._add_adjacent_evidence(
             passages,
-            max_passages=top_k + 2,
-            max_chapter=max_chapter,
+            max_passages=context_size,
+            max_chapter=search_limit,
         )
         retrieval_ms = round((perf_counter() - retrieval_started) * 1000)
         if not passages:
+            # The search itself leans on the model: without it, "no evidence" would be a guess.
+            if getattr(self.hybrid_retriever, "expander", None) and (problem := self.model_problem()):
+                return self._unavailable_answer(question, [], ModelUnavailable(problem))
             return Answer(
                 text=(
                     "Je ne trouve pas suffisamment d’éléments dans le texte pour répondre avec certitude."
@@ -231,18 +278,42 @@ class LiteraryAssistant:
                             answer.citations.append(passages_by_id[edge.evidence_chunk_id])
                             cited.add(edge.evidence_chunk_id)
             return answer
-        except UnsupportedClaims as exc:
-            # Quotes that failed the claim audit may be off-topic: they are
-            # never presented as an answer.
-            answer = self._extractive_fallback(question, passages, exc)
-            answer.retrieval_ms = retrieval_ms
-            answer.generation_ms = round((perf_counter() - generation_started) * 1000)
-            return answer
+        except AuditInterrupted as exc:
+            # Word-for-word quotes stay valid without the audit of the wording.
+            answer = (self._quoted_answer(question, exc.payload, passages)
+                      or self._unavailable_answer(question, passages, exc))
+        except (ModelUnavailable, BudgetExceeded) as exc:
+            answer = self._unavailable_answer(question, passages, exc)
         except Exception as exc:
+            # Includes answers refused by the claim audit: their quotes may be
+            # off-topic, so they are never presented as an answer.
+            logging.getLogger(__name__).info("No verified answer: %s", exc)
             answer = self._extractive_fallback(question, passages, exc)
-            answer.retrieval_ms = retrieval_ms
-            answer.generation_ms = round((perf_counter() - generation_started) * 1000)
-            return answer
+        answer.retrieval_ms = retrieval_ms
+        answer.generation_ms = round((perf_counter() - generation_started) * 1000)
+        return answer
+
+    def _opening_limit(self, question: str, work_ids: list[str] | None, max_chapter: int | None) -> int | None:
+        if not OPENING_QUESTION.search(question):
+            return max_chapter
+        limits = []
+        for work_id in work_ids or self.index.works:
+            chapters = sorted({int(p.chapter) for p in self.index.passages
+                               if p.work_id == work_id and str(p.chapter).isdigit() and int(p.chapter) > 0})
+            if chapters:
+                limits.append(chapters[len(chapters) // 20])
+        return min([max(limits), *([max_chapter] if max_chapter is not None else [])]) if limits else max_chapter
+
+    def _with_first_mentions(self, question, passages, work_ids, max_chapter):
+        """A novel introduces its people when they first appear: read those pages before the others."""
+        names = [word for word in re.findall(r"[^\W\d_]+", question)[1:] if word[0].isupper() and len(word) > 2]
+        if not names:
+            return passages
+        selected = set(self.index.works if work_ids is None else work_ids)
+        named = re.compile(rf"\b(?:{'|'.join(map(re.escape, names))})\b")
+        first = [p for p in self.index.passages if p.work_id in selected and str(p.chapter).isdigit()
+                 and SpoilerPolicy.allows(p.chapter, max_chapter) and named.search(p.text)][:2] if len(selected) == 1 else []
+        return first + [p for p in passages if p.chunk_id not in {item.chunk_id for item in first}]
 
     def supported_graph(self, graph, work_ids=None, max_chapter=None):
         """Reject stale, cross-book and unproven relations before any display."""
@@ -338,9 +409,17 @@ class LiteraryAssistant:
         Small models often add one unproven detail to a correct answer; the
         second attempt keeps only what the excerpts state and is audited again.
         """
+        if getattr(getattr(self, "config", None), "compact", False):
+            return compact_payload(self, question, passages, kwargs.get("history") or (args[0] if args else None),
+                                   kwargs.get("background", ""), self._answer_language(question), kwargs.get("mode", "Ask"),
+                                   about_person=bool(PERSON.search(question)))
+        started = perf_counter()
         try:
             return self._call_model_once(question, passages, *args, **kwargs)
         except UnsupportedClaims as exc:
+            budget = current_budget.get()
+            if budget and budget.remaining() < perf_counter() - started:
+                raise  # A second attempt could not finish in time.
             return self._call_model_once(question, passages, *args, feedback=exc.reason or "a claim was not supported", **kwargs)
         except (ValueError, json.JSONDecodeError) as exc:
             if "JSON" not in str(exc) and not isinstance(exc, json.JSONDecodeError):
@@ -440,6 +519,8 @@ class LiteraryAssistant:
                     "Le texte ne confirme pas ce que suppose la question : aucun passage consulté ne l’indique."
                     if language == "French" else
                     "The text does not support what the question assumes: no passage consulted says so."))
+            except (ModelUnavailable, BudgetExceeded) as exc:
+                raise AuditInterrupted(payload, exc) from exc
         return payload
 
     def _verify_grounding(self, question: str, payload: dict, passages: list[Passage]) -> None:
@@ -458,7 +539,15 @@ class LiteraryAssistant:
             think=getattr(self.config, "audit_thinking", False), options={"temperature": 0, "num_ctx": self.config.context_window, "num_predict": 1200 if getattr(self.config, "audit_thinking", False) else 250},
             keep_alive=self.config.keep_alive,
         )
-        verdict = _clean_json(response["message"]["content"])
+        content = response["message"]["content"]
+        try:
+            verdict = _clean_json(content)
+        except ValueError:
+            # A long explanation may be cut off after the verdict itself.
+            decided = re.search(r'"supported"\s*:\s*(true|false)\b', content)
+            if not decided:
+                raise
+            verdict = {"supported": decided[1] == "true", "reason": content[decided.end():]}
         if verdict.get("supported") is not True:
             raise UnsupportedClaims(payload, str(verdict.get("reason", ""))[:600])
         payload["_grounding_checked"] = True
@@ -755,6 +844,17 @@ class LiteraryAssistant:
         return Answer(text=intro + "\n\n" + "\n".join(lines), citations=[p for _, p in pairs], used_model=True,
                       raw={"quoted": True, "error": "Answer claims are not supported",
                            "evidence_quotes": {p.chunk_id: quote for quote, p in pairs}})
+
+    @classmethod
+    def _unavailable_answer(cls, question: str, passages: list[Passage], cause: Exception) -> Answer:
+        """The model failed: say why, never that the book holds no evidence."""
+        french = cls._answer_language(question) == "French"
+        text = str(cause) if french else f"The answering model is unavailable: {cause}"
+        if passages:
+            text += (" Les passages du livre les plus proches de ta question sont listés ci-dessous." if french
+                     else " The closest passages of the book are listed below.")
+        return Answer(text=text, citations=passages[:3], used_model=False,
+                      raw={"model_unavailable": True, "error": str(cause), "question": question})
 
     @staticmethod
     def _extractive_fallback(question: str, passages: list[Passage], error: Exception) -> Answer:

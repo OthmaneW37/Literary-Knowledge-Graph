@@ -15,6 +15,8 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from threading import Lock
 
+from ingestion.loaders import detect_language
+
 LANGUAGES = {"en": "English", "fr": "French", "de": "German", "es": "Spanish", "it": "Italian"}
 
 SYSTEM = (
@@ -43,10 +45,14 @@ class QueryExpander:
         # Same context size as the answer call, so Ollama keeps the model loaded.
         self.num_ctx = num_ctx
         self.cache_size = cache_size
+        # Small machines: skip the call when question and book share a language.
+        self.foreign_only = False
         self._cache: OrderedDict[tuple[str, str], Expansion] = OrderedDict()
         self._lock = Lock()
 
     def expand(self, question: str, language: str = "en") -> Expansion | None:
+        if self.foreign_only and detect_language(question) == language:
+            return None
         key = (question.strip(), language)
         with self._lock:
             if key in self._cache:

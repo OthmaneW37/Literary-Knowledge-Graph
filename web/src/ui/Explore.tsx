@@ -66,13 +66,12 @@ export function ExplorePage({
     <section className="explore-page">
       <div className="page-title">
         <div>
-          <div className="page-kicker">FONDS CLASSIQUE · DOMAINE PUBLIC</div>
-          <h1>Catalogue universel des œuvres libres</h1>
+          <h1>Livres gratuits</h1>
           <p>
-            Plus de 75 000 éditions issues de Wikisource et Project Gutenberg. Sélectionnez un titre : l’ouvrage est téléchargé, découpé en feuillets et posé sur votre pupitre en quelques secondes.
+            Trouvez un livre du domaine public sur Wikisource ou Project Gutenberg. Il est téléchargé et préparé pour votre lecture et vos questions.
           </p>
         </div>
-        <button className="secondary-button" onClick={onImportFile}>Déposer un fichier personnel</button>
+        <button className="secondary-button" onClick={onImportFile}>Importer un fichier</button>
       </div>
 
       <form className="explore-search" onSubmit={e => { e.preventDefault(); search() }}>
@@ -82,8 +81,8 @@ export function ExplorePage({
             ref={input}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Titre, auteur… ex. Les Frères Karamazov, Dostoïevski"
-            aria-label="Chercher un livre"
+            placeholder="Titre ou auteur, par exemple : Les Frères Karamazov, Dostoïevski"
+            aria-label="Rechercher un livre gratuit"
             maxLength={200}
           />
         </div>
@@ -91,13 +90,13 @@ export function ExplorePage({
           {languages.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
         </select>
         <button className="primary-button" disabled={searching || query.trim().length < 2}>
-          {searching ? 'Consultation…' : 'Consulter le fonds'}
+          {searching ? 'Recherche…' : 'Rechercher'}
         </button>
       </form>
 
       {!result && !searching && (
         <div className="explore-suggestions">
-          <span>Classiques suggérés :</span>
+          <span>Suggestions :</span>
           {suggestions.map(item => (
             <button key={item} className="explore-chip" onClick={() => search(item)}>{item}</button>
           ))}
@@ -116,7 +115,7 @@ export function ExplorePage({
         <div className="thinking">
           <span className="loader" />
           <div>
-            <strong>Compulsation des catalogues bibliographiques…</strong>
+            <strong>Recherche dans les catalogues…</strong>
             <small>Wikisource, Project Gutenberg et Open Library</small>
           </div>
         </div>
@@ -124,7 +123,7 @@ export function ExplorePage({
 
       {owned.length > 0 && (
         <>
-          <h2 className="explore-heading">Déjà présents sur votre rayonnage</h2>
+          <h2 className="explore-heading">Déjà dans votre bibliothèque</h2>
           <div className="explore-grid">
             {owned.map(book => (
               <article key={book.id} className="explore-card">
@@ -132,7 +131,7 @@ export function ExplorePage({
                 <div>
                   <strong>{book.title}</strong>
                   <small>{book.author}</small>
-                  <button className="primary-button" onClick={() => onRead(book.id)}>Ouvrir au pupitre</button>
+                  <button className="primary-button" onClick={() => onRead(book.id)}>Ouvrir</button>
                 </div>
               </article>
             ))}
@@ -143,18 +142,18 @@ export function ExplorePage({
       {result && !searching && (
         <>
           <h2 className="explore-heading">
-            Éditions intégrales disponibles
-            <small>{readable.length ? `${result.count.toLocaleString('fr-FR')} notices · « ${result.query} »` : ''}</small>
+            Livres disponibles
+            <small>{readable.length ? `${result.count.toLocaleString('fr-FR')} résultats pour « ${result.query} »` : ''}</small>
           </h2>
           {result.warnings.map(w => <p className="book-import-warning" key={w}>{w}</p>)}
           {!readable.length && (
             <p className="explore-empty">
-              Aucun texte intégral libre de droits n’a été trouvé pour cette requête. Essayez le nom de l’auteur ou le titre original (ex. « Dostoyevsky », « Karamazov »).
+              Aucun livre gratuit trouvé pour cette recherche. Essayez le nom de l’auteur ou le titre d’origine (par exemple « Dostoyevsky » ou « Karamazov »).
             </p>
           )}
           {readable.some(book => book.provider === 'wikisource') && (
             <p className="explore-hint">
-              Les éditions Wikisource sont servies en français ; les volumes Project Gutenberg souvent en anglais (le cahier répond en français et chaque extrait dispose d’une traduction à la volée).
+              Les livres Wikisource sont en français ; ceux de Project Gutenberg sont souvent en anglais. Vous pouvez poser vos questions en français et traduire chaque extrait.
             </p>
           )}
           <div className="explore-grid">
@@ -175,14 +174,14 @@ export function ExplorePage({
                       {book.source_name} · {book.format}
                     </span>
                     {installed ? (
-                      <button className="primary-button" onClick={() => onRead(installed.id)}>Ouvrir au pupitre</button>
+                      <button className="primary-button" onClick={() => onRead(installed.id)}>Ouvrir</button>
                     ) : job && job.state !== 'failed' ? (
                       <div className="explore-progress" role="status">
                         <div className="eval-bar"><span style={{ width: `${progress}%` }} /></div>
                         <small>{job.stage}</small>
                       </div>
                     ) : (
-                      <button className="primary-button" onClick={() => onOpen(book)}>Relier &amp; ouvrir</button>
+                      <button className="primary-button" onClick={() => onOpen(book)}>Ajouter et ouvrir</button>
                     )}
                     {job?.state === 'failed' && <small className="eval-warning">{job.error}</small>}
                   </div>
@@ -193,8 +192,8 @@ export function ExplorePage({
 
           {recordsOnly.length > 0 && (
             <details className="explore-records">
-              <summary>{recordsOnly.length} notices bibliographiques sous droits (Open Library)</summary>
-              <p>Ces éditions demeurent protégées par le droit d’auteur et ne sont pas téléchargeables ici. Si vous disposez d’une épreuve numérique, déposez votre fichier.</p>
+              <summary>{recordsOnly.length} livres protégés par le droit d’auteur (Open Library)</summary>
+              <p>Ces livres ne peuvent pas être téléchargés ici. Si vous possédez le fichier, importez-le depuis votre ordinateur.</p>
               <ul>
                 {recordsOnly.map(book => (
                   <li key={book.provider_id}>
@@ -203,7 +202,7 @@ export function ExplorePage({
                   </li>
                 ))}
               </ul>
-              <button className="secondary-button" onClick={onImportFile}>Déposer un fichier personnel</button>
+              <button className="secondary-button" onClick={onImportFile}>Importer un fichier</button>
             </details>
           )}
 
@@ -211,7 +210,7 @@ export function ExplorePage({
             <button className="text-button" disabled={searching || result.page <= 1} onClick={() => search(result.query, result.page - 1)}>
               ← Page précédente
             </button>
-            <span>Folio {result.page}</span>
+            <span>Page {result.page}</span>
             <button className="text-button" disabled={searching || !result.has_next} onClick={() => search(result.query, result.page + 1)}>
               Page suivante →
             </button>

@@ -385,3 +385,17 @@ def test_report_and_annotation_concurrent_writes(tmp_path: Path):
         t.join()
     assert not errors
     assert len(annotations.list("alice", "work1")) == 12
+
+
+def test_a_failed_search_by_meaning_is_logged_and_the_counter_still_answers(tmp_path: Path, caplog):
+    passage = Passage("b", "Court Récit", 1, "s1", "Un huis clos dans une chambre fermée.", author="A", score=8.0)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("embedding model stopped")
+    assistant = SimpleNamespace(
+        index=SimpleNamespace(works={"b": SimpleNamespace(title="Court Récit", author="A", language="fr")}, passages=[passage]),
+        hybrid_retriever=SimpleNamespace(semantic=SimpleNamespace(retrieve=broken),
+                                         lexical=SimpleNamespace(retrieve=lambda *args, **kwargs: [passage])))
+    found = recommend_books_for_customer(assistant, tmp_path, BooksellerStore(tmp_path / "bookseller.json"), {}, ["b"], "huis clos")
+    assert [item["work_id"] for item in found] == ["b"]
+    assert "embedding model stopped" in caplog.text
