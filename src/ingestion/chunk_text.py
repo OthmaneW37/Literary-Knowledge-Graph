@@ -5,8 +5,25 @@ import re
 from pathlib import Path
 
 
+# Written by catalog.wikisource_layout, which already settled the numbers.
+NUMBERED_HEADING = re.compile(r"(?m)^(?:# )?Chapitre (\d+) — [^\n]*$")
+
+
+def _numbered_chapters(text: str) -> list[tuple[int, str]]:
+    headings = list(NUMBERED_HEADING.finditer(text))
+    numbers = [int(match[1]) for match in headings]
+    if not numbers or any(b <= a for a, b in zip([0, *numbers], numbers)):
+        return []
+    front = text[:headings[0].start()].strip()
+    bounds = [match.start() for match in headings] + [len(text)]
+    return ([(0, front)] if len(front.split()) >= 20 else []) + [
+        (number, text[bounds[i]:bounds[i + 1]].strip()) for i, number in enumerate(numbers)]
+
+
 def split_into_chapters(text: str) -> list[tuple[int, str]]:
     """Recognize headings without throwing away short chapters or epilogues."""
+    if numbered := _numbered_chapters(text):
+        return numbered
     heading = re.compile(
         r"(?im)^[ \t]*(?:#{1,4}[ \t]+)?(?:"
         r"(?:chapter|chapitre|part|partie)\s+(?:[ivxlcdm\d]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|premier|première)\b[^\n]*"

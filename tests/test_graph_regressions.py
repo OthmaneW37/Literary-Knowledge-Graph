@@ -148,7 +148,7 @@ def test_health_distinguishes_api_from_unavailable_ollama(tmp_path, monkeypatch)
     monkeypatch.setattr(api_module, "get_assistant", lambda: assistant)
     def offline(*args, **kwargs):
         raise httpx.ConnectError("offline")
-    monkeypatch.setattr(api_module.httpx, "get", offline)
+    monkeypatch.setattr(httpx, "get", offline)
     response = TestClient(api_module.api).get("/api/health")
     assert response.json()["ok"] is True
     assert response.json()["ollama"] is False
@@ -159,11 +159,12 @@ def test_health_reports_keyword_only_search_without_embeddings(tmp_path, monkeyp
     assistant, _ = assistant_for(tmp_path, [])
     assistant.config.ollama_host = "http://127.0.0.1:11434"
     assistant.hybrid_retriever.graph.available = False
-    assistant.hybrid_retriever.semantic = object()
+    # A complete index is still useless when nothing can embed the question.
+    assistant.hybrid_retriever.semantic = SimpleNamespace(progress=(3, 3), model="embedding-test")
     monkeypatch.setattr(api_module, "get_assistant", lambda: assistant)
     def offline(*args, **kwargs):
         raise httpx.ConnectError("offline")
-    monkeypatch.setattr(api_module.httpx, "get", offline)
+    monkeypatch.setattr(httpx, "get", offline)
     client = TestClient(api_module.api)
     monkeypatch.delenv("EMBEDDING_PROVIDER", raising=False)
     body = client.get("/api/health").json()

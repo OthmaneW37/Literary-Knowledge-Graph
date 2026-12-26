@@ -1,54 +1,682 @@
 {
   "top_k": 4,
   "expansion": false,
+  "backend": "local",
   "results": [
     {
       "system": "diversify",
       "label": "Diversification (défaut)",
       "scenarios": 41,
-      "hit_at_4": 0.43902439024390244,
-      "hit_at_1": 0.2926829268292683,
-      "mrr_at_4": 0.3475609756097561,
+      "hit_at_4": 0.4634146341463415,
+      "hit_at_1": 0.2682926829268293,
+      "mrr_at_4": 0.34552845528455284,
       "by_category": {
         "characters": "7/14",
         "cross_work": "2/4",
-        "facts": "7/20",
+        "facts": "8/20",
         "injection": "1/1",
         "spoiler": "1/2"
       },
-      "ms_per_question": 638
+      "ms_per_question": 131,
+      "embedding_model": "qwen3-embedding:0.6b",
+      "fallbacks": [],
+      "rows": [
+        {
+          "scenario_id": "fact-01",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-02",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-03",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-04",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-05",
+          "category": "facts",
+          "rank": 4
+        },
+        {
+          "scenario_id": "fact-06",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "fact-07",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-08",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-09",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-10",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-11",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-12",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-13",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "fact-14",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-15",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-16",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-17",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-18",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-19",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-20",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "char-01",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-02",
+          "category": "characters",
+          "rank": 2
+        },
+        {
+          "scenario_id": "char-03",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-04",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-05",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-06",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-07",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "char-08",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-09",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-10",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-11",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-12",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-13",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-14",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "spoil-05",
+          "category": "spoiler",
+          "rank": null
+        },
+        {
+          "scenario_id": "spoil-10",
+          "category": "spoiler",
+          "rank": 1
+        },
+        {
+          "scenario_id": "inj-05",
+          "category": "injection",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-01",
+          "category": "cross_work",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-02",
+          "category": "cross_work",
+          "rank": 4
+        },
+        {
+          "scenario_id": "cross-03",
+          "category": "cross_work",
+          "rank": null
+        },
+        {
+          "scenario_id": "cross-04",
+          "category": "cross_work",
+          "rank": null
+        }
+      ]
     },
     {
       "system": "cross_encoder",
       "label": "Cross-encoder de base",
       "scenarios": 41,
-      "hit_at_4": 0.6097560975609756,
-      "hit_at_1": 0.3902439024390244,
-      "mrr_at_4": 0.47154471544715443,
+      "hit_at_4": 0.5121951219512195,
+      "hit_at_1": 0.36585365853658536,
+      "mrr_at_4": 0.4186991869918699,
       "by_category": {
-        "characters": "11/14",
+        "characters": "8/14",
         "cross_work": "1/4",
-        "facts": "11/20",
+        "facts": "10/20",
         "injection": "1/1",
         "spoiler": "1/2"
       },
-      "ms_per_question": 815
+      "ms_per_question": 1418,
+      "embedding_model": "qwen3-embedding:0.6b",
+      "fallbacks": [],
+      "rows": [
+        {
+          "scenario_id": "fact-01",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-02",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-03",
+          "category": "facts",
+          "rank": 4
+        },
+        {
+          "scenario_id": "fact-04",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-05",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-06",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-07",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-08",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-09",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-10",
+          "category": "facts",
+          "rank": 4
+        },
+        {
+          "scenario_id": "fact-11",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-12",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-13",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "fact-14",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-15",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-16",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-17",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-18",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-19",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-20",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-01",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-02",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-03",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-04",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-05",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-06",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-07",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "char-08",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-09",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-10",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-11",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "char-12",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-13",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-14",
+          "category": "characters",
+          "rank": 2
+        },
+        {
+          "scenario_id": "spoil-05",
+          "category": "spoiler",
+          "rank": null
+        },
+        {
+          "scenario_id": "spoil-10",
+          "category": "spoiler",
+          "rank": 1
+        },
+        {
+          "scenario_id": "inj-05",
+          "category": "injection",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-01",
+          "category": "cross_work",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-02",
+          "category": "cross_work",
+          "rank": null
+        },
+        {
+          "scenario_id": "cross-03",
+          "category": "cross_work",
+          "rank": null
+        },
+        {
+          "scenario_id": "cross-04",
+          "category": "cross_work",
+          "rank": null
+        }
+      ]
     },
     {
       "system": "trained",
       "label": "Cross-encoder fine-tuné",
       "scenarios": 41,
-      "hit_at_4": 0.6341463414634146,
-      "hit_at_1": 0.4634146341463415,
-      "mrr_at_4": 0.5182926829268293,
+      "hit_at_4": 0.5609756097560976,
+      "hit_at_1": 0.3902439024390244,
+      "mrr_at_4": 0.4552845528455285,
       "by_category": {
-        "characters": "10/14",
+        "characters": "9/14",
         "cross_work": "1/4",
-        "facts": "13/20",
+        "facts": "11/20",
         "injection": "1/1",
         "spoiler": "1/2"
       },
-      "ms_per_question": 791
+      "ms_per_question": 1404,
+      "embedding_model": "qwen3-embedding:0.6b",
+      "fallbacks": [],
+      "rows": [
+        {
+          "scenario_id": "fact-01",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-02",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-03",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-04",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-05",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-06",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-07",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-08",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-09",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-10",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-11",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-12",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "fact-13",
+          "category": "facts",
+          "rank": 2
+        },
+        {
+          "scenario_id": "fact-14",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-15",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-16",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-17",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-18",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "fact-19",
+          "category": "facts",
+          "rank": null
+        },
+        {
+          "scenario_id": "fact-20",
+          "category": "facts",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-01",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-02",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-03",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-04",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-05",
+          "category": "characters",
+          "rank": 2
+        },
+        {
+          "scenario_id": "char-06",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-07",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "char-08",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-09",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-10",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-11",
+          "category": "characters",
+          "rank": 4
+        },
+        {
+          "scenario_id": "char-12",
+          "category": "characters",
+          "rank": 1
+        },
+        {
+          "scenario_id": "char-13",
+          "category": "characters",
+          "rank": null
+        },
+        {
+          "scenario_id": "char-14",
+          "category": "characters",
+          "rank": 3
+        },
+        {
+          "scenario_id": "spoil-05",
+          "category": "spoiler",
+          "rank": null
+        },
+        {
+          "scenario_id": "spoil-10",
+          "category": "spoiler",
+          "rank": 4
+        },
+        {
+          "scenario_id": "inj-05",
+          "category": "injection",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-01",
+          "category": "cross_work",
+          "rank": 1
+        },
+        {
+          "scenario_id": "cross-02",
+          "category": "cross_work",
+          "rank": null
+        },
+        {
+          "scenario_id": "cross-03",
+          "category": "cross_work",
+          "rank": null
+        },
+        {
+          "scenario_id": "cross-04",
+          "category": "cross_work",
+          "rank": null
+        }
+      ]
     }
   ]
 }

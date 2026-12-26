@@ -32,7 +32,7 @@ def main() -> int:
             deadline = time.monotonic() + 20
             while not listening(8000):
                 if children[-1].poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError("L’API n’a pas pu démarrer. Consulte les erreurs ci-dessus.")
+                    raise RuntimeError("L’API n’a pas pu démarrer. Consultez les erreurs ci-dessus.")
                 time.sleep(0.2)
         with urlopen("http://127.0.0.1:8000/api/health", timeout=10) as response:
             if "auth_enabled" not in json.load(response):
@@ -40,7 +40,7 @@ def main() -> int:
         if not listening(5173):
             npm = shutil.which("npm")
             if not npm or not (ROOT / "web/node_modules").is_dir():
-                raise RuntimeError("Installe Node.js puis lance npm install dans web avant de réessayer.")
+                raise RuntimeError("Installez Node.js puis lancez npm install dans web avant de réessayer.")
             command = [npm, "run", "dev"]
             if os.name == "nt":
                 command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", npm, "run", "dev"]
@@ -48,7 +48,7 @@ def main() -> int:
         print("NarrativeLens : http://127.0.0.1:5173 — Ctrl+C pour arrêter.", flush=True)
         while children:
             if any(child.poll() is not None for child in children):
-                raise RuntimeError("Un des serveurs s’est arrêté. Consulte les erreurs ci-dessus.")
+                raise RuntimeError("Un des serveurs s’est arrêté. Consultez les erreurs ci-dessus.")
             time.sleep(0.5)
         return 0
     except KeyboardInterrupt:

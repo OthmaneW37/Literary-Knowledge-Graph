@@ -12,7 +12,7 @@ import { ProtectedImage } from './ProtectedMedia'
 import { readingTime } from './reportFormat'
 
 export const BOOKSELLER_STATUS_LABELS: Record<BooksellerStatus, { label: string; badge: string }> = {
-  to_read: { label: 'SP à lire', badge: 'SP À LIRE' },
+  to_read: { label: 'À lire', badge: 'À LIRE' },
   reading: { label: 'En lecture', badge: 'EN LECTURE' },
   favorite: { label: '♥ Coup de cœur', badge: '♥ COUP DE CŒUR' },
   shelved: { label: 'En rayon', badge: 'EN RAYON' },
@@ -20,22 +20,22 @@ export const BOOKSELLER_STATUS_LABELS: Record<BooksellerStatus, { label: string;
 
 const COUNTER_EXAMPLES = [
   {
-    tag: 'CLASSIQUE FRANÇAIS · COURT & IRONIQUE',
+    tag: 'Classique français · court',
     query: 'Un conte philosophique court plein d’ironie, de voyage et d’optimisme',
     maxMinutes: 150,
   },
   {
-    tag: 'AVENTURE EN FRANÇAIS · RYTHME HALETANT',
+    tag: 'Aventure · rythme rapide',
     query: 'Un pari fou à Londres pour faire le tour du monde en train et paquebot',
     maxMinutes: 300,
   },
   {
-    tag: 'LECTURE COURTE · HUIS CLOS',
+    tag: 'Livre court · huis clos',
     query: 'Un récit court et oppressant sur la transformation et la famille',
     maxMinutes: 150,
   },
   {
-    tag: 'GRANDE FRESQUE RUSSE EN FRANÇAIS',
+    tag: 'Grand roman russe',
     query: 'Trois frères, un père tyrannique, une enquête morale et spirituelle',
     maxMinutes: null,
   },
@@ -178,7 +178,7 @@ export function BookshopPage({
         selected_quote: selectedQuote,
       })
       syncFormFromDossier(updated)
-      setDossierNotice('Fiche libraire et carton de table enregistrés.')
+      setDossierNotice('Fiche et carton de table enregistrés.')
       await onLibraryChanged()
     } catch (e) {
       setDossierError((e as Error).message)
@@ -198,7 +198,7 @@ export function BookshopPage({
       if (updated.pitch_result?.clean_text) {
         setNote(updated.pitch_result.clean_text)
       }
-      setDossierNotice('Accroche rédigée à partir des premiers chapitres (garantie sans spoiler).')
+      setDossierNotice('Accroche rédigée à partir des premiers chapitres du livre.')
       await onLibraryChanged()
     } catch (e) {
       setDossierError((e as Error).message)
@@ -216,7 +216,7 @@ export function BookshopPage({
     try {
       const updated = await api.generateAuthorInterview(targetId)
       syncFormFromDossier(updated)
-      setDossierNotice('Questions de rencontre auteur générées avec leurs passages de référence.')
+      setDossierNotice('Questions de rencontre préparées avec leurs extraits cités.')
     } catch (e) {
       setDossierError((e as Error).message)
     } finally {
@@ -239,10 +239,9 @@ export function BookshopPage({
     <section className="bookshop-page">
       <div className="page-title">
         <div>
-          <div className="page-kicker">ATELIER MÉTIER LIBRAIRIE · CONSEIL &amp; MISE EN TABLE</div>
-          <h1>Comptoir client &amp; Cartons « Coup de cœur »</h1>
+          <h1>Conseil client et cartons de table</h1>
           <p>
-            Orientez un client en quelques secondes parmi tout votre fonds actif avec preuves textuelles sans spoiler, ou composez vos cartons de table imprimables et rencontres auteurs.
+            Trouvez un livre à conseiller avec des extraits limités au début du récit, préparez vos cartons « Coup de cœur » à imprimer et vos questions de rencontre auteur.
           </p>
         </div>
 
@@ -253,7 +252,7 @@ export function BookshopPage({
             className={subTab === 'counter' ? 'primary-button' : 'secondary-button'}
             onClick={() => setSubTab('counter')}
           >
-            1. Conseil au comptoir
+            Conseil au comptoir
           </button>
           <button
             role="tab"
@@ -261,13 +260,13 @@ export function BookshopPage({
             className={subTab === 'card' ? 'primary-button' : 'secondary-button'}
             onClick={() => setSubTab('card')}
           >
-            2. Carton « Coup de cœur » &amp; Dédicace
+            Carton « Coup de cœur » et rencontre
           </button>
         </div>
       </div>
 
       {/* ====================================================================
-          VOLET 1 : CONSEIL CLIENT AU COMPTOIR (SUR TOUT LE FONDS)
+          VOLET 1 : CONSEIL CLIENT AU COMPTOIR
          ==================================================================== */}
       {subTab === 'counter' && (
         <div className="counter-workspace">
@@ -276,7 +275,7 @@ export function BookshopPage({
             onSubmit={e => { e.preventDefault(); runCounterSearch() }}
           >
             <label className="field-label" htmlFor="counter-query">
-              Que recherche votre client au comptoir ? (ambiance, thème, type d’intrigue, personnages…)
+              Que cherche votre client ? (ambiance, thème, intrigue, personnages…)
             </label>
             <div className="counter-search-row">
               <div className="search-input-wrap">
@@ -285,7 +284,7 @@ export function BookshopPage({
                   id="counter-query"
                   value={customerQuery}
                   onChange={e => setCustomerQuery(e.target.value)}
-                  placeholder="Ex. Un roman court et angoissant sur l’enfermement familial, ou une grande fresque russe…"
+                  placeholder="Ex. Un roman court et tendu sur la famille, ou un grand roman russe…"
                 />
               </div>
               <select
@@ -293,7 +292,7 @@ export function BookshopPage({
                 value={maxMinutes ?? ''}
                 onChange={e => setMaxMinutes(e.target.value ? Number(e.target.value) : null)}
               >
-                <option value="">Toutes durées de lecture</option>
+                <option value="">Toutes les durées</option>
                 <option value="150">Court (moins de 2 h 30)</option>
                 <option value="300">Moyen (moins de 5 h)</option>
                 <option value="600">Long (moins de 10 h)</option>
@@ -303,7 +302,7 @@ export function BookshopPage({
                 type="submit"
                 disabled={counterBusy || customerQuery.trim().length < 2 || !activeBooks.length}
               >
-                {counterBusy ? 'Recherche en rayon…' : 'Conseiller parmi le fonds'}
+                {counterBusy ? 'Recherche…' : 'Chercher des livres'}
               </button>
             </div>
 
@@ -314,7 +313,7 @@ export function BookshopPage({
                   checked={spoilerSafe}
                   onChange={e => setSpoilerSafe(e.target.checked)}
                 />
-                Garanti sans spoiler (extraits limités au premier tiers du livre)
+                Limiter les extraits au début du livre (premier tiers)
               </label>
               <label>
                 <input
@@ -322,7 +321,7 @@ export function BookshopPage({
                   checked={onlyFavorites}
                   onChange={e => setOnlyFavorites(e.target.checked)}
                 />
-                Parmi nos « Coups de cœur » uniquement
+                Uniquement parmi vos « Coups de cœur »
               </label>
               <label>
                 <input
@@ -330,14 +329,14 @@ export function BookshopPage({
                   checked={useModelPitch}
                   onChange={e => setUseModelPitch(e.target.checked)}
                 />
-                Rédiger en plus un argumentaire comparatif par le moteur
+                Ajouter une présentation comparative rédigée par l’IA
               </label>
             </div>
           </form>
 
           {!counterResult && !counterBusy && (
             <div className="counter-presets">
-              <span className="field-label">Exemples de demandes clients en caisse :</span>
+              <span className="field-label">Exemples de demandes clients :</span>
               <div className="prompt-grid counter-preset-grid">
                 {COUNTER_EXAMPLES.map(ex => (
                   <button
@@ -366,11 +365,11 @@ export function BookshopPage({
             <div className="thinking" role="status">
               <span className="loader" />
               <div>
-                <strong>Inspection transversale des {activeBooks.length} titres en rayon…</strong>
+                <strong>Recherche parmi vos {activeBooks.length} livres…</strong>
                 <small>
                   {useModelPitch
-                    ? 'Sélection des ouvrages, filtrage anti-spoiler et rédaction de l’argumentaire sourcé.'
-                    : 'Classement hybride instantané et extraction des preuves textuelles.'}
+                    ? 'Sélection des livres, limitation au début du texte et rédaction de la présentation.'
+                    : 'Recherche par mots et par sens, puis sélection des extraits.'}
                 </small>
               </div>
             </div>
@@ -380,17 +379,18 @@ export function BookshopPage({
             <div className="counter-results">
               <div className="counter-results-head">
                 <strong>
-                  {counterResult.recommendations.length} {counterResult.recommendations.length > 1 ? 'ouvrages recommandés' : 'ouvrage recommandé'} sur {counterResult.total_eligible} titres en rayon
+                  {counterResult.recommendations.length} {counterResult.recommendations.length > 1 ? 'livres conseillés' : 'livre conseillé'} sur {counterResult.total_eligible} {counterResult.total_eligible > 1 ? 'livres disponibles' : 'livre disponible'}
                 </strong>
-                <span>Requête traitée en {(counterResult.elapsed_ms / 1000).toFixed(2)} s</span>
+                <span>Recherche effectuée en {(counterResult.elapsed_ms / 1000).toFixed(2)} s</span>
               </div>
 
               {counterResult.synthesis && (
                 <article className="counter-synthesis">
-                  <div className="page-kicker">
-                    ARGUMENTAIRE COMPARATIF DU COMPTOIR ({counterResult.synthesis.model})
-                    {counterResult.synthesis.spoiler_cap ? ` · SANS SPOILER (≤ CH. ${counterResult.synthesis.spoiler_cap})` : ''}
-                  </div>
+                  <h3>Présentation comparative</h3>
+                  <small>
+                    {counterResult.synthesis.model}
+                    {counterResult.synthesis.spoiler_cap ? ` · extraits limités au chapitre ${counterResult.synthesis.spoiler_cap}` : ''}
+                  </small>
                   <AnswerText
                     content={counterResult.synthesis.content}
                     citations={counterResult.synthesis.citations}
@@ -408,7 +408,9 @@ export function BookshopPage({
 
               {counterResult.recommendations.length === 0 ? (
                 <div className="quiet-empty">
-                  <p>Aucun livre du rayon ne correspond à ces critères (vérifiez le filtre de durée ou la case « Coups de cœur uniquement »).</p>
+                  <p>
+                    Aucun livre ne correspond à votre demande. Essayez d’élargir la durée de lecture, de décocher « Coups de cœur uniquement », de reformuler votre recherche ou d’ajouter d’autres livres à votre bibliothèque.
+                  </p>
                 </div>
               ) : (
                 <div className="counter-cards">
@@ -432,7 +434,7 @@ export function BookshopPage({
                             <span className="eval-tag">{rec.stats.words.toLocaleString('fr-FR')} mots</span>
                             <span className="eval-tag">{rec.stats.dialogue_share} % dialogues</span>
                             {rec.spoiler_cap && (
-                              <span className="eval-tag eval-tag--limit">Sans spoiler (≤ ch. {rec.spoiler_cap})</span>
+                              <span className="eval-tag eval-tag--limit">Extraits jusqu’au chap. {rec.spoiler_cap}</span>
                             )}
                           </div>
 
@@ -446,7 +448,7 @@ export function BookshopPage({
                           )}
 
                           <div className="counter-passages">
-                            <div className="citation-heading">PASSAGES DU LIVRE JUSTIFIANT CE CONSEIL</div>
+                            <div className="citation-heading">Extraits cités</div>
                             {rec.passages.map(p => (
                               <div key={p.chunk_id} className="counter-quote">
                                 <small>Chapitre {p.chapter}</small>
@@ -461,10 +463,10 @@ export function BookshopPage({
                               className="primary-button"
                               onClick={() => { setTargetId(rec.work_id); setSubTab('card') }}
                             >
-                              Carton « Coup de cœur » &amp; Dédicace
+                              Préparer le carton
                             </button>
                             <button className="secondary-button" onClick={() => onOpenCahier(rec.work_id)}>
-                              Interroger ce titre au cahier
+                              Poser des questions sur ce livre
                             </button>
                           </div>
                         </div>
@@ -484,7 +486,7 @@ export function BookshopPage({
       {subTab === 'card' && (
         <div className="table-card-workspace">
           <div className="table-card-picker">
-            <label className="field-label" htmlFor="card-book-select">Ouvrage sélectionné en rayon :</label>
+            <label className="field-label" htmlFor="card-book-select">Livre sélectionné :</label>
             <select
               id="card-book-select"
               value={targetId}
@@ -516,20 +518,19 @@ export function BookshopPage({
           {dossierLoading || !dossier ? (
             <div className="thinking" role="status">
               <span className="loader" />
-              <div><strong>Préparation du carton de table et extraction des citations d’ouverture…</strong></div>
+              <div><strong>Chargement du carton et des extraits du début du livre…</strong></div>
             </div>
           ) : (
             <>
               <div className="card-studio-grid">
                 {/* Éditeur de fiche libraire */}
                 <div className="card-editor-panel">
-                  <div className="page-kicker">
-                    1. SUIVI SERVICE DE PRESSE &amp; TEXTE DU CARTON
-                    {dossier.record.updated_by ? ` · MIS À JOUR PAR ${dossier.record.updated_by.toUpperCase()}` : ''}
-                  </div>
-                  <h3>Personnaliser la mise en table</h3>
+                  <h3>Suivi du service de presse et texte du carton</h3>
+                  {dossier.record.updated_by && (
+                    <small>Mis à jour par {dossier.record.updated_by}</small>
+                  )}
 
-                  <span className="field-label">Statut dans la librairie</span>
+                  <span className="field-label">Statut du livre</span>
                   <div className="status-stamp-bar" role="group" aria-label="Statut libraire">
                     {(Object.keys(BOOKSELLER_STATUS_LABELS) as BooksellerStatus[]).map(key => (
                       <button
@@ -569,7 +570,7 @@ export function BookshopPage({
                     </div>
                   </div>
 
-                  <label className="field-label" htmlFor="bs-tags">Étiquettes de conseil (séparées par des virgules)</label>
+                  <label className="field-label" htmlFor="bs-tags">Mots-clés de conseil (séparés par des virgules)</label>
                   <input
                     id="bs-tags"
                     value={tagsText}
@@ -578,14 +579,14 @@ export function BookshopPage({
                   />
 
                   <div className="pitch-label-row">
-                    <label className="field-label" htmlFor="bs-note">Mot coup de cœur du libraire</label>
+                    <label className="field-label" htmlFor="bs-note">Votre mot « Coup de cœur »</label>
                     <button
                       type="button"
                       className="text-button"
                       onClick={draftPitch}
                       disabled={pitchBusy}
                     >
-                      {pitchBusy ? 'Rédaction en cours…' : '✦ Suggérer une accroche sourcée (sans spoiler)'}
+                      {pitchBusy ? 'Rédaction en cours…' : 'Proposer une accroche (début du livre)'}
                     </button>
                   </div>
                   <textarea
@@ -593,7 +594,7 @@ export function BookshopPage({
                     rows={4}
                     value={note}
                     onChange={e => setNote(e.target.value)}
-                    placeholder="Écrivez votre mot de conseil pour la table, ou générez un premier jet sourcé ci-dessus…"
+                    placeholder="Écrivez votre mot pour la table, ou générez une proposition ci-dessus…"
                   />
 
                   <label className="field-label" htmlFor="bs-audience">Pour quels lecteurs ?</label>
@@ -606,7 +607,7 @@ export function BookshopPage({
 
                   <div className="quote-picker-block">
                     <span className="field-label">
-                      Citation exacte imprimée sur le carton (extraite des premiers chapitres · 0 spoiler)
+                      Extrait imprimé sur le carton (tiré des premiers chapitres)
                     </span>
                     <div className="quote-choices">
                       {dossier.opening_quotes.map((q, idx) => {
@@ -628,10 +629,10 @@ export function BookshopPage({
 
                   <div className="button-row">
                     <button className="primary-button" type="button" onClick={() => saveCard()} disabled={saving}>
-                      {saving ? 'Enregistrement…' : 'Enregistrer la fiche libraire'}
+                      {saving ? 'Enregistrement…' : 'Enregistrer'}
                     </button>
                     <button className="secondary-button" type="button" onClick={printTableCard}>
-                      ⎙ Imprimer le carton de table
+                      ⎙ Imprimer le carton
                     </button>
                   </div>
                 </div>
@@ -639,7 +640,7 @@ export function BookshopPage({
                 {/* Aperçu grandeur nature du Carton physique de table */}
                 <div className="card-preview-column">
                   <div className="preview-caption">
-                    <span>APERÇU DU CARTON BRISTOL À GLISSER SUR LA TABLE</span>
+                    <span>Aperçu du carton à imprimer</span>
                     <button className="subtle-button" type="button" onClick={printTableCard}>
                       ⎙ Imprimer / PDF
                     </button>
@@ -648,7 +649,7 @@ export function BookshopPage({
                   <article className="printable-table-card" aria-label="Aperçu du carton Coup de cœur">
                     <div className="ptc-inner">
                       <div className="ptc-top-stamp">
-                        <span>{status === 'favorite' ? '♥ COUP DE CŒUR DE LA LIBRAIRIE' : 'CONSEIL DE LECTURE DE LA LIBRAIRIE'}</span>
+                        <span>{status === 'favorite' ? '♥ Coup de cœur de la librairie' : 'Conseil de lecture'}</span>
                         {shelf && <em>{shelf}</em>}
                       </div>
 
@@ -665,16 +666,12 @@ export function BookshopPage({
 
                       <div className="ptc-rule">◆</div>
 
-                      <p className="ptc-note">
-                        {note.trim()
-                          ? note
-                          : 'Un texte singulier à découvrir sur notre table : saisissez votre mot de libraire à gauche ou générez une accroche vérifiée sur les premiers chapitres.'}
-                      </p>
+                      {note.trim() && <p className="ptc-note">{note}</p>}
 
                       {selectedQuote && (
                         <blockquote className="ptc-quote">
                           <p>« {selectedQuote.text} »</p>
-                          <footer>— Extrait vérifié, chapitre {selectedQuote.chapter}</footer>
+                          <footer>— Extrait cité, chapitre {selectedQuote.chapter}</footer>
                         </blockquote>
                       )}
 
@@ -682,7 +679,7 @@ export function BookshopPage({
                         {audience.trim() ? (
                           <span className="ptc-audience">{audience}</span>
                         ) : (
-                          <span className="ptc-audience">Sélection de l’équipe · texte intégral indexé</span>
+                          <span className="ptc-audience">Sélection de la librairie</span>
                         )}
                         <strong className="ptc-signature">
                           {booksellerName.trim() || 'Votre libraire'}
@@ -697,10 +694,9 @@ export function BookshopPage({
               <section className="author-event-panel">
                 <header className="author-event-head">
                   <div>
-                    <div className="page-kicker">2. ANIMATION EN LIBRAIRIE · SOIRÉE &amp; DÉDICACE</div>
-                    <h3>Trame d’entretien pour une rencontre auteur</h3>
+                    <h3>Questions pour une rencontre auteur</h3>
                     <p>
-                      Préparez 4 questions d’animation précises, chacune reliée au passage exact du livre pour garder vos repères de chapitres pendant l’échange en public.
+                      Préparez 4 questions précises, chacune reliée à un extrait exact du livre pour retrouver facilement les chapitres pendant l’échange.
                     </p>
                   </div>
                   <button
@@ -713,7 +709,7 @@ export function BookshopPage({
                       ? 'Préparation des questions…'
                       : dossier.record.interview
                         ? 'Régénérer les questions'
-                        : 'Générer 4 questions sourcées'}
+                        : 'Préparer 4 questions'}
                   </button>
                 </header>
 
@@ -721,8 +717,8 @@ export function BookshopPage({
                   <div className="thinking" role="status">
                     <span className="loader" />
                     <div>
-                      <strong>Relecture de l’ouvrage et vérification des références…</strong>
-                      <small>Chaque question d’entretien est adossée à un extrait réel du livre.</small>
+                      <strong>Analyse du livre et vérification des extraits…</strong>
+                      <small>Chaque question est accompagnée d’un extrait cité du livre.</small>
                     </div>
                   </div>
                 )}

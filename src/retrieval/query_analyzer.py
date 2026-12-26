@@ -389,6 +389,24 @@ Question :
         elif words & self.THEME_HINTS:
             question_type = "theme"
 
+        classifier_provider = os.getenv("CLASSIFIER_PROVIDER", "").strip().casefold() or "auto"
+        if classifier_provider in {"auto", "trained"}:
+            try:
+                from classification import get_intent_classifier
+
+                classifier = get_intent_classifier()
+                if classifier.is_trained_available():
+                    pred = classifier.predict(question)
+                    if (
+                        pred.source == "trained"
+                        and pred.label in {"textual", "relationship", "character", "theme", "timeline"}
+                        and pred.confidence >= 0.65
+                    ):
+                        question_type = pred.label
+                        use_graph = use_graph or pred.label in {"relationship", "timeline"}
+            except Exception:
+                pass
+
         pronouns = {"il", "elle", "ils", "elles", "lui", "he", "she", "they", "him", "her"}
         previous_questions = [item.get("content", "") for item in (history or [])[-6:] if item.get("role") == "user"]
         entity_context = " ".join([*previous_questions[-1:], question]) if words & pronouns else question

@@ -6,7 +6,7 @@ export function AnswerText({content,citations,onCite}:{content:string;citations:
   const blocks=formatAnswer(content,citations.map(c=>c.chunk_id))
   const items=blocks.map((block,index)=>{
     const inner=block.segments.map((segment,key)=>segment.kind==='bold'?<strong key={key}>{segment.text}</strong>
-      :segment.kind==='cite'?<button key={key} className="cite-ref" onClick={()=>onCite(segment.number-1)} aria-label={`Voir la source ${segment.number}`}>{segment.number}</button>
+      :segment.kind==='cite'?<button key={key} className="cite-ref" onClick={()=>onCite(segment.number-1)} aria-label={`Voir l’extrait cité ${segment.number}`}>{segment.number}</button>
       :<span key={key}>{segment.text}</span>)
     return {kind:block.kind,node:block.kind==='quote'?<blockquote key={index} className="answer-quote">{inner}</blockquote>:block.kind==='bullet'?<li key={index}>{inner}</li>:<p key={index}>{inner}</p>}
   })
@@ -24,7 +24,7 @@ export function AnswerText({content,citations,onCite}:{content:string;citations:
 
 export function SourceList({citations,open,setOpen,consulted=false}:{citations:Passage[];open:number|null;setOpen:(index:number|null)=>void;consulted?:boolean}) {
   return <div className={`source-list ${consulted?'source-list--consulted':''}`}>
-    <div className="citation-heading">{consulted?'PASSAGES CONSULTÉS · AUCUN NE RÉPOND AVEC CERTITUDE':'SOURCES DANS LE LIVRE'}</div>
+    <div className="citation-heading">{consulted?'Extraits consultés (aucun ne répond clairement)':'Extraits cités'}</div>
     {citations.map((citation,index)=>{
       const [before,quote,after]=highlightParts(citation.text,citation.highlight)
       const preview=quote||citation.text.replace(/\s+/g,' ').slice(0,160)+(citation.text.length>160?'…':'')
@@ -49,7 +49,7 @@ export function TranslateButton({text}:{text:string}) {
   const run=()=>{setState({loading:true,translation:'',error:''});api.translate(text).then(r=>setState({loading:false,translation:r.translation,error:''})).catch(e=>setState({loading:false,translation:'',error:(e as Error).message}))}
   return <div className="translate-box">
     {!state.translation&&<button className="text-button" onClick={run} disabled={state.loading}>{state.loading?'Traduction en cours…':'Traduire en français'}</button>}
-    {state.translation&&<><div className="translate-label">Traduction automatique (le texte original reste la preuve)</div><p>{state.translation}</p></>}
+    {state.translation&&<><div className="translate-label">Traduction automatique (le texte d’origine fait foi)</div><p>{state.translation}</p></>}
     {state.error&&<small className="eval-warning">{state.error}</small>}
   </div>
 }

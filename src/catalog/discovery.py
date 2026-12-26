@@ -7,16 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from threading import RLock
 from time import monotonic
-from urllib.parse import urlencode
 
 import httpx
 from bs4 import BeautifulSoup
 
 from .gutendex import CatalogError, GutendexClient
-
-
-def anna_search(query: str) -> str:
-    return "https://annas-archive.gd/search?" + urlencode({"q": query, "ext": "epub"})
 
 
 def plain(value, limit=6000):
@@ -58,8 +53,7 @@ class BookDiscovery:
                 "subjects": list(book.subjects), "people": [], "first_publish_year": None,
                 "source_name": "Project Gutenberg", "source_url": f"https://www.gutenberg.org/ebooks/{book.provider_id}",
                 "can_download": downloadable, "format": "EPUB" if "application/epub+zip" in formats else "TXT",
-                "work_id": book.work_id,
-                "anna_url": anna_search(book.title + " " + book.author_display)}
+                "work_id": book.work_id}
 
     def _search_gutenberg(self, query, language, page):
         # Gutendex pages contain 32 entries. Do not drop the final 20 entries.
@@ -86,7 +80,7 @@ class BookDiscovery:
                           "people": item.get("person", [])[:40], "first_publish_year": item.get("first_publish_year"),
                           "cover_url": f"https://covers.openlibrary.org/b/id/{cover}-L.jpg?default=false" if type(cover) is int and cover > 0 else "",
                           "source_name": "Open Library", "source_url": f"https://openlibrary.org/works/{key}",
-                          "can_download": False, "format": "Fiche bibliographique", "anna_url": anna_search(title + " " + author)})
+                          "can_download": False, "format": "Fiche bibliographique"})
         count = result.get("numFound", result.get("num_found", 0))
         return {"books": books, "count": count, "has_next": page * 12 < count}
 
@@ -186,7 +180,7 @@ class BookDiscovery:
             for book in books:
                 self._cache[(book["provider"], book["provider_id"])] = (now, book)
         return {"books": books, "count": count, "page": page, "has_next": has_next, "query": actual,
-                "warnings": warnings, "anna_url": anna_search(actual)}
+                "warnings": warnings}
 
     def details(self, provider, identifier):
         if provider == "gutendex" and re.fullmatch(r"[1-9]\d{0,8}", identifier):
@@ -214,7 +208,6 @@ class BookDiscovery:
                          "can_download": False, "format": "Fiche bibliographique", "languages": book.get("languages", []),
                          "first_publish_year": book.get("first_publish_year"),
                          "cover_url": book.get("cover_url") or (f"https://covers.openlibrary.org/b/id/{covers[0]}-L.jpg?default=false" if covers else "")})
-            book["anna_url"] = anna_search(book["title"] + " " + book["author"])
         else:
             raise ValueError("Référence de catalogue invalide.")
         return {**book, "retrieved_at": datetime.now(timezone.utc).isoformat()}

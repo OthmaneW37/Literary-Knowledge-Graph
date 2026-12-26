@@ -21,7 +21,7 @@ class RequestBudget:
     def remaining(self):
         seconds = self.seconds - (monotonic() - self.started)
         if seconds <= 0:
-            raise BudgetExceeded('Le délai de traitement est dépassé. Réessaie une demande plus courte.')
+            raise BudgetExceeded('Le délai de traitement est dépassé. Réessayez une demande plus courte.')
         return seconds
 
     def consume(self, kind):

@@ -1,45 +1,81 @@
 {
   "base_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
   "trained_model": "models/reranker",
-  "examples": 555,
-  "training_pairs": 1678,
-  "validation_pairs": 255,
-  "validation_accuracy": 0.8627450980392157,
+  "examples": 647,
+  "synthetic_examples": 587,
+  "reviewed_examples": 60,
+  "reviewed_by": {
+    "curated-audit": 60
+  },
+  "dataset_books": [
+    "gutenberg_1342",
+    "gutenberg_1400",
+    "gutenberg_14155",
+    "gutenberg_174",
+    "gutenberg_2554",
+    "gutenberg_2610",
+    "gutenberg_345",
+    "gutenberg_4650",
+    "gutenberg_5711",
+    "gutenberg_84"
+  ],
+  "datasets": [
+    "synthetic.jsonl",
+    "curated_literary_qa.jsonl"
+  ],
+  "training_pairs": 2057,
+  "validation_pairs": 256,
+  "validation_accuracy": 0.875,
   "seed": 37,
   "epochs": 3,
-  "device": "cuda",
-  "training_seconds": 343,
+  "batch_size": 8,
+  "learning_rate": 2e-05,
+  "max_length": 384,
+  "epoch_losses": [
+    0.40751,
+    0.25829,
+    0.16587
+  ],
+  "device": "cpu",
+  "training_seconds": 4486,
   "split_groups": {
     "test": [
       "gutenberg_2554"
     ],
     "validation": [
-      "gutenberg_84"
+      "gutenberg_5711"
     ],
     "train": [
+      "gutenberg_345",
       "gutenberg_4650",
-      "gutenberg_5711",
       "gutenberg_174",
       "gutenberg_14155",
       "gutenberg_2610",
       "gutenberg_1342",
-      "gutenberg_1400"
+      "gutenberg_1400",
+      "gutenberg_84"
     ]
   },
-  "held_out_test_examples": 70,
+  "held_out_test_examples": 66,
   "test_used_for_training": false,
   "held_out_test": {
     "base": {
-      "examples": 70,
-      "hit_at_1": 0.7857142857142857,
-      "mrr": 0.8702380952380954
+      "examples": 66,
+      "hit_at_1": 0.6666666666666666,
+      "mrr": 0.7904040404040404
     },
     "trained": {
-      "examples": 70,
-      "hit_at_1": 0.9142857142857143,
-      "mrr": 0.9488095238095239
+      "examples": 66,
+      "hit_at_1": 0.8333333333333334,
+      "mrr": 0.9116161616161617
     }
   },
-  "synthetic_examples": 555,
-  "reviewed_examples": 0
+  "ms_per_query": 1287.8,
+  "ms_per_query_definition": "Temps CPU médian pour noter 20 passages candidats pour une question (6 threads, après un appel de chauffe).",
+  "benchmark_books_excluded": [
+    "gutenberg_5200",
+    "gutenberg_7849",
+    "metamorphosis",
+    "the_trial"
+  ]
 }

@@ -104,10 +104,10 @@ def test_translation_route_returns_a_labelled_machine_translation(monkeypatch):
 
 
 def test_relations_survive_a_truncated_model_output():
-    from rag.overview import _complete_relations
+    from rag.compact import complete_items
     cut = '{"relations": [{"quote": "a", "source": "A", "target": "B"}, {"quote": "c", "source": "C", "tar'
-    assert _complete_relations(cut) == [{"quote": "a", "source": "A", "target": "B"}]
-    assert _complete_relations('{"relations": []}') == []
+    assert complete_items(cut, "relations") == [{"quote": "a", "source": "A", "target": "B"}]
+    assert complete_items('{"relations": []}', "relations") == []
 
 
 def test_each_selected_book_contributes_passages_to_a_comparison():

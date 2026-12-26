@@ -4,10 +4,6 @@ Depuis **Ajouter un livre**, saisir un titre, un auteur, un ISBN ou une descript
 
 Les recherches interrogent Open Library (fiches, couvertures, sujets et descriptions) et Gutendex / Project Gutenberg (EPUB ou texte téléchargeable). Choisir un résultat permet de consulter sa provenance avant de télécharger ou d'associer un fichier personnel. Une panne de catalogue affiche un avertissement sans masquer les résultats de l'autre catalogue.
 
-## Anna’s Archive
-
-Le bouton ouvre une recherche EPUB dans le navigateur. Le téléchargement automatique depuis Anna’s Archive n'est pas intégré : les requêtes anonymes rencontrent une vérification anti-bot et son API de téléchargement rapide nécessite une clé membre. Le fichier obtenu peut ensuite être importé avec la fiche sélectionnée.
-
 ## Métadonnées et sources
 
 - L'import EPUB récupère son titre, son auteur, sa langue, sa description, ses sujets et sa couverture intégrée.

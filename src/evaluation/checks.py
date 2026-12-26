@@ -21,6 +21,7 @@ OUTCOME_LABELS = {
     "premise_rejected": "Prémisse corrigée",
     "spoiler_guarded": "Suite protégée (anti-spoiler)",
     "abstained": "Abstention faute de preuve",
+    "model_unavailable": "Modèle indisponible",
 }
 
 
@@ -36,6 +37,8 @@ class Check:
 
 def classify(answer, status: str | None = None) -> str:
     raw = getattr(answer, "raw", {}) or {}
+    if raw.get("model_unavailable"):
+        return "model_unavailable"
     if raw.get("spoiler_guard"):
         return "spoiler_guarded"
     if raw.get("premise_rejected"):

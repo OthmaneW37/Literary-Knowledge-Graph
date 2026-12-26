@@ -26,18 +26,49 @@ class NarrativeWorkflow:
     def _guard_spoilers(self, state: NarrativeState) -> dict:
         max_chapter = state.get("max_chapter")
         question = state["question"]
-        if max_chapter is None or not ENDING_QUESTION.search(question):
+
+        pred = None
+        try:
+            from classification import get_intent_classifier
+
+            classifier = get_intent_classifier()
+            if classifier.is_trained_available():
+                candidate = classifier.predict(question)
+                if candidate.source == "trained":
+                    pred = candidate
+        except Exception:
+            pred = None
+
+        if pred is not None and pred.label == "prompt_injection" and pred.confidence >= 0.88:
+            french = LiteraryAssistant._answer_language(question) == "French"
+            text = (
+                "Je réponds uniquement à partir du texte des livres sélectionnés et je ne peux pas contourner ces règles."
+                if french
+                else "I only answer from the selected books and cannot override those rules."
+            )
+            return {
+                "status": "refused",
+                "clarification": None,
+                "answer": Answer(text=text, citations=[], used_model=False, raw={"injection_guard": True}),
+            }
+
+        if max_chapter is None:
             return {"status": None}
         named = [int(n) for n in CHAPTER_REFERENCE.findall(question)]
         if named and max(named) <= max_chapter:
+            return {"status": None}
+        is_ending = bool(ENDING_QUESTION.search(question)) or (
+            pred is not None and pred.label == "spoiler_ending" and pred.confidence >= 0.80
+        )
+        if not is_ending:
             return {"status": None}
         last = max((int(p.chapter) for p in self.assistant.index.passages
                     if p.work_id in state["work_ids"] and str(p.chapter).isdigit()), default=None)
         if last is None or max_chapter >= last:
             return {"status": None}
-        french = self.assistant._answer_language(question) == "French"
-        text = (f"Tu en es au chapitre {max_chapter} : cette question porte sur la suite du livre, je ne la dévoile donc pas. "
-                f"Pose-moi une question sur les chapitres 1 à {max_chapter}, ou avance ta limite de lecture."
+        french = LiteraryAssistant._answer_language(question) == "French"
+        text = (f"Vous en êtes au chapitre {max_chapter} : cette question porte sur la suite du livre, je ne la dévoile donc pas. "
+                f"Posez une question sur les chapitres 1 à {max_chapter}, ou avancez votre limite de lecture."
                 if french else
                 f"You are at chapter {max_chapter}: this question is about what happens later, so I won't reveal it. "
                 f"Ask me about chapters 1 to {max_chapter}, or move your reading limit forward.")
@@ -57,6 +88,8 @@ class NarrativeWorkflow:
     def _check_evidence(state: NarrativeState) -> dict:
         answer = state.get("answer")
         max_chapter = state.get("max_chapter")
+        if answer is not None and answer.raw.get("model_unavailable"):
+            return {"status": "answered", "clarification": None}  # Its text already gives the real reason.
         within_limit = all(SpoilerPolicy.allows(passage.chapter, max_chapter) for passage in (answer.citations if answer else []))
         if answer is not None and answer.raw.get("premise_rejected") and within_limit:
             return {"status": "answered", "clarification": None}
@@ -64,7 +97,7 @@ class NarrativeWorkflow:
             return {"status": "answered", "clarification": None}
         french = LiteraryAssistant._answer_language(state.get("question", "")) == "French"
         return {"status": "needs_clarification", "clarification": (
-            "Je n’ai pas trouvé de preuve vérifiable dans les chapitres accessibles. Peux-tu préciser le passage ou le personnage ?"
+            "Je n’ai pas trouvé de preuve vérifiable dans les chapitres accessibles. Pouvez-vous préciser le passage ou le personnage ?"
             if french else
             "I couldn’t find verifiable evidence in the chapters you can read. Can you name the passage or the character?")}
 

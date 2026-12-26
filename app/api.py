@@ -8,7 +8,7 @@ import re
 import tempfile
 import sys
 import threading
-import httpx
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -42,6 +42,7 @@ from vision.models import VisualObservation  # noqa: E402
 from security.auth import AuthService  # noqa: E402
 from security.access import BookAccess  # noqa: E402
 from security.budget import current_budget, configured_budget, BudgetExceeded  # noqa: E402
+from llm.activity import answering  # noqa: E402
 from llm.api_provider import current_backend  # noqa: E402
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
@@ -225,7 +226,7 @@ class ChatResponse(BaseModel):
     visualization: VisualizationOutput = Field(default_factory=VisualizationOutput)
     elapsed_ms: int = 0
     used_model: bool = False
-    answer_kind: Literal["answered", "quoted", "fallback", "premise_rejected", "spoiler_guarded", "abstained"] = "answered"
+    answer_kind: Literal["answered", "quoted", "fallback", "premise_rejected", "spoiler_guarded", "abstained", "model_unavailable"] = "answered"
     conversation_id: str
     model_version: str
     vlm_version: str | None = None
@@ -236,11 +237,35 @@ class ChatResponse(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def get_assistant() -> LiteraryAssistant:
-    return LiteraryAssistant(
+def _load_assistant() -> LiteraryAssistant:
+    try:
+        repaired = library.repair_wikisource()
+        if repaired:
+            logging.info("Chapters renumbered after import repair: %s", ", ".join(repaired))
+    except (OSError, ValueError) as exc:
+        logging.warning("Imported books could not be checked: %s", exc)
+    assistant = LiteraryAssistant(
         manifest_path=PROJECT_ROOT / "data/annotations/work_manifest.json",
         processed_dir=PROJECT_ROOT / "data/processed",
     )
+    assistant.refresh_profile()
+    semantic = assistant.hybrid_retriever.semantic
+    if semantic is not None:
+        # Requests never compute the index: they use what this worker has finished.
+        semantic.background = True
+        semantic.start_background()
+    return assistant
+
+
+_ASSISTANT_LOCK = threading.RLock()
+
+
+def get_assistant() -> LiteraryAssistant:
+    with _ASSISTANT_LOCK:  # Two first requests must not load the library twice.
+        return _load_assistant()
+
+
+get_assistant.cache_clear = _load_assistant.cache_clear
 
 
 # The official Gutenberg catalog, cached locally: any public-domain book can be
@@ -279,7 +304,20 @@ progress_path = PROJECT_ROOT / "data/library/reading_progress.json"
 reports = ReportStore(PROJECT_ROOT / "data/library/reports")
 annotation_service = AnnotationService(PROJECT_ROOT / "data", os.getenv("APPROVAL_SECRET") or os.getenv("JWT_SECRET") or None)
 
-api = FastAPI(title="NarrativeLens API", version="2.0.0")
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    """Load the library and resume indexing without waiting for the first visitor."""
+    def warm():
+        try:
+            get_assistant()
+        except Exception as exc:
+            logging.warning("Library not preloaded: %s", exc)
+    threading.Thread(target=warm, daemon=True).start()
+    yield
+
+
+api = FastAPI(title="NarrativeLens API", version="2.0.0", lifespan=_lifespan)
 
 
 _INFERENCE_SLOT = BoundedSemaphore(max(1, int(os.getenv('MAX_CONCURRENT_INFERENCE', '1'))))
@@ -309,14 +347,14 @@ class InferenceGuard(BaseHTTPMiddleware):
         if not bounded:
             return await call_next(request)
         if not self.slot.acquire(blocking=False):
-            return JSONResponse({'detail': 'Une demande est déjà en cours. Réessaie dans quelques instants.'}, status_code=429)
+            return JSONResponse({'detail': 'Une demande est déjà en cours. Réessayez dans quelques instants.'}, status_code=429)
         budget = configured_budget()
         token = current_budget.set(budget)
         started = perf_counter()
         try:
             try:
-                response = await call_next(request)
-                budget.remaining()
+                with answering():
+                    response = await call_next(request)
             except BudgetExceeded as exc:
                 response = JSONResponse({'detail': str(exc)}, status_code=504)
             response.headers['X-Model-Calls'] = str(budget.model_calls)
@@ -376,6 +414,27 @@ def ensure_work_ids(work_ids: list[str], assistant: LiteraryAssistant, user_id: 
     policy = access.read_policy()
     if any(not access.allows(user_id, work_id, policy=policy) for work_id in work_ids):
         raise HTTPException(status_code=403, detail="Accès à ce livre non autorisé.")
+
+
+def works_with_text(assistant: LiteraryAssistant) -> set[str]:
+    """A catalogue entry whose file is missing is not a book one can read."""
+    return {passage.work_id for passage in assistant.index.passages}
+
+
+def ensure_readable(work_ids: list[str], assistant: LiteraryAssistant, user_id: str = "local") -> None:
+    ensure_work_ids(work_ids, assistant, user_id)
+    readable = works_with_text(assistant)
+    empty = next((work_id for work_id in work_ids if work_id not in readable), None)
+    if empty is not None:
+        raise HTTPException(status_code=409, detail=(
+            f"Le texte de « {assistant.index.works[empty].title} » n’est pas installé sur cette machine. "
+            "Importez le livre avant de l’interroger."))
+
+
+def ensure_model_answered(answer) -> None:
+    """A failed model must neither fill a saved card nor replace an earlier result."""
+    if classify_answer(answer) == "model_unavailable":
+        raise HTTPException(status_code=503, detail=answer.raw["error"])
 
 
 def _auth_service() -> AuthService:
@@ -639,23 +698,111 @@ def conversation_scope(assistant: LiteraryAssistant, work_ids: list[str], max_ch
 
 @api.get("/api/health")
 def health() -> dict:
+    offline = {"ok": False, "ollama": False, "neo4j": False, "semantic": False, "semantic_progress": None,
+               "model_available": False, "model_message": None, "installed_models": [], "trained_models": []}
     try:
         assistant = assistant_or_503()
-        try:
-            response = httpx.get(f"{assistant.config.ollama_host.rstrip('/')}/api/tags", timeout=2.0)
-            ollama_ok = response.is_success
-        except httpx.HTTPError:
-            ollama_ok = False
-        graph_ok = bool(assistant.hybrid_retriever.graph.available)
+        installed, status = _model_status(assistant)
         remote = getattr(getattr(assistant, "llm", None), "remote", None)
-        api_info = {"model": remote.model, "host": remote.settings.host} if remote else None
-        return {"ok": True, "model": assistant.model, "ollama": ollama_ok, "neo4j": graph_ok, "api": api_info,
-                "semantic": _semantic_available(assistant, ollama_ok), **_auth_status()}
+        return {**offline, "ok": True, "ollama": installed is not None,
+                "neo4j": bool(assistant.hybrid_retriever.graph.available),
+                "api": {"model": remote.model, "host": remote.settings.host} if remote else None,
+                "trained_models": _trained_models_status(assistant),
+                **status, **_semantic_status(assistant, installed), **_auth_status()}
     except Exception:
-        return {"ok": False, "ollama": False, "neo4j": False, "semantic": False, **_auth_status()}
+        logging.exception("Health check failed")
+        return {**offline, **_auth_status()}
 
 
-def _semantic_available(assistant, ollama_ok: bool) -> bool:
+def _trained_models_status(assistant) -> list[dict]:
+    """Status and measured metrics of the locally fine-tuned models."""
+    models: list[dict] = []
+
+    raw_reranker = Path(os.getenv("RERANKER_PATH", "").strip() or "models/reranker")
+    reranker_path = raw_reranker if raw_reranker.is_absolute() or raw_reranker.exists() else PROJECT_ROOT / raw_reranker
+    reranker_available = (
+        (reranker_path / "config.json").is_file()
+        and any((reranker_path / name).is_file() for name in ("model.safetensors", "pytorch_model.bin"))
+    )
+    reranker_provider = os.getenv("RERANKER_PROVIDER", "diversify").strip().casefold()
+    reranker_active = (
+        reranker_available
+        and reranker_provider == "trained"
+        and bool(getattr(assistant.hybrid_retriever, "rerank", True))
+        and getattr(assistant.hybrid_retriever, "llm_reranker", None) is None
+    )
+    try:
+        r_report = json.loads((reranker_path / "training_report.json").read_text(encoding="utf-8"))
+        if not isinstance(r_report, dict):
+            r_report = {}
+    except (OSError, ValueError):
+        r_report = {}
+    r_test = r_report.get("held_out_test") or {}
+    r_base, r_trained = r_test.get("base") or {}, r_test.get("trained") or {}
+    r_metrics: dict[str, str | float | int] = {}
+    if r_base.get("hit_at_1") is not None and r_trained.get("hit_at_1") is not None:
+        r_metrics["Hit@1"] = f"{r_base['hit_at_1']:.1%} → {r_trained['hit_at_1']:.1%}"
+    if r_base.get("mrr") is not None and r_trained.get("mrr") is not None:
+        r_metrics["MRR"] = f"{r_base['mrr']:.3f} → {r_trained['mrr']:.3f}"
+    if r_report.get("ms_per_query") is not None:
+        r_metrics["Latence"] = f"{r_report['ms_per_query']} ms"
+    models.append({
+        "id": "reranker",
+        "name": "Reranker cross-encoder littéraire",
+        "base_model": r_report.get("base_model", os.getenv("RERANKER_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")),
+        "path": str(reranker_path),
+        "available": reranker_available,
+        "active": reranker_active,
+        "examples": r_report.get("examples"),
+        "metrics": r_metrics,
+    })
+
+    try:
+        from classification import get_intent_classifier
+
+        clf_status = get_intent_classifier().status()
+        raw_m = clf_status.get("metrics") or {}
+        c_metrics: dict[str, str | float | int] = {}
+        if raw_m.get("baseline_accuracy") is not None and raw_m.get("accuracy") is not None:
+            c_metrics["Exactitude"] = f"{raw_m['baseline_accuracy']:.1%} → {raw_m['accuracy']:.1%}"
+        elif raw_m.get("accuracy") is not None:
+            c_metrics["Exactitude"] = f"{raw_m['accuracy']:.1%}"
+        if raw_m.get("baseline_macro_f1") is not None and raw_m.get("macro_f1") is not None:
+            c_metrics["Macro-F1"] = f"{raw_m['baseline_macro_f1']:.3f} → {raw_m['macro_f1']:.3f}"
+        elif raw_m.get("macro_f1") is not None:
+            c_metrics["Macro-F1"] = f"{raw_m['macro_f1']:.3f}"
+        if raw_m.get("ms_per_question") is not None:
+            c_metrics["Latence"] = f"{raw_m['ms_per_question']} ms"
+        models.append({
+            "id": clf_status["id"],
+            "name": clf_status["name"],
+            "base_model": clf_status["base_model"],
+            "path": clf_status["path"],
+            "available": bool(clf_status["available"]),
+            "active": bool(clf_status["active"]),
+            "examples": clf_status.get("examples"),
+            "metrics": c_metrics,
+        })
+    except Exception:
+        logging.exception("Failed to read intent classifier status")
+
+    return models
+
+
+def _model_status(assistant) -> tuple[list[str] | None, dict]:
+    """Installed local models (None when Ollama is off) and the state of the answering model."""
+    provider = getattr(assistant, "llm", None)
+    local = getattr(provider, "local", provider)
+    if not hasattr(local, "models"):
+        return None, {"model": assistant.model}
+    models = local.models(refresh=True)
+    problem = local.problem(assistant.model)
+    installed = None if models is None else [item["name"] for item in models]
+    return installed, {"model": local.active_model(assistant.model), "installed_models": installed or [],
+                       "model_available": problem is None, "model_message": problem or local.notice(assistant.model)}
+
+
+def _semantic_status(assistant, installed: list[str] | None) -> dict:
     """Whether passages can be found by meaning, not only by shared keywords.
 
     Without it, a question asked in another language than the book's finds
@@ -663,9 +810,14 @@ def _semantic_available(assistant, ollama_ok: bool) -> bool:
     """
     semantic = getattr(assistant.hybrid_retriever, "semantic", None)
     if semantic is None:
-        return False
+        return {"semantic": False, "semantic_progress": None}
     from llm.st_embeddings import embedding_backend
-    return bool(embedding_backend()) or ollama_ok
+    embedded, total = semantic.progress
+    served = bool(embedding_backend()) or any(
+        name.removesuffix(":latest") == semantic.model.removesuffix(":latest") for name in installed or [])
+    complete = total > 0 and embedded == total
+    return {"semantic": complete and served,
+            "semantic_progress": None if complete or not total else {"embedded": embedded, "total": total}}
 
 
 def _auth_status() -> dict:
@@ -762,9 +914,12 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
     for passage in assistant.index.passages:
         passages_by_work.setdefault(passage.work_id, []).append(passage)
 
-    works = []
+    works, unavailable = [], []
     for work_id, work in assistant.index.works.items():
         if not access.allows(user_id, work_id, policy=policy):
+            continue
+        if work_id not in passages_by_work:
+            unavailable.append({"id": work_id, "title": work.title, "author": work.author})
             continue
         record = records.get(work_id, {})
         rule = access.rule(work_id, policy=policy) or {}
@@ -795,7 +950,8 @@ def get_library(user_id: str = Depends(current_user_id)) -> dict:
                           "source": record.get("source", "Corpus local"), "archived": True})
     return {
         "works": works,
-        "model": assistant.model,
+        "unavailable": unavailable,
+        "model": model_label(assistant),
         "embedding_model": assistant.config.embedding_model,
         "stats": {key: value for key, value in assistant.index.stats().items() if access.allows(user_id, key, policy=policy)},
         "progress": {key: value for key, value in read_json(_progress_file(user_id), {}).items() if access.allows(user_id, key, policy=policy)},
@@ -823,7 +979,7 @@ def get_passages(
 @api.post("/api/chat", response_model=ChatResponse)
 def chat(request: ChatRequest, user_id: str = Depends(current_user_id)) -> dict:
     assistant = assistant_or_503()
-    ensure_work_ids(request.work_ids, assistant, user_id)
+    ensure_readable(request.work_ids, assistant, user_id)
     history = clean_history(request.history)
     outcome = NarrativeWorkflow(assistant).invoke({
         "user_id": user_id, "question": request.question.strip(), "work_ids": request.work_ids,
@@ -864,7 +1020,7 @@ def multimodal_chat(
     """Ask the existing literary RAG a question with an optional local image."""
     started = perf_counter()
     assistant = assistant_or_503()
-    ensure_work_ids(work_ids, assistant, user_id)
+    ensure_readable(work_ids, assistant, user_id)
     try:
         history_payload = json.loads(history_json)
         if not isinstance(history_payload, list):
@@ -1040,6 +1196,12 @@ def search(request: SearchRequest, user_id: str = Depends(current_user_id)) -> d
         semantic = assistant.hybrid_retriever.semantic
         if semantic is None:
             raise HTTPException(status_code=409, detail="La recherche sémantique est désactivée dans la configuration.")
+        if not semantic.ready:
+            embedded, total = semantic.progress
+            semantic.start_background()
+            raise HTTPException(status_code=409, detail=(
+                f"La recherche par sens est en préparation ({embedded} passages sur {total}). "
+                "La recherche par mots fonctionne déjà."))
         passages = semantic.retrieve(request.query, request.work_ids, request.top_k, request.max_chapter)
     else:
         passages = assistant.retrieve(request.query, request.work_ids, request.top_k, max_chapter=request.max_chapter)
@@ -1081,7 +1243,7 @@ def build_graph(request: GraphRequest, user_id: str = Depends(current_user_id)) 
                         break
     except Exception as exc:
         logging.warning("Graph extraction failed: %s", type(exc).__name__)
-        raise HTTPException(status_code=503, detail="L’analyse du graphe a été interrompue. Vérifie Ollama puis reprends ; les passages terminés sont conservés.") from exc
+        raise HTTPException(status_code=503, detail="L’analyse du graphe a été interrompue. Vérifiez Ollama puis reprenez ; les passages terminés sont conservés.") from exc
     raw = assistant.hybrid_retriever.graph.local_store.explore(request.work_ids, max_chapter=request.max_chapter)
     return {**result, **graph_dict(raw, assistant, request.work_ids, request.max_chapter)}
 
@@ -1217,18 +1379,7 @@ def _warm_catalog() -> None:
             catalog.ensure_loaded()
         except Exception as exc:
             logging.info("Gutenberg catalog not preloaded: %s", exc)
-
-    def embed():
-        # Finish vectors left incomplete (e.g. the server stopped mid-way) in
-        # the background; questions use keyword search until they are ready.
-        try:
-            semantic = get_assistant().hybrid_retriever.semantic
-            if semantic is not None and not semantic.ready:
-                semantic.prepare()
-        except Exception as exc:
-            logging.info("Background embeddings not prepared: %s", exc)
     threading.Thread(target=load, daemon=True).start()
-    threading.Thread(target=embed, daemon=True).start()
 
 
 @api.post("/api/catalog/install", dependencies=[Depends(current_user_id)])
@@ -1238,16 +1389,8 @@ def install_catalog_book(request: InstallRequest, user_id: str = Depends(current
     try:
         book = catalog.get_book(request.provider_id)
         installed = library.install(book, catalog.download(book))
-        get_assistant.cache_clear()
-        assistant = get_assistant()
-        warning = None
-        if assistant.hybrid_retriever.semantic is not None:
-            try:
-                assistant.hybrid_retriever.semantic.prepare()
-            except Exception as exc:
-                logging.warning("Semantic indexing skipped after catalog import: %s", exc)
-                warning = "Le livre est indexé pour la recherche textuelle; le service d’embeddings est indisponible."
-        return {"work_id": installed.work_id, "title": installed.title, "already_installed": installed.already_installed, "warning": warning}
+        _reload_assistant()  # The search by meaning is completed in the background.
+        return {"work_id": installed.work_id, "title": installed.title, "already_installed": installed.already_installed, "warning": None}
     except (CatalogError, ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -1277,22 +1420,14 @@ def upload_book(
             try:
                 metadata = discovery.details(metadata_provider, metadata_id)
             except CatalogError:
-                metadata_warning = "Le livre a été importé, mais sa fiche externe est indisponible. Tu peux la compléter depuis la bibliothèque."
+                metadata_warning = "Le livre a été importé, mais sa fiche externe est indisponible. Vous pouvez la compléter depuis la bibliothèque."
         installed = library.install_upload(content, file.filename or "livre.txt", title, author, language, metadata=metadata)
         if user_id != "local" and not installed.already_installed:
             # A manuscript imported by a signed-in member stays visible to
             # them only until they share it with colleagues.
             BookAccess(PROJECT_ROOT / "data").claim(installed.work_id, user_id)
-        get_assistant.cache_clear()
-        assistant = get_assistant()
-        warning = metadata_warning
-        if assistant.hybrid_retriever.semantic is not None:
-            try:
-                assistant.hybrid_retriever.semantic.prepare()
-            except Exception as exc:
-                logging.warning("Semantic indexing skipped after file import: %s", exc)
-                warning = "Le livre est indexé pour la recherche textuelle; le service d’embeddings est indisponible."
-        return {"work_id": installed.work_id, "title": installed.title, "already_installed": installed.already_installed, "warning": warning}
+        _reload_assistant()  # The search by meaning is completed in the background.
+        return {"work_id": installed.work_id, "title": installed.title, "already_installed": installed.already_installed, "warning": metadata_warning}
     except (ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -1356,10 +1491,11 @@ def generate_report_section(work_id: str, section: str, user_id: str = Depends(c
     if section not in REPORT_SECTIONS:
         raise HTTPException(status_code=404, detail="Section de fiche inconnue.")
     assistant = assistant_or_503()
-    ensure_work_ids([work_id], assistant, user_id)
+    ensure_readable([work_id], assistant, user_id)
     spec = REPORT_SECTIONS[section]
     started = perf_counter()
     answer = assistant.answer(spec["question"], work_ids=[work_id], top_k=6, mode=spec["mode"])
+    ensure_model_answered(answer)
     content = answer.text
     if classify_answer(answer) == "fallback":
         # The chat's "try naming a character" advice means nothing in a report.
@@ -1440,14 +1576,15 @@ def update_bookseller_dossier(work_id: str, request: BooksellerUpdateRequest, us
 def generate_bookseller_pitch(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
     """Draft a spoiler-free bookseller table-card pitch from opening chapters."""
     assistant = assistant_or_503()
-    ensure_work_ids([work_id], assistant, user_id)
+    ensure_readable([work_id], assistant, user_id)
     passages = [p for p in assistant.index.passages if p.work_id == work_id]
     chapters = sorted({int(p.chapter) for p in passages if str(p.chapter).isdigit()})
     cap = early_chapter_cap(chapters)
     started = perf_counter()
     answer = assistant.answer(PITCH_QUESTION, work_ids=[work_id], top_k=4, max_chapter=cap, mode="Summarize")
+    ensure_model_answered(answer)
     clean_pitch = re.sub(r"\s*\[[^\]]+\]", "", answer.text).strip()
-    if classify_answer(answer) != "fallback" and clean_pitch:
+    if classify_answer(answer) == "answered" and clean_pitch:
         _bookseller_store(user_id).update(work_id, {"note": clean_pitch[:1200]}, updated_by=user_id)
     dossier = _bookseller_dossier(assistant, work_id, user_id)
     dossier["pitch_result"] = {
@@ -1465,9 +1602,10 @@ def generate_bookseller_pitch(work_id: str, user_id: str = Depends(current_user_
 def generate_author_interview(work_id: str, user_id: str = Depends(current_user_id)) -> dict:
     """Generate citation-verified author interview questions for a bookstore event."""
     assistant = assistant_or_503()
-    ensure_work_ids([work_id], assistant, user_id)
+    ensure_readable([work_id], assistant, user_id)
     started = perf_counter()
     answer = assistant.answer(INTERVIEW_QUESTION, work_ids=[work_id], top_k=6, mode="Analyze")
+    ensure_model_answered(answer)
     interview = {
         "content": answer.text,
         "citations": cited_passages(answer),
@@ -1487,9 +1625,10 @@ def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(
     access = BookAccess(PROJECT_ROOT / "data")
     policy = access.read_policy()
     archived = library.archived_ids()
+    readable = works_with_text(assistant)
     eligible = [
         work_id for work_id in assistant.index.works
-        if work_id not in archived and access.allows(user_id, work_id, policy=policy)
+        if work_id in readable and work_id not in archived and access.allows(user_id, work_id, policy=policy)
     ]
     records_by_id = {item.get("work_id"): item for item in library.records()}
     started = perf_counter()
@@ -1508,7 +1647,7 @@ def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(
     synthesis = None
     if request.use_model and matches:
         if not _INFERENCE_SLOT.acquire(blocking=False):
-            raise HTTPException(status_code=429, detail="Une demande est déjà en cours. Réessaie dans quelques instants.")
+            raise HTTPException(status_code=429, detail="Une demande est déjà en cours. Réessayez dans quelques instants.")
         top_matches = matches[:3]
         top_ids = [m["work_id"] for m in top_matches]
         caps = [m["spoiler_cap"] for m in top_matches if m.get("spoiler_cap") is not None]
@@ -1533,7 +1672,6 @@ def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(
                 max_chapter=safe_cap,
                 mode="Compare" if len(top_ids) > 1 else "Explain",
             )
-            budget.remaining()
             synthesis = {
                 "content": answer.text,
                 "citations": cited_passages(answer),
@@ -1541,8 +1679,6 @@ def bookshop_recommend(request: CounterRecommendRequest, user_id: str = Depends(
                 "model": model_label(assistant),
                 "spoiler_cap": safe_cap,
             }
-        except BudgetExceeded as exc:
-            raise HTTPException(status_code=504, detail=str(exc)) from exc
         finally:
             current_budget.reset(token)
             _INFERENCE_SLOT.release()
@@ -1626,12 +1762,14 @@ def archive_conversation(conversation_id: str, user_id: str = Depends(current_us
 
 @api.post("/api/insights/embeddings", dependencies=[Depends(current_user_id)])
 def prepare_embeddings() -> dict:
+    """Start or resume the background index, and report how far it is."""
     assistant = assistant_or_503()
     semantic = assistant.hybrid_retriever.semantic
     if semantic is None:
         raise HTTPException(status_code=409, detail="La recherche sémantique est désactivée dans la configuration.")
-    count = semantic.prepare()
-    return {"count": count, "embedding_model": assistant.config.embedding_model}
+    semantic.start_background()
+    embedded, total = semantic.progress
+    return {"count": embedded, "total": total, "embedding_model": assistant.config.embedding_model}
 
 
 class EvaluationRunRequest(BaseModel):
@@ -1654,7 +1792,8 @@ def _evaluation_scenario(scenario_id: str, user_id: str):
     except ValueError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     assistant = assistant_or_503()
-    missing = [work_id for work_id in scenario.work_ids if work_id not in assistant.index.works]
+    readable = works_with_text(assistant)
+    missing = [work_id for work_id in scenario.work_ids if work_id not in readable]
     if missing:
         raise HTTPException(status_code=409, detail=f"Ce scénario demande un livre absent de la bibliothèque : {missing[0]}.")
     ensure_work_ids(scenario.work_ids, assistant, user_id)
@@ -1668,7 +1807,7 @@ def evaluation_scenarios(user_id: str = Depends(current_user_id)) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     latest = evaluation.latest_results()
-    works = set(assistant_or_503().index.works)
+    works = works_with_text(assistant_or_503())
     return {
         "categories": EVALUATION_CATEGORIES,
         "scenarios": [{**scenario.to_dict(), "available": set(scenario.work_ids) <= works,
@@ -1687,7 +1826,7 @@ def run_evaluation_scenario(scenario_id: str, user_id: str = Depends(current_use
 
 @api.post("/api/evaluation/runs")
 def start_evaluation_run(request: EvaluationRunRequest, user_id: str = Depends(current_admin)) -> dict:
-    works = set(assistant_or_503().index.works)
+    works = works_with_text(assistant_or_503())
     ids = [s.id for s in evaluation.scenarios()
            if set(s.work_ids) <= works and (not request.scenario_ids or s.id in request.scenario_ids)]
     for scenario_id in ids:
@@ -1724,7 +1863,7 @@ def evaluation_image(name: str, user_id: str = Depends(current_user_id)):
         raise HTTPException(status_code=404, detail="Image introuvable.")
     path = evaluation.images_dir / name
     if not path.is_file():
-        raise HTTPException(status_code=404, detail="Image introuvable. Lance scripts/make_scenario_images.py.")
+        raise HTTPException(status_code=404, detail="Image introuvable. Lancez scripts/make_scenario_images.py.")
     return FileResponse(path, media_type="image/png")
 
 

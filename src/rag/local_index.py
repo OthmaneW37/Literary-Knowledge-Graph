@@ -12,6 +12,9 @@ from storage.local import read_json
 
 
 TOKEN_PATTERN = re.compile(r"[^\W_]+(?:['’][^\W_]+)?", flags=re.UNICODE)
+# "d'If", "l'abbé", "qu'Edmond": the elided word is grammar, the name follows it.
+# Words that contain an apostrophe ("aujourd'hui", "O'Brien") are left whole.
+ELISION_PATTERN = re.compile(r"^(?:c|d|j|l|m|n|qu|s|t)'(?=.)")
 
 # Frequent French and English words carry little retrieval value. Keeping the
 # list deliberately small preserves literary names and meaningful expressions.
@@ -38,7 +41,7 @@ def tokenize(value: str) -> list[str]:
     tokens = TOKEN_PATTERN.findall(normalize_text(value))
     normalized_tokens: list[str] = []
     for token in tokens:
-        token = token.replace("’", "'")
+        token = ELISION_PATTERN.sub("", token.replace("’", "'"))
         if token.endswith("'s"):
             token = token[:-2]
         if len(token) > 5 and token.endswith("ing"):

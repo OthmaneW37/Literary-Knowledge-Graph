@@ -176,6 +176,7 @@ class HybridRetriever:
             entities=analysis.entities,
             work_ids=work_ids,
             expanded=(expansion.keywords, expanded_lexical) if expansion else None,
+            question=question,
         ):
             passages = []
         else:
@@ -277,7 +278,8 @@ class HybridRetriever:
                     p for p in index.passages
                     if p.work_id in relevant_works
                     and SpoilerPolicy.allows(p.chapter, max_chapter)
-                    and any(re.search(rf"\b{re.escape(term)}\b", p.text, re.I) for term in aliases if len(term) >= 2)
+                    # Aliases have lost their accents; so must the text ("Dantès").
+                    and any(re.search(rf"\b{re.escape(term)}\b", normalize_text(p.text)) for term in aliases if len(term) >= 2)
                 ]
                 introductions.sort(key=lambda p: (p.work_id, p.chapter if isinstance(p.chapter, int) else 999999, p.chunk_index))
                 if introductions:
@@ -378,7 +380,9 @@ class HybridRetriever:
         entities: list[str] | None = None,
         work_ids: list[str] | None = None,
         expanded: tuple[str, list[Passage]] | None = None,
+        question: str = "",
     ) -> bool:
+        """`question` is as typed: `query` may repeat the entities out of their sentence."""
         index = getattr(self.lexical, "index", None)
         # A bare initial such as "K" has no searchable term; it cannot prove
         # that a character is absent from the selected books.
@@ -394,9 +398,15 @@ class HybridRetriever:
             entity_present = False
             for entity in entities:
                 terms = set(tokenize(entity))
+                # The "If" of "château d'If" is also an English conjunction: when
+                # the question uses such a short word as a name, so must the text.
+                short_name = next(iter(terms)) if len(terms) == 1 and len(min(terms)) <= 2 else ""
+                as_name = bool(short_name) and self._used_as_name(short_name, question)
                 if terms and (
                     any(terms <= set(tokenize(title)) for title in selected_titles)
-                    or any(terms <= set(tokenize(passage.text)) for passage in selected_passages)
+                    or any(terms <= set(tokenize(passage.text))
+                           and (not as_name or self._used_as_name(short_name, passage.text))
+                           for passage in selected_passages)
                 ):
                     entity_present = True
                     break
@@ -423,7 +433,13 @@ class HybridRetriever:
             return True
         return bool(semantic and semantic[0].score >= self.min_semantic_score)
 
-    def _respell_names(self, entities: list[str], work_ids: list[str] | None) -> dict[str, str]:
+    @staticmethod
+    def _used_as_name(term: str, text: str) -> bool:
+        """True when `term` is capitalized inside a sentence, not merely because it opens one."""
+        return any(word[0].isupper() and normalize_text(word) == term
+                   for word in re.findall(r"(?<=\w['’ ])[^\W_]+", text))
+
+    def _respell_names(self, entities:list[str], work_ids: list[str] | None) -> dict[str, str]:
         """Map name spellings absent from the selected books to their closest spelling in them.
 
         Only names (not ordinary words) are respelled, only within the same
