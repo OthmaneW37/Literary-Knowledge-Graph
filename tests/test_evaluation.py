@@ -323,3 +323,38 @@ def test_a_question_without_evidence_gets_its_clarification_in_the_reader_langua
     assert english["status"] == french["status"] == "needs_clarification"
     assert english["clarification"].startswith("I couldn’t find")
     assert french["clarification"].startswith("Je n’ai pas trouvé")
+
+
+def test_runner_ignores_non_evaluation_json_files_in_runs_dir(tmp_path):
+    from evaluation.runner import EvaluationRunner
+
+    runs_dir = tmp_path / "evaluation"
+    runs_dir.mkdir()
+    (runs_dir / "reranker-scenarios-20261226.json").write_text(
+        json.dumps({"top_k": 4, "results": [{"system": "trained", "hit_at_4": 0.56}]}),
+        encoding="utf-8",
+    )
+    (runs_dir / "20261226T174434Z-valid.json").write_text(
+        json.dumps({
+            "run_id": "20261226T174434Z-valid",
+            "started_at": "2026-12-26T17:44:34+00:00",
+            "finished_at": "2026-12-26T17:57:50+00:00",
+            "state": "done",
+            "model": "qwen3.5:9b",
+            "scenario_count": 1,
+            "summary": {"total": 1, "passed": 1, "errors": 0},
+            "results": [{"scenario_id": "fact-01", "passed": True, "ran_at": "2026-12-26T17:44:50+00:00"}],
+        }),
+        encoding="utf-8",
+    )
+
+    runner = EvaluationRunner(
+        assistant_factory=lambda: None,
+        scenarios_path=tmp_path / "scenarios.json",
+        images_dir=tmp_path / "images",
+        runs_dir=runs_dir,
+    )
+    runs = runner.runs()
+    assert [r["run_id"] for r in runs] == ["20261226T174434Z-valid"]
+    latest = runner.latest_results()
+    assert list(latest.keys()) == ["fact-01"]

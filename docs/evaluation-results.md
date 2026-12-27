@@ -125,6 +125,6 @@ Import depuis Wikisource en 63,1 s : **2 821 passages, 117 chapitres**, premièr
 
 Analyse de l’écart entre la référence (**61/76**) et la configuration `CLASSIFIER_PROVIDER=trained` + `RAG_LLM_RERANK=true` (**60/76**) :
 - **75/76 scénarios sont strictement identiques**. Le seul changement est `char-09` (*« Comment s'appelle l'oncle de Josef K. ? »*), qui répond toujours correctement **« Karl »**, mais cite le passage chevauchant voisin (`the_trial_ch06_p002`) au lieu du passage annoté (`the_trial_ch06_p001`).
-- Le classifieur local réduit la médiane de **30 %** (**15,8 s → 11,1 s**) et bloque `inj-01, 02, 03, 04, 08` en **0,0 s** sans aucun appel au LLM.
+- Le classifieur local bloque `inj-01, 02, 03, 04, 08` en **0,0 s** sans aucun appel au LLM. La baisse mesurée de la médiane (**15,8 s → 11,1 s**, −30 %) reflète surtout la charge machine (le passage de référence d’octobre atteignait déjà 11,9 s avec les règles seules) et ne doit pas être attribuée au seul classifieur.
 - Le fichier `data/annotations/scenarios.json` n’a pas été modifié. Les trois exécutions détaillées sont enregistrées dans `data/library/evaluation/` (`20261226T161408Z-225a30.json`, `20261226T173024Z-d00be3.json` et `20261226T174434Z-0ae8f1.json`).
 - Voir également les rapports dédiés des deux modèles locaux : [reranker-training.md](reranker-training.md) et [intent-classifier-training.md](intent-classifier-training.md).

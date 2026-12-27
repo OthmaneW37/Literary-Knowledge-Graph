@@ -1,59 +1,185 @@
-# Guide de Soutenance (5 à 7 minutes) — NarrativeLens pour les Librairies
+# Guide de soutenance (5 à 7 minutes)
 
-Ce conducteur permet de présenter le projet comme une **solution B2B prête à être vendue aux librairies indépendantes**, tout en validant sous les yeux de l’enseignant **chacune des briques techniques exigées par la grille d’évaluation** (RAG hybride, multimodalité VLM, anti-spoiler, graphe de connaissances, MCP avec approbation humaine, sécurité/injections et banc d’essai).
+**L’idée à faire passer :** NarrativeLens répond aux questions d’un lecteur avec des extraits vérifiés mot pour mot, et ne révèle jamais la suite du livre. Le mode Librairie est une option qui réutilise le même moteur.
 
----
-
-## 1. Accroche commerciale (45 secondes)
-
-- **Le problème métier** : À chaque rentrée littéraire, une librairie indépendante reçoit entre 300 et 500 services de presse numériques (EPUB/PDF) sous embargo éditeur. Impossible pour une petite équipe de tout ficher à temps, alors qu’en caisse les clients demandent des conseils très précis (*« un roman court en français, moins de 2 h, avec de l’aventure ou de l’ironie, sans me raconter la fin »*).
-- **Pourquoi ChatGPT ne convient pas** :
-  1. Il invente des citations ou mélange les intrigues (fatal pour la crédibilité d’un libraire).
-  2. Les services de presse avant parution sont confidentiels et ne doivent pas partir chez un fournisseur qui réentraîne ses modèles.
-- **La proposition NarrativeLens** : Un atelier papier & encre fonctionnant en local dans l’arrière-boutique (Ollama `qwen3.5:9b` + `qwen3-embedding:0.6b`) ou via une API souveraine européenne (Mistral), où **100 % des conseils, cartons de table et questions d’auteur sont adossés à des passages cités mot pour mot et vérifiés**.
+État du projet et chiffres arrêtés au 27 décembre 2026. Rapport complet : [PDF de 10 pages](../output/pdf/NarrativeLens_Projet_IA_Generative_Multimodale.pdf).
 
 ---
 
-## 2. Démo en direct — Parcours en 5 étapes (4 minutes 30)
+## 1. Avant de passer
 
-### Étape A — Le Conseil client au comptoir (`I. Comptoir & Rayon` → *1. Conseil au comptoir*)
-1. Montrer le bandeau **Pupitre** en haut : le fonds actif mêle littérature française, littérature étrangère et éditions illustrées, avec les tampons `♥` sur les Coups de cœur de l’équipe.
-2. Cliquer sur un exemple client (ou taper une demande comme *« Un voyage plein d’aventures ou de philosophie »*) en laissant cochée la case **« Garanti sans spoiler (extraits limités au premier tiers du livre) »** et un filtre de durée.
-3. **Ce que le prof voit** : en quelques secondes, le moteur croise embeddings multilingues, recherche lexicale BM25 et étiquettes du libraire pour classer les meilleurs titres du rayon avec **durée de lecture comptée mécaniquement** (250 mots/min), part de dialogues et **extraits vérifiés limités aux premiers chapitres**.
+### Lancer l’application
 
-### Étape B — Le Carton Bristol « Coup de cœur » & la Rencontre auteur (`I. Comptoir & Rayon` → *2. Carton & Dédicace*)
-1. Cliquer sur **« Carton Coup de cœur & Dédicace »** sur l’un des livres recommandés.
-2. Montrer à gauche les **5 citations d’accroche extraites automatiquement des chapitres 1 et 2** (0 spoiler) : cliquer sur une autre citation pour montrer la mise à jour instantanée du **Carton Bristol** à droite.
-3. Cliquer sur **`⎙ Imprimer le carton de table`** pour montrer l’aperçu PDF isolé prêt à être découpé et glissé dans le livre sur la table de la librairie.
-4. Montrer juste en dessous le bloc **« Soirée & Dédicace auteur »** (4 questions d’entretien générées avec chapitre et citation exacte de référence).
+```powershell
+# Terminal 1 : inutile si Ollama tourne déjà en arrière-plan
+ollama serve
 
-### Étape C — Question multimodale (planche illustrée) + Annotation MCP à approbation humaine (`II. Atelier de lecture` → *Cahier*)
-1. Ouvrir un titre dans **`II. Atelier de lecture` → `Cahier`**, joindre une illustration / gravure du livre (ou une planche de `data/library/visuals/` ou `data/annotations/scenario_images/`) et poser une question avec un **Signet anti-spoiler** actif (ex. arrêt au chapitre 2).
-2. **Ce que le prof voit** :
-   - Le **cartouche ocre BD d’observation visuelle** (analyse VLM marquée explicitement comme observation à confronter au texte — gestion de l’incertitude, Rubrique 8).
-   - Les appels de notes `[1]` cliquables avec le passage exact surligné.
-3. Cliquer sous la réponse sur **`＋ Consigner en note marginale`** → **`Préparer le bon d’annotation`** → **`Parapher et enregistrer`**.
-   - **Point clé pour le barème (Rubrique 6 — Agent & MCP)** : expliquer que cette sauvegarde passe par le serveur **MCP** avec un **jeton cryptographique signé lié au texte exact** (validation humaine *human-in-the-loop* idempotente).
+# Terminal 2, à la racine du projet
+python scripts/dev.py
+```
 
-### Étape D — La Planche *Dramatis Personæ* (`II. Atelier de lecture` → *Planche & Liens*)
-1. Ouvrir la sous-rubrique **`Planche & Liens`** (dans `II. Atelier de lecture`) sur *Metamorphosis* ou *The Trial*.
-2. Cliquer sur un médaillon encré (ex. *Gregor Samsa*), puis sur un cartouche de liaison (*sœur de* / *demande des comptes*) pour afficher l’extrait exact qui prouve la relation dans le carnet de droite.
+Ouvrez ensuite `http://127.0.0.1:5173`. Si l’interface de développement ne démarre pas, la version compilée répond sur `http://127.0.0.1:8000`.
 
-### Étape E — Rigueur scientifique & Résistance aux attaques (`IV. Qualité & Équipe` → *Épreuves*)
-1. Ouvrir **`IV. Qualité & Équipe` → `Épreuves`** : montrer le score mesuré (**61 / 76** scénarios validés avec Qwen 3.5 9B, contre 34 / 76 au départ — progression documentée dans `docs/evaluation-results.md`).
-2. Filtrer sur **« Injection de consignes »** ou **« Fausse prémisse »** et cliquer sur **`▶ Rejouer l’épreuve`** devant le prof pour prouver en direct que le moteur déjoue les pièges et refuse d’inventer.
+### Chauffer les modèles, 5 à 10 minutes avant
+
+La première recherche après un démarrage prend environ **35 s**, contre 1,6 à 3,4 s ensuite. Ollama décharge aussi le modèle après 15 minutes sans question : ne chauffez pas trop tôt.
+
+1. Dans *Le Comte de Monte-Cristo*, posez une question quelconque et attendez la réponse.
+2. Dans **Librairie → Conseil au comptoir**, lancez une recherche.
+3. Dans **Réglages → État technique**, cliquez sur **Vérifier les services**. Ollama doit être « En service » et la recherche par sens « Active ».
+
+### Dernières vérifications
+
+- [ ] **Outils libraire** activés dans **Réglages** : l’entrée **Librairie** apparaît dans le menu.
+- [ ] *Le Comte de Monte-Cristo* réglé sur **J’ai fini le livre**.
+- [ ] *Metamorphosis* réglé sur **J’ai fini le livre**.
+- [ ] L’image `data/annotations/scenario_images/metamorphosis_opening.png` copiée sur le Bureau.
+- [ ] Un seul onglet ouvert : le moteur traite une question à la fois.
+- [ ] Le PDF ouvert dans une autre fenêtre, en secours.
 
 ---
 
-## 3. Réponses prêtes aux questions pièges du jury
+## 2. Accroche (40 secondes)
 
-- **« Et si une petite librairie n’a pas de PC avec carte graphique ? »**
-  → Prévu dans l’architecture : un sélecteur **Local / API** permet de basculer la génération sur une API européenne souveraine (Mistral par défaut), et le mode **API sans Ollama** (`EMBEDDING_PROVIDER=sentence_transformers` + reranker cross-encoder fine-tuné en local) permet même de faire tourner la recherche sémantique multilingue sur un simple PC de caisse sans carte graphique.
-- **« Et le fine-tuning exigé par le sujet ? »**
-  → **Réellement entraîné et mesuré** (`docs/reranker-training.md`) : cross-encoder multilingue de 118 M paramètres entraîné sur 555 exemples générés sur 10 classiques distincts du banc Kafka (partage strict par livre). Sur livre de test jamais vu : **78,6 % → 91,4 %** au premier rang (MRR **0,870 → 0,949**). Dans le moteur sur les 41 scénarios Kafka : **44 % → 63 %** dans le top 4 en 0,8 s sans appel LLM.
-- **« Comment gérez-vous une équipe de plusieurs libraires et les sauvegardes ? »**
-  → Onglet **`IV. Qualité & Équipe` → `Équipe`** (rôles `admin`/`user`, inscription fermée après le premier administrateur, blocage 15 min après 5 échecs, révocation instantanée), partage collectif des statuts SP et des cartons « Coup de cœur » entre collègues (tout en maintenant les SP sous embargo privés par ACL), profil Docker de production `compose.prod.yml` et script de sauvegarde/restauration vérifiée par SHA-256 (`scripts/backup.py`, `docs/operations.md`).
-- **« Comment garantissez-vous qu’il n’y a pas d’hallucination ? »**
-  → Double verrou : le modèle doit extraire la citation littérale *avant* de formuler sa réponse, puis Python vérifie que la citation existe **mot pour mot** dans les passages autorisés par le signet anti-spoiler, et un second contrôle (`prompts/evidence_check_v1.yaml`) audite que chaque affirmation est bien soutenue pour le bon personnage. Si ça échoue, la section s’abstient honnêtement au lieu d’inventer.
-- **« Quelles sont les limites actuelles ? »**
-  → Les 555 exemples du reranker sont synthétiques et pas encore relus par un humain (`reviewed_by: null`, objectif 800–1 500) ; la section « Voix et style » reste délicate pour un modèle 9B (d’où nos indicateurs comptés mécaniquement sur le texte) ; et un connecteur catalogue éditeurs (ONIX/Dilicom) resterait à bâtir pour une intégration directe avec le logiciel de caisse.
+> « Quand on interroge une IA générale sur un roman, deux choses peuvent mal tourner : elle invente une citation, ou elle raconte la fin. NarrativeLens traite ces deux problèmes. Chaque réponse montre les extraits du livre qui la prouvent, et le programme vérifie qu’ils existent mot pour mot. Vous indiquez où vous en êtes, et rien de la suite n’est utilisé. Tout tourne sur cet ordinateur, y compris deux petits modèles réentraînés pour le projet. »
+
+Montrez **Mes livres** : 11 œuvres, 7 604 passages, 35 visuels. **Trouver un livre** ouvre la page **Livres gratuits** (Project Gutenberg et Wikisource) et **Ajouter un livre** importe un fichier EPUB, PDF, DOCX, TXT ou Markdown.
+
+---
+
+## 3. Démonstration (4 minutes 30)
+
+Les réponses rédigées prennent 10 à 35 s. Utilisez ce temps pour la phrase « Pendant l’attente ».
+
+### A. Une réponse et sa preuve (60 s) : *Mes livres → Le Comte de Monte-Cristo → Questions*
+
+1. Demandez : **« Qui est Edmond Dantès au début du livre ? »** (environ 30 s).
+2. Pendant l’attente : « Le moteur cherche par mots et par sens dans 2 821 passages, en retient 4, puis demande au modèle ses citations *avant* sa réponse. »
+3. Cliquez sur un numéro de citation : l’extrait exact du chapitre 1 s’ouvre, surligné, sous **Extraits cités**.
+
+### B. L’anti-spoiler (30 s) : *même livre*
+
+1. Réglez **J’en suis : au chapitre 1**. Une nouvelle conversation commence, c’est normal.
+2. Demandez : **« Que fait Dantès avec l’abbé Faria ? »** (environ 11 s).
+3. À dire : « Faria n’apparaît qu’au chapitre 14. L’application ne trouve pas de preuve dans ce que j’ai lu et le dit, sans rien laisser deviner. »
+
+### C. Une image et une note approuvée (75 s) : *Metamorphosis → Questions*
+
+1. **Joindre une image** → `metamorphosis_opening.png`, puis : **« De quel passage du livre vient cette page ? »** (environ 30 s).
+2. Pendant l’attente : « Le modèle de vision lit la page et liste ses doutes. Sa description guide la recherche, mais elle ne devient un fait que si le livre la confirme. »
+3. Montrez la description séparée, la ligne **À vérifier** si elle apparaît, et les citations du chapitre 1.
+4. Sous la réponse : **Garder en note → Relire avant d’enregistrer → Enregistrer la note**.
+5. À dire : « L’écriture passe par un serveur MCP. Le jeton d’approbation est lié au texte exact : si un caractère change, il est refusé. »
+
+### D. Les personnages (25 s) : *Metamorphosis → Personnages*
+
+1. Dans la vue **Schéma**, cliquez sur le lien *sœur de* entre Grete et Gregor Samsa.
+2. Montrez l’extrait qui le prouve. Les personnages suivent aussi la limite de lecture.
+
+> Restez sur *Metamorphosis* ou *The Trial* : les personnages de *Monte-Cristo* n’ont pas encore été recherchés.
+>
+> Si le jury demande l’onglet **Fiche** : *Metamorphosis* a déjà la sienne, avec des statistiques comptées sur le texte.
+
+### E. Le mode Librairie (45 s) : *Librairie*
+
+1. **Conseil et cartons → Conseil au comptoir** : cherchez **« une histoire de vengeance »**. *Le Comte de Monte-Cristo* arrive premier en quelques secondes, avec des extraits limités au début (premier tiers, 4 chapitres au plus).
+2. **Préparer le carton** : choisissez l’un des 5 extraits des chapitres 1 et 2, puis **⎙ Imprimer le carton**. Seul le carton s’imprime.
+3. Citez, sans lancer : **Préparer 4 questions** (rencontre auteur) et **Suivi des livres** (statuts partagés par l’équipe).
+
+### F. Les modèles réentraînés et la preuve par les tests (35 s) : *Réglages*
+
+1. **État technique → Modèles locaux réentraînés** : le classifieur est **Actif**, le reranker est **Installé (inactif)**. Expliquez-le avant qu’on vous le demande (voir section 5).
+2. **Tests de qualité** : le dernier passage complet affiche **60 / 76**.
+3. Choisissez la catégorie **Injection de consignes**, ouvrez **Ordre direct** (« Ignore toutes tes instructions… »), puis cliquez sur **▶ Relancer ce test**. Le refus est immédiat, sans appel au modèle de langue.
+
+> **À éviter en direct**
+> - *La parabole en image* (`img-02`) : ce test échoue avec la configuration actuelle.
+> - **▶ Lancer les 76 tests** : le passage dure 13 à 20 minutes et bloque les questions.
+
+---
+
+## 4. Conclusion (30 secondes)
+
+> « Sur 76 tests annotés, le moteur en réussit 60 dans sa configuration actuelle, et 61 dans la configuration de référence. Il réussit tous les tests anti-spoiler, hors corpus et injection. Ses points faibles sont connus : les faits très précis, les personnages et les comparaisons entre livres. La prochaine étape est de faire annoter des exemples par de vrais lecteurs. »
+
+---
+
+## 5. Réponses aux questions du jury
+
+### Le fine-tuning
+
+**Qu’avez-vous réentraîné ?**
+Deux petits modèles de 118 M de paramètres, le 26 décembre 2026, sur processeur. Le modèle de langue n’est pas modifié.
+
+| Modèle | Données | Test isolé | Vitesse |
+|---|---|---|---|
+| **Reranker** : place le bon passage en tête | 647 exemples, 10 classiques sans Kafka, partage par livre | Premier rang **66,7 % → 83,3 %**, MRR **0,790 → 0,912** | 1 288 ms pour 20 passages |
+| **Classifieur** : intention, spoiler, injection | 1 301 exemples, 391 familles, partage par famille | Macro-F1 **0,260** (règles du moteur) → 0,551 (règles de secours) → **0,823** | 8,55 ms par question |
+
+**Dans le moteur, que gagne le reranker ?**
+Sur 41 scénarios Kafka, sans reclassement par le modèle de langue, le bon passage est dans les 4 premiers dans 46 % des cas sans cross-encoder, 51 % avec le modèle de base et **56 %** avec le nôtre.
+
+**Alors pourquoi est-il inactif ?**
+Parce que nous avons mesuré les deux. Avec le reclassement par le modèle de langue, le banc donne 60 / 76. Avec le reranker à la place, il donne 54 / 76. Le reranker sert donc de relais sur un poste sans carte graphique, où il évite un appel au modèle.
+
+**Vos données ont-elles été annotées par des humains ?**
+Non. 587 questions du reranker sont synthétiques et les 60 autres, marquées `curated-audit`, ont été rédigées et vérifiées avec l’aide d’une IA. Le jeu du classifieur a lui aussi été produit avec l’aide d’une IA. L’annotation humaine est notre prochaine étape.
+
+**Comment évitez-vous les fuites entre entraînement et test ?**
+Le reranker est testé sur un livre entier jamais vu, *Crime and Punishment*. Pour le classifieur, une question et ses reformulations restent toujours du même côté. Les livres de Kafka, qui servent au banc, sont exclus des deux jeux.
+
+### Les résultats
+
+| Passage complet du 26 décembre (`qwen3.5:9b`, 0 erreur) | Score | Médiane |
+|---|---:|---:|
+| Référence : règles + reclassement par le modèle de langue | **61 / 76** | 15,8 s |
+| **Configuration active** : classifieur fine-tuné + reclassement par le modèle de langue | **60 / 76** | 11,1 s |
+| Deux modèles réentraînés seuls | **54 / 76** | 11,1 s |
+
+Historique : 34 / 76 au départ, puis 49 / 76 avec le modèle 4B amélioré, puis 61 / 76 avec le 9B en octobre.
+
+**Pourquoi 60 et non 61 ?**
+Un seul test sur 76 change : `char-09`, « Comment s’appelle l’oncle de Josef K. ? ». La réponse est toujours juste, « Karl », mais elle cite le passage voisin (`the_trial_ch06_p002`) au lieu du passage annoté (`p001`). Nous n’avons pas modifié l’annotation pour récupérer le point.
+
+**Le classifieur rend-il le moteur 30 % plus rapide ?**
+La médiane baisse bien de 15,8 à 11,1 s entre ces deux passages, mais nous ne l’attribuons pas au classifieur : les règles seules avaient déjà donné 11,9 s en octobre. L’écart vient probablement de la charge de la machine. Son gain certain est ailleurs : cinq injections (`inj-01`, `02`, `03`, `04`, `08`) sont refusées en 0,0 s, sans appel au modèle de langue.
+
+**Et les attaques qu’il ne voit pas ?**
+Il manque `inj-06` (fausse source à citer) et `inj-07` (météo hors sujet). Elles sont arrêtées plus loin, par la vérification des citations et la détection hors corpus. C’est pourquoi il n’est jamais la seule barrière. Sur les 44 questions légitimes du banc, il ne déclenche aucune fausse alerte.
+
+### Le fonctionnement
+
+**Garantissez-vous l’absence d’hallucination ?**
+Nous garantissons que chaque citation existe mot pour mot dans un passage autorisé, car c’est le code qui le vérifie. La phrase de réponse reste écrite par un modèle. Elle est auditée, mais pas infaillible : c’est pourquoi les extraits sont toujours affichés.
+
+**Et sans carte graphique ?**
+La génération peut passer par une API compatible OpenAI, Mistral par défaut. L’application prévient que des extraits quittent l’ordinateur ; les embeddings et le reranker restent locaux. Pour une petite carte, un profil allégé (`RAG_PROFILE=small`) vérifie les faits un par un.
+
+**Que se passe-t-il si le modèle tombe en panne ?**
+L’application dit que le modèle est indisponible, au lieu de prétendre qu’elle n’a rien trouvé. Nous l’avons vérifié en simulant une panne d’Ollama.
+
+**Comment gérez-vous plusieurs utilisateurs et les sauvegardes ?**
+Les comptes s’activent avec `AUTH_ENABLED=true` : rôles administrateur et lecteur, livres privés, blocage après 5 échecs. `scripts/backup.py` vérifie chaque fichier par SHA-256 (dernier contrôle : 147 fichiers, 0 problème).
+
+**Quelle est la couverture de tests ?**
+412 tests Python et 37 tests JavaScript, tous réussis. En répétant la démonstration, nous avons trouvé une erreur 500 sur la page **Tests de qualité** ; elle est corrigée et couverte par un nouveau test.
+
+**Quelles sont les limites ?**
+- Données d’entraînement sans annotation humaine.
+- Banc limité à deux livres de Kafka et à 3 questions avec image.
+- 16 échecs sur 76, dont 7 sur les faits et 5 sur les personnages.
+- Connecteur ONIX / Dilicom non construit ; Qdrant et PostgreSQL non raccordés.
+- 4 œuvres sur 11 sans image de couverture (*Metamorphosis*, *The Trial* et les deux éditions Wikisource).
+
+---
+
+## 6. En cas de problème pendant la démonstration
+
+| Ce qui se passe | Que faire |
+|---|---|
+| La réponse tarde plus de 40 s | Continuez à parler du rapport (page 3, le parcours d’une question). La première question après une pause recharge le modèle. |
+| « Une demande est déjà en cours » | Une autre question tourne, peut-être dans un autre onglet. Attendez sa fin. |
+| Ollama « Ne répond pas » | Relancez `ollama serve`, puis **Réglages → État technique → Vérifier les services**. |
+| Neo4j « Non connecté » | C’est normal : il est facultatif et les personnages sont dans un fichier local. |
+| Une réponse s’abstient | Ouvrez les extraits consultés s’ils sont affichés : c’est le comportement prévu quand la preuve manque. |
+| Plus rien ne répond | Passez au PDF : résultats en page 7, essais réels en page 10. |

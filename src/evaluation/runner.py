@@ -178,7 +178,7 @@ class EvaluationRunner:
                 run = read_json(path, None)
             except ValueError:
                 continue
-            if run:
+            if isinstance(run, dict) and isinstance(run.get("run_id"), str) and run["run_id"]:
                 rows.append({key: run.get(key) for key in
                              ("run_id", "started_at", "finished_at", "state", "model", "scenario_count", "summary")})
         return rows
@@ -197,7 +197,11 @@ class EvaluationRunner:
                 run = read_json(path, None) or {}
             except ValueError:
                 continue
+            if not isinstance(run, dict):
+                continue
             for row in run.get("results", []):
+                if not isinstance(row, dict) or not row.get("scenario_id"):
+                    continue
                 current = latest.get(row["scenario_id"])
                 if current is None or row.get("ran_at", "") >= current.get("ran_at", ""):
                     latest[row["scenario_id"]] = row

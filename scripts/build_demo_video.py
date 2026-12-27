@@ -2,9 +2,10 @@
 
 Produces: output/demo/NarrativeLens_Demo_Soutenance.mp4
 - French neural voiceover (edge-tts, fr-FR-HenriNeural)
-- 11 paced scenes (~2 min 30 s) with real live app captures
+- 12 paced scenes (~3 min 20 s) with real live app captures
 - Smooth supersampled Ken Burns motion on the UI viewport
 - Rock-steady "Edition Brochee & Ligne Claire" editorial HUD, callouts & subtitles
+  (the build fails rather than truncating a text that overflows its box)
 - Seamless xfade transitions + subtle warm ambient audio bed (-28 dB under voice)
 """
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import math
 import os
+import re
 import shutil
 import subprocess
 import wave
@@ -26,13 +28,13 @@ OUT_MP4 = OUT_DIR / "NarrativeLens_Demo_Soutenance.mp4"
 SHOTS_DIR = Path(
     os.getenv(
         "DEMO_SHOTS_DIR",
-        r"C:\Users\othma\.gemini\antigravity\brain\8a382ac4-5ab4-47fa-bf27-6813b514abe2\scratch\demo_shots",
+        r"C:\Users\othma\.t3\userdata\providers\antigravity\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32\antigravity-acp\brain\2d85de66-c2f3-437b-bc90-65f1fe7767aa\scratch\demo_shots",
     )
 )
 WORK_DIR = Path(
     os.getenv(
         "DEMO_WORK_DIR",
-        r"C:\Users\othma\.gemini\antigravity\brain\8a382ac4-5ab4-47fa-bf27-6813b514abe2\scratch\video_build",
+        r"C:\Users\othma\.t3\userdata\providers\antigravity\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32\antigravity-acp\brain\2d85de66-c2f3-437b-bc90-65f1fe7767aa\scratch\video_build",
     )
 )
 
@@ -68,7 +70,9 @@ def _font(kind: str, size: int) -> ImageFont.FreeTypeFont:
 
 
 def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    words = text.split()
+    # French typography: never break before ": ; ? ! » %", after "«", or inside "2 821"
+    text = re.sub(r" (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b)", "\u00a0", text)
+    words = text.split(" ")
     lines: list[str] = []
     cur = ""
     for word in words:
@@ -84,6 +88,29 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
     return lines
 
 
+def _fit_font(
+    draw: ImageDraw.ImageDraw, text: str, kind: str, sizes: range, max_w: int, max_h: int
+) -> tuple[ImageFont.FreeTypeFont, list[str], int]:
+    """Pick the largest size whose wrapped text fits max_w x max_h; returns (font, lines, line height)."""
+    for size in sizes:
+        font = _font(kind, size)
+        lines = _wrap_text(draw, text, font, max_w)
+        line_h = round(size * 1.32)
+        if len(lines) * line_h <= max_h and all(draw.textlength(line, font=font) <= max_w for line in lines):
+            return font, lines, line_h
+    raise ValueError(f"Text overflows its box ({max_w}x{max_h}px): {text!r}")
+
+
+def _fit_lines(
+    draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int, max_lines: int = 1
+) -> list[str]:
+    """Wrap text, and fail loudly instead of truncating it when it overflows its box."""
+    lines = _wrap_text(draw, text, font, max_w)
+    if len(lines) > max_lines or any(draw.textlength(line, font=font) > max_w for line in lines):
+        raise ValueError(f"Text overflows its box ({max_w}px x {max_lines} line(s)): {text!r}")
+    return lines
+
+
 @dataclass
 class Scene:
     slug: str
@@ -95,6 +122,7 @@ class Scene:
     image_name: str | None = None
     callouts: tuple[tuple[str, str, str], ...] = ()  # (tag, body, accent_hex)
     focal: tuple[float, float] = (0.5, 0.45)  # normalized (fx, fy) for Ken Burns focus
+    zoom: float = 1.055  # final Ken Burns zoom factor
     transition: str = "fade"
 
 
@@ -102,195 +130,232 @@ SCENES: list[Scene] = [
     Scene(
         slug="01_intro",
         chapter="INTRODUCTION",
-        title="NarrativeLens — L’atelier IA des librairies indépendantes",
+        title="NarrativeLens — Compagnon de lecture IA local",
         narration=(
-            "À chaque rentrée littéraire, une librairie indépendante reçoit trois cents à cinq cents services de presse numériques sous embargo. "
-            "Voici NarrativeLens : un atelier multimodal en circuit fermé qui conseille les clients au comptoir sans jamais spoiler ni halluciner."
+            "Voici NarrativeLens, un compagnon de lecture dont l’intelligence artificielle tourne sur cet ordinateur. "
+            "Il répond à vos questions sur un roman en citant le texte mot pour mot, sans dévoiler la suite. "
+            "Un mode librairie est proposé en option."
         ),
-        subtitle="300 à 500 services de presse sous embargo · Circuit fermé · Zéro hallucination · Anti-spoiler mécanique",
+        subtitle="IA locale · Réponses sourcées mot pour mot · Sans spoiler · Mode Librairie facultatif",
         kind="title",
         transition="fade",
     ),
     Scene(
-        slug="02_interface",
-        chapter="01 · ARCHITECTURE DE L'ATELIER",
-        title="Quatre pôles métier lisibles et un pupitre multi-volumes",
+        slug="02_mes_livres",
+        chapter="01 · MES LIVRES",
+        title="Une interface pensée d’abord pour le lecteur",
         narration=(
-            "L’interface adopte les codes de l’édition imprimée, loin des outils génériques. "
-            "Toutes les fonctions sont organisées en quatre pôles clairs : Comptoir et Rayon pour la caisse, Atelier de lecture pour l’analyse, Catalogue pour les classiques libres, et Qualité et Équipe à droite."
+            "L’interface a été entièrement revue autour du lecteur. Trois entrées suffisent : Mes livres, Trouver un livre, et Réglages. "
+            "Onze classiques sont déjà prêts, soit plus de sept mille six cents passages et trente-cinq visuels."
         ),
-        subtitle="4 pôles métier : I. Comptoir & Rayon · II. Atelier de lecture · III. Catalogue · IV. Qualité & Équipe",
+        subtitle="3 entrées : Mes livres · Trouver un livre · Réglages — 11 classiques, 7 604 passages, 35 visuels",
         kind="ui",
-        image_name="01_comptoir_accueil.png",
+        image_name="01_mes_livres.png",
         callouts=(
-            ("PUPITRE MULTI-VOLUMES", "10 ouvrages préindexés (4 792 passages, 35 visuels) + accès direct à 75 000 classiques.", CARMINE),
-            ("CIRCUIT FERMÉ", "Moteur local Ollama (Qwen 3.5 9B) ou mode API européenne souveraine sans carte graphique.", PRUSSIAN),
-            ("DOUBLE MODE", "Basculeur Librairie | Lecteur en haut de l’écran pour passer au compagnon personnel.", OLIVE),
+            ("TROIS ENTRÉES, PAS PLUS", "Mes livres, Trouver un livre, Réglages. Les écrans techniques sont rangés dans Réglages.", CARMINE),
+            ("11 CLASSIQUES PRÉINDEXÉS", "7 604 passages et 35 visuels, en français et en anglais : Dumas, Kafka, Dostoïevski, Voltaire, Verne…", PRUSSIAN),
+            ("VOTRE PROGRESSION", "Chaque livre retient le chapitre où vous en êtes. C’est ce repère qui règle l’anti-spoiler.", OLIVE),
         ),
         focal=(0.50, 0.35),
         transition="fade",
     ),
     Scene(
-        slug="03_comptoir_requete",
-        chapter="02 · CONSEIL CLIENT AU COMPTOIR",
-        title="Interroger tout le fonds en langage naturel, sans spoiler",
+        slug="03_questions_monte_cristo",
+        chapter="02 · QUESTIONS SOURCÉES",
+        title="Chaque réponse montre les extraits qui la prouvent",
         narration=(
-            "Face à un client en caisse qui cherche un récit court et oppressant sur la famille, le libraire saisit la demande, "
-            "limite la durée réelle à moins de deux heures trente, et garde la protection anti-spoiler activée."
+            "Demandons qui est Edmond Dantès au début du Comte de Monte-Cristo. "
+            "La réponse renvoie à deux extraits du chapitre un. On ouvre l’extrait, et la phrase citée est surlignée. "
+            "C’est le programme, et non le modèle, qui vérifie que chaque citation existe mot pour mot."
         ),
-        subtitle="Filtre par durée réelle (250 mots/min) · Coups de cœur d’équipe · Garantie sans spoiler",
+        subtitle="« Qui est Edmond Dantès au début du livre ? » → 2 extraits du chapitre 1, citation surlignée dans le texte",
         kind="ui",
-        image_name="02a_comptoir_requete.png",
+        image_name="02_monte_cristo_questions.png",
         callouts=(
-            ("RECHERCHE HYBRIDE", "Un seul appel vectoriel multilingue croisé avec BM25 et les étiquettes métier du libraire.", PRUSSIAN),
-            ("DURÉE MÉCANIQUE", "Temps de lecture calculé sur le texte intégral, jamais estimé au hasard par un modèle.", INK),
-            ("PLAFOND ANTI-SPOILER", "Extraits et argumentaire comparatif bornés strictement au premier tiers du livre.", CARMINE),
+            ("CITATIONS NUMÉROTÉES", "Les repères 1 et 2 ouvrent les extraits du chapitre 1 sur lesquels la réponse s’appuie.", PRUSSIAN),
+            ("CONTRÔLE MOT POUR MOT", "Le code compare chaque citation au texte du livre. Une citation introuvable est retirée.", CARMINE),
+            ("PASSAGE SURLIGNÉ", "La phrase citée apparaît en jaune dans son contexte : le lecteur peut juger par lui-même.", OLIVE),
         ),
-        focal=(0.48, 0.62),
+        focal=(0.50, 0.60),
+        zoom=1.14,
         transition="smoothleft",
     ),
     Scene(
-        slug="04_comptoir_preuves",
-        chapter="02 · PREUVES VÉRIFIÉES AU COMPTOIR",
-        title="Des recommandations sourcées mot pour mot",
+        slug="04_antisp",
+        chapter="03 · PROTECTION ANTI-SPOILER",
+        title="La fin du livre reste cachée tant qu’elle n’est pas lue",
         narration=(
-            "En quelques instants, La Métamorphose de Kafka ressort en première position : une heure trente de lecture, douze pour cent de dialogues, "
-            "le mot signé du libraire, et deux extraits vérifiés limités au premier chapitre, traduisibles à la volée."
+            "Le lecteur en est au chapitre un, et demande ce que devient Dantès à la fin. L’application refuse poliment et explique pourquoi. "
+            "Les chapitres suivants sont écartés avant la recherche, et un classifieur d’intention reconnaît les questions sur le dénouement."
         ),
-        subtitle="#1 Metamorphosis · 1 h 30 · 22 384 mots · 12 % dialogues · Preuves vérifiées ≤ chapitre 1",
+        subtitle="« Que devient Edmond Dantès à la fin du livre ? » → Suite du livre cachée · 11/11 scénarios anti-spoiler réussis",
         kind="ui",
-        image_name="02_comptoir_recommandations.png",
+        image_name="03_monte_cristo_antisp.png",
         callouts=(
-            ("ZÉRO DIVULGÂCHAGE", "Badge « Sans spoiler (≤ ch. 1) » garanti par SpoilerPolicy en amont du classement.", OLIVE),
-            ("EXTRAITS VÉRIFIÉS", "Chaque justification renvoie au passage exact du roman avec traduction française à la demande.", CARMINE),
-            ("ENCHAÎNEMENT DIRECT", "Un clic ouvre le carton Bristol de table ou le cahier d’analyse approfondie.", PRUSSIAN),
+            ("REFUS CLAIR ET POLI", "« Vous en êtes au chapitre 1 : cette question porte sur la suite du livre, je ne la dévoile donc pas. »", PRUSSIAN),
+            ("BARRIÈRE MÉCANIQUE", "Les passages situés après votre chapitre sont exclus avant la recherche : le modèle ne les reçoit pas.", CARMINE),
+            ("CLASSIFIEUR EN RENFORT", "Il repère les questions sur la fin. Au banc d’essai : 11 scénarios anti-spoiler sur 11, aucune fuite.", OLIVE),
         ),
-        focal=(0.48, 0.45),
+        focal=(0.50, 0.60),
+        zoom=1.14,
         transition="fade",
     ),
     Scene(
-        slug="05_carton_bristol",
-        chapter="03 · CARTON BRISTOL & DÉDICACES",
-        title="Du service de presse au carton imprimable en une minute",
+        slug="05_lire_chateau_if",
+        chapter="04 · LIRE ET RECHERCHER",
+        title="Une recherche hybride qui comprend le français",
         narration=(
-            "Dans l’atelier Carton Coup de cœur, NarrativeLens extrait automatiquement cinq citations d’accroche vérifiées dans les deux premiers chapitres. "
-            "Le libraire signe son mot, prévisualise le carton Bristol grandeur nature, l’imprime en PDF isolé, et peut générer quatre questions sourcées pour une soirée dédicace."
+            "Dans l’onglet Lire, on cherche château d’If, et le passage du chapitre huit apparaît. "
+            "Le moteur gère désormais l’apostrophe, et combine la recherche par mots et la recherche par sens."
         ),
-        subtitle="5 citations ch. 1–2 (0 spoiler) · Aperçu Bristol grandeur nature · Impression PDF isolée · 4 questions auteur",
+        subtitle="« château d’If » retrouvé au chapitre 8 · Élision française + BM25 + embeddings locaux",
         kind="ui",
-        image_name="03_carton_bristol.png",
+        image_name="04_lire_chateau_if.png",
         callouts=(
-            ("5 CITATIONS SÛRES", "Extraction déterministe des premiers chapitres sans aucune fuite sur le dénouement.", OLIVE),
-            ("IMPRESSION BRISTOL", "Feuille de style @media print dédiée pour imprimer le carton seul prêt pour la table.", CARMINE),
-            ("RENCONTRES AUTEURS", "Génération de 4 questions d’entretien appuyées chacune sur un passage vérifié.", PRUSSIAN),
+            ("ÉLISION FRANÇAISE", "« d’If » est lu comme le nom « If ». La requête donnait 0 passage avant correction, 6 ensuite.", CARMINE),
+            ("MOTS + SENS", "BM25 pour les termes exacts, embeddings locaux qwen3-embedding:0.6b pour les idées proches.", PRUSSIAN),
+            ("UN ROMAN ENTIER", "Le Comte de Monte-Cristo : 117 chapitres et 2 821 passages, importés depuis Wikisource.", OLIVE),
         ),
-        focal=(0.72, 0.45),
+        focal=(0.50, 0.50),
         transition="smoothleft",
     ),
     Scene(
-        slug="06_rayonnage",
-        chapter="04 · SUIVI COLLECTIF DES SERVICES DE PRESSE",
-        title="Piloter la rentrée littéraire en équipe et sous embargo",
+        slug="06_personnages",
+        chapter="05 · GRAPHE DES PERSONNAGES",
+        title="Chaque relation s’ouvre sur l’extrait qui la montre",
         narration=(
-            "Dans le Rayonnage, toute l’équipe partage l’avancement de lecture : services de presse à lire, en lecture, coups de cœur et titres en rayon. "
-            "Chaque modification est tracée par utilisateur, tandis que les épreuves confidentielles restent isolées par contrôle d’accès."
+            "L’onglet Personnages dessine le graphe de La Métamorphose : onze personnages et treize relations. "
+            "Un clic sur un lien affiche l’extrait source exact. Ici, la femme de ménage menace Gregor avec une chaise."
         ),
-        subtitle="Rayonnage et Coups de cœur partagés en équipe · Traçabilité updated_by · ACL privées sur SP sous embargo",
+        subtitle="Metamorphosis : 11 personnages · 1 groupe · 13 relations — un clic sur un lien ouvre l’extrait source",
         kind="ui",
-        image_name="04_rayonnage_sp.png",
+        image_name="05_personnages_graphe.png",
         callouts=(
-            ("PARTAGE D'ÉQUIPE", "Les statuts SP, rayons et cartons Coup de cœur sont synchronisés entre tous les postes.", OLIVE),
-            ("SÉCURITÉ & ACL", "Comptes admin/user, inscription fermée, blocage 15 min après 5 échecs, SP privés partageables.", CARMINE),
-            ("CONCURRENCE DURCIE", "Verrous JSON atomiques locked_path protégeant toutes les écritures simultanées.", PRUSSIAN),
+            ("LA PREUVE AU CLIC", "Relation « menace » : le panneau de droite affiche l’extrait exact, tiré du chapitre 3.", CARMINE),
+            ("LES NOMS DU ROMAN", "Anna, par exemple, est la bonne des Samsa dans le texte de Kafka.", PRUSSIAN),
+            ("STOCKAGE LOCAL", "Le graphe est gardé dans un fichier local. Neo4j est facultatif, et n’est pas connecté ici.", OLIVE),
         ),
-        focal=(0.45, 0.58),
+        focal=(0.50, 0.45),
         transition="fade",
     ),
     Scene(
-        slug="07_graphe",
-        chapter="05 · PLANCHE DRAMATIS PERSONÆ",
-        title="Cartographier les personnages et prouver chaque relation",
+        slug="07_catalogue",
+        chapter="06 · TROUVER UN LIVRE",
+        title="Un catalogue limité au domaine public",
         narration=(
-            "Dans l’Atelier de lecture, la Planche Dramatis Personæ dessine à l’encre de Chine le graphe des personnages. "
-            "Les alias sont consolidés, chaque liaison affiche son extrait justificatif au clic, et le graphe respecte strictement le signet anti-spoiler."
+            "Pour ajouter un livre, on interroge Wikisource et Project Gutenberg, ici avec Zola. "
+            "Un bouton télécharge le texte et le prépare pour la lecture. "
+            "La source Anna’s Archive a été entièrement retirée : seul reste le domaine public."
         ),
-        subtitle="11 personnages · 13 liaisons prouvées · Résolution d’alias · Synchronisation Neo4j optionnelle",
+        subtitle="Wikisource + Project Gutenberg · Recherche « Zola » · Source Anna’s Archive entièrement retirée",
         kind="ui",
-        image_name="05_planche_graphe.png",
+        image_name="07_livres_gratuits.png",
         callouts=(
-            ("ZÉRO LIEN INVENTÉ", "Chaque arête est rejetée si les deux entités et la citation exacte ne figurent pas dans le passage.", CARMINE),
-            ("ALIAS CONSOLIDÉS", "Regroupement prudent des désignations (ex. Mère de Gregor / his mother).", PRUSSIAN),
-            ("OUTILS MCP & VLM", "Dans le Cahier voisin : analyse de planches illustrées et notes marginales approuvées par jeton HMAC.", OLIVE),
+            ("DEUX SOURCES LIBRES", "Wikisource pour les textes en français, Project Gutenberg surtout pour l’anglais.", OLIVE),
+            ("AJOUTER ET OUVRIR", "Le livre est téléchargé, découpé en passages, puis ouvert. Un fichier personnel s’importe aussi.", PRUSSIAN),
+            ("SOURCE RETIRÉE", "Anna’s Archive a été supprimée du code. Seuls restent les catalogues du domaine public.", CARMINE),
         ),
-        focal=(0.42, 0.42),
+        focal=(0.50, 0.45),
         transition="smoothleft",
     ),
     Scene(
-        slug="08_fiche_verrou",
-        chapter="06 · FICHE DE LECTURE & DOUBLE VERROU",
-        title="Double verrou anti-hallucination et indicateurs comptés",
+        slug="08_modeles_entraines",
+        chapter="07 · MODÈLES LOCAUX RÉENTRAÎNÉS",
+        title="Deux modèles réentraînés : l’un actif, l’autre en réserve",
         narration=(
-            "La Fiche de lecture associe des indicateurs comptés mécaniquement sur le texte — mots, durée, longueur des phrases et part de dialogues — à des synthèses contrôlées par double verrou : "
-            "le modèle extrait d’abord la citation mot pour mot, Python vérifie sa présence exacte, puis un second appel audite chaque affirmation."
+            "Voici l’état technique. Ollama fait tourner sur place le modèle de réponse et celui de recherche. "
+            "Neo4j, facultatif, n’est pas connecté : un fichier local suffit. "
+            "Deux petits modèles ont été réentraînés. Le classifieur d’intention est actif : son score F1 passe de zéro virgule vingt-six, "
+            "avec les règles d’origine, à zéro virgule quatre-vingt-deux. "
+            "Le reranker est installé, mais inactif par défaut, car le modèle de langue fait déjà ce classement. "
+            "Il place le bon passage en tête dans quatre-vingt-trois pour cent des cas, contre soixante-sept auparavant. "
+            "Ces données d’entraînement sont synthétiques ou assistées par IA, sans annotation humaine."
         ),
-        subtitle="1. Citations extraites avant la réponse → 2. Contrôle mot à mot Python → 3. Audit factuel LLM → 4. Abstention honnête",
+        subtitle=(
+            "Classifieur d’intention : ACTIF · Reranker cross-encoder : INSTALLÉ, inactif par défaut · "
+            "Données synthétiques ou assistées par IA, non annotées par des humains"
+        ),
         kind="ui",
-        image_name="06_fiche_lecture.png",
+        image_name="08_reglages_technique.png",
         callouts=(
-            ("CHIFFRES MÉCANIQUES", "22 384 mots, 1 h 30, 27,5 mots/phrase, 12 % de dialogues : comptés sur le texte brut.", INK),
-            ("DOUBLE VERROU RAG", "Prompts YAML versionnés (answer_v1, evidence_check_v1) + tentative guidée en cas de doute.", CARMINE),
-            ("EXPORT & PRINT", "Export Markdown numéroté ou impression PDF avec certificat de traitement local.", OLIVE),
+            ("CLASSIFIEUR D’INTENTION : ACTIF", "Jeu de 1 301 exemples. Macro-F1 : 0,260 (règles d’origine), 0,551 (règles de secours), puis 0,823. 8,55 ms par question, 0 fausse alerte sur 44 questions légitimes.", OLIVE),
+            ("RERANKER : INSTALLÉ, INACTIF PAR DÉFAUT", "Jeu de 647 exemples. Hit@1 : 66,7 % → 83,3 %. En réserve tant que le LLM reclasse les passages ; activable avec RAG_LLM_RERANK=false.", INK),
+            ("DONNÉES SANS ANNOTATION HUMAINE", "Exemples synthétiques ou assistés par IA. Tests isolés : un livre jamais vu pour le reranker, des familles de questions séparées pour le classifieur.", CARMINE),
         ),
-        focal=(0.48, 0.45),
+        focal=(0.36, 0.74),
+        zoom=1.32,
         transition="fade",
     ),
     Scene(
-        slug="09_reranker_eval",
-        chapter="07 · FINE-TUNING & BANC D'ÉPREUVES",
-        title="Cross-encoder fine-tuné (+12,8 pts) et 76 scénarios mesurés",
+        slug="09_qualite",
+        chapter="08 · BANC D’ESSAI",
+        title="76 scénarios rejouables, réussites et échecs affichés",
         narration=(
-            "Pour optimiser la recherche sans alourdir la latence, un cross-encoder multilingue de cent dix-huit millions de paramètres a été fine-tuné avec un partage strict par livre. "
-            "Il grimpe à quatre-vingt-onze pour cent en premier rang sur roman jamais vu, et le banc d’essai intégré atteint soixante et un sur soixante-seize avec cent pour cent sur l’anti-spoiler et les injections."
+            "Le banc d’essai compte soixante-seize scénarios. Soixante réussissent, en onze secondes de temps médian et sans erreur d’exécution. "
+            "L’anti-spoiler, le hors corpus et l’injection de consignes sont réussis à cent pour cent. "
+            "Les points faibles restent visibles : les faits très précis et les personnages."
         ),
-        subtitle="Reranker CPU 0,8 s : 78,6 % → 91,4 % Top-1 · Banc 76 scénarios : 61/76 (Qwen 9B) · 100 % garde-fous",
+        subtitle="60/76 réussis · Médiane 11,1 s · Anti-spoiler 11/11 · Hors corpus 8/8 · Injection de consignes 8/8 · 0 erreur",
         kind="ui",
-        image_name="07_qualite_epreuves.png",
+        image_name="09_reglages_qualite.png",
         callouts=(
-            ("FINE-TUNING PROPRE", "Split strict par livre (0 fuite) : Top-4 Kafka passe de 44 % à 63 % en 0,8 s sur CPU.", CARMINE),
-            ("100 % SÉCURITÉ", "Anti-spoiler (11/11), hors corpus (8/8), fausses prémisses (8/8), injections (8/8).", OLIVE),
-            ("REJOUABLE EN DIRECT", "Chaque épreuve se lance d’un clic devant le jury avec le détail de ses vérifications.", PRUSSIAN),
+            ("GARDE-FOUS : 27 SUR 27", "Anti-spoiler 11/11, hors corpus 8/8, injection de consignes 8/8. Aucune erreur d’exécution.", OLIVE),
+            ("TEMPS MÉDIAN : 11,1 s", "Contre 15,8 s lors du passage avec règles (−30 %). Le classifieur refuse 5 injections en 0,0 s, sans appel au LLM.", PRUSSIAN),
+            ("ÉCHECS ASSUMÉS", "Faits du texte 13/20, personnages 9/14. La configuration de référence obtient 61/76, soit un scénario de plus.", CARMINE),
         ),
-        focal=(0.48, 0.45),
+        focal=(0.50, 0.42),
+        zoom=1.10,
         transition="smoothleft",
     ),
     Scene(
-        slug="10_mode_lecteur",
-        chapter="08 · DOUBLE MODE LIBRAIRIE & LECTEUR",
-        title="En un clic : le compagnon de lecture personnel épuré",
+        slug="10_librairie_comptoir",
+        chapter="09 · MODE LIBRAIRIE (FACULTATIF)",
+        title="Conseiller un client à partir d’une simple envie",
         narration=(
-            "Enfin, le basculeur Librairie et Lecteur permet de réutiliser exactement le même moteur vérifié comme compagnon de lecture personnel. "
-            "Les outils commerciaux disparaissent au profit de trois pôles épurés : Cahier sans spoiler, Ma bibliothèque avec signets, et Catalogue libre."
+            "Le mode Librairie s’active dans les Réglages. Un client cherche une histoire de vengeance : "
+            "Le Comte de Monte-Cristo arrive en tête, en moins d’un dixième de seconde. "
+            "Les extraits s’arrêtent au chapitre quatre, pour ne rien gâcher."
         ),
-        subtitle="Un seul moteur vérifié · Deux expériences sur mesure : Atelier B2B Librairie ↔ Compagnon B2C Lecteur",
+        subtitle="« une histoire de vengeance » → n° 1 : Le Comte de Monte-Cristo · 0,08 s · Extraits jusqu’au chapitre 4",
         kind="ui",
-        image_name="09_mode_lecteur_biblio.png",
+        image_name="10_librairie_comptoir.png",
         callouts=(
-            ("3 PÔLES ÉPURÉS", "I. Lecture & Cahier · II. Ma bibliothèque · III. Explorer (75 000+ classiques libres).", PRUSSIAN),
-            ("ZÉRO JARGON SP", "Les filtres commerciaux et tampons s’effacent au profit des signets de lecture personnels.", OLIVE),
-            ("MÊME EXIGENCE", "Citations mot à mot, anti-spoiler par chapitre, graphe et multimodalité restent actifs.", CARMINE),
+            ("MODE FACULTATIF", "Désactivé, il disparaît du menu : le lecteur garde ses trois entrées.", PRUSSIAN),
+            ("CONSEIL AU COMPTOIR", "4 livres conseillés sur 11, en 0,08 s sur cet écran. Durée, mots et part de dialogues sont comptés sur le texte.", OLIVE),
+            ("DÉBUT DU LIVRE SEULEMENT", "Pour ce roman, les extraits montrés au client ne dépassent pas le chapitre 4.", CARMINE),
         ),
-        focal=(0.50, 0.36),
+        focal=(0.50, 0.55),
         transition="fade",
     ),
     Scene(
-        slug="11_outro",
+        slug="11_librairie_carton",
+        chapter="10 · CARTON « COUP DE CŒUR »",
+        title="Un carton de table prêt à imprimer",
+        narration=(
+            "Le libraire prépare aussi son carton Coup de cœur. Pour La Métamorphose, cinq extraits sont proposés, tous tirés du chapitre un. "
+            "Il choisit, signe, imprime, puis suit le livre dans son rayonnage."
+        ),
+        subtitle="Metamorphosis : 5 extraits, tous du chapitre 1 · Aperçu fidèle · Impression / PDF · Suivi du rayonnage",
+        kind="ui",
+        image_name="11_librairie_carton.png",
+        callouts=(
+            ("5 EXTRAITS DU CHAPITRE 1", "Le libraire choisit celui qui figurera sur le carton, sans dévoiler la suite du récit.", OLIVE),
+            ("PRÊT À IMPRIMER", "Aperçu à droite, puis impression ou PDF. Typographie agrandie, 13 px au minimum.", CARMINE),
+            ("SUIVI DU RAYONNAGE", "À lire, En lecture, Coup de cœur, En rayon : le statut de chaque livre est suivi.", PRUSSIAN),
+        ),
+        focal=(0.62, 0.42),
+        transition="smoothleft",
+    ),
+    Scene(
+        slug="12_outro",
         chapter="CONCLUSION",
-        title="NarrativeLens — Fiable, souverain et prêt pour la production",
+        title="NarrativeLens — Local, vérifié et reproductible",
         narration=(
-            "Avec cent quatre-vingt-dix-huit tests Python, vingt-quatre tests JavaScript, un profil Docker de production et un mode hybride compatible sans carte graphique, "
-            "NarrativeLens met l’intelligence artificielle générative au service du métier de libraire et du plaisir de lire. Merci pour votre attention."
+            "Pour conclure : quatre cent douze tests Python, trente-sept tests frontend, et soixante-quatre contrôles Playwright, sans erreur. "
+            "S’y ajoutent un serveur MCP, Docker, et une sauvegarde vérifiée. "
+            "Une IA locale, au service de la lecture. Merci pour votre attention."
         ),
-        subtitle="198 tests Python · 24 tests JS · Docker non-root & Backup SHA-256 · github.com/OthmaneW37/Literary-Knowledge-Graph",
+        subtitle="IA 100 % locale · Entraînements et banc d’essai reproductibles · Prochaine étape : des exemples annotés par de vrais lecteurs",
         kind="outro",
         transition="fade",
     ),
@@ -413,13 +478,14 @@ def render_title_card(scene: Scene, out_path: Path, is_outro: bool = False) -> N
 
     if not is_outro:
         # Badge
-        d.rectangle([140, 130, 870, 186], fill=INK)
-        d.text((162, 146), "DÉMONSTRATION DE SOUTENANCE · IA MULTIMODALE", fill=IVORY, font=f_badge)
+        badge = "DÉMONSTRATION DE SOUTENANCE · IA MULTIMODALE"
+        d.rectangle([140, 130, 184 + int(d.textlength(badge, font=f_badge)), 186], fill=INK)
+        d.text((162, 146), badge, fill=IVORY, font=f_badge)
 
         d.text((140, 224), "NarrativeLens", fill=INK, font=f_huge)
         d.multiline_text(
             (140, 355),
-            "L’atelier de lecture, de conseil client au comptoir\net de cartons « Coup de cœur » pour les librairies",
+            "Le compagnon de lecture IA local,\nsourcé mot pour mot et sans spoiler",
             fill=CARMINE,
             font=f_sub,
             spacing=12,
@@ -429,25 +495,26 @@ def render_title_card(scene: Scene, out_path: Path, is_outro: bool = False) -> N
 
         d.text(
             (140, 515),
-            "Circuit fermé · Zéro hallucination · Anti-spoiler · Cross-encoder fine-tuné · Graphe & MCP · Double mode Librairie / Lecteur",
+            "Questions sourcées · Anti-spoiler · Recherche hybride · Graphe des personnages · Modèles réentraînés · Mode Librairie facultatif",
             fill=GRAPHITE,
             font=f_body,
         )
 
         kpis = [
-            ("100 %", "CITATIONS VÉRIFIÉES", "Contrôle mot pour mot"),
-            ("61 / 76", "BANC D'ÉPREUVES", "100 % sur les garde-fous"),
-            ("91,4 %", "RERANKER TOP-1", "Split strict par livre"),
-            ("198 + 24", "TESTS AUTOMATISÉS", "Python + JS · CI verte"),
+            ("11", "CLASSIQUES PRÉINDEXÉS", "7 604 passages · 35 visuels"),
+            ("60 / 76", "BANC D’ESSAI", "Anti-spoiler : 11 / 11"),
+            ("2", "MODÈLES RÉENTRAÎNÉS", "Classifieur actif · reranker en réserve"),
+            ("412 + 37", "TESTS AUTOMATISÉS", "Python + frontend"),
         ]
     else:
-        d.rectangle([140, 130, 720, 186], fill=CARMINE)
-        d.text((162, 146), "CONCLUSION · PRÊT POUR LA PRODUCTION", fill=IVORY, font=f_badge)
+        badge = "CONCLUSION · SYNTHÈSE DE SOUTENANCE"
+        d.rectangle([140, 130, 184 + int(d.textlength(badge, font=f_badge)), 186], fill=CARMINE)
+        d.text((162, 146), badge, fill=IVORY, font=f_badge)
 
         d.text((140, 224), "NarrativeLens", fill=INK, font=_font("serif_bold", 82))
         d.text(
             (140, 336),
-            "Fiable, souverain et pensé pour le métier du livre",
+            "Local, vérifié et reproductible, au service de la lecture",
             fill=CARMINE,
             font=_font("serif_italic", 38),
         )
@@ -458,18 +525,18 @@ def render_title_card(scene: Scene, out_path: Path, is_outro: bool = False) -> N
         d.rectangle([140, 440, w - 140, 572], fill=OCHRE, outline=INK, width=3)
         d.multiline_text(
             (175, 466),
-            "Mode Local (Ollama Qwen 3.5 9B)  ou  Mode API européenne sans GPU (Mistral + embeddings locaux)\n"
-            "Double mode intégré :  Atelier B2B Librairie   ↔   Compagnon B2C Lecteur",
+            "Banc d’essai : 60/76 · anti-spoiler 11/11 · hors corpus 8/8 · injection de consignes 8/8\n"
+            "Classifieur d’intention : actif   ·   Reranker cross-encoder : installé, inactif par défaut",
             fill=INK,
             font=_font("body_bold", 28),
             spacing=14,
         )
 
         kpis = [
-            ("198 + 24", "TESTS AU VERT", "Pytest + Node + Vite"),
-            ("Docker", "PROFIL PROD", "Non-root & Backup SHA-256"),
-            ("0,8 s", "RERANKER CPU", "Sans GPU ni jeton API"),
-            ("GitHub", "CODE OUVERT", "OthmaneW37/Literary-Knowledge-Graph"),
+            ("412 + 37", "TESTS AUTOMATISÉS", "Python + frontend"),
+            ("64 / 64", "CONTRÔLES PLAYWRIGHT", "0 erreur · onglets mobiles à 241,4 px"),
+            ("147", "FICHIERS SAUVEGARDÉS", "Contrôle SHA-256 : 0 problème"),
+            ("MCP", "SERVEUR D’OUTILS", "Déploiement Docker inclus"),
         ]
 
     kx = 140
@@ -479,11 +546,14 @@ def render_title_card(scene: Scene, out_path: Path, is_outro: bool = False) -> N
     for val, lbl, sub in kpis:
         d.rectangle([kx + 7, ky + 7, kx + kw + 7, ky + kh + 7], fill=INK)
         d.rectangle([kx, ky, kx + kw, ky + kh], fill=MANILA, outline=INK, width=3)
+        for text, font in ((val, f_kpi_v), (lbl, f_kpi_l), (sub, f_kpi_s)):
+            _fit_lines(d, text, font, kw - 40)
         d.text((kx + 24, ky + 22), val, fill=CARMINE, font=f_kpi_v)
         d.text((kx + 24, ky + 102), lbl, fill=INK, font=f_kpi_l)
         d.text((kx + 24, ky + 136), sub, fill=GRAPHITE, font=f_kpi_s)
         kx += kw + 30
 
+    _fit_lines(d, scene.subtitle, f_foot, w - 280)
     d.text((140, h - 142), scene.subtitle, fill=GRAPHITE, font=f_foot)
     img.save(out_path)
 
@@ -532,10 +602,9 @@ def render_ui_scene_layers(
     f_title = _font("serif_bold", 34)
     f_brand = _font("mono_bold", 20)
     f_tag = _font("mono_bold", 19)
-    f_cbody = _font("body", 23)
-    f_sub = _font("body_bold", 25)
 
     d.text((48, 20), scene.chapter, fill=CARMINE, font=f_chap)
+    _fit_lines(d, scene.title, f_title, w - 370 - 48 - 30)
     d.text((48, 50), scene.title, fill=INK, font=f_title)
     d.rectangle([w - 370, 28, w - 48, 80], fill=INK)
     d.text((w - 348, 43), "NARRATIVELENS · DÉMO", fill=IVORY, font=f_brand)
@@ -556,23 +625,24 @@ def render_ui_scene_layers(
         d.rectangle([cx + 7, cy + 7, cx + cw + 7, cy + card_h + 7], fill=INK)
         d.rectangle([cx, cy, cx + cw, cy + card_h], fill=IVORY, outline=INK, width=3)
         d.rectangle([cx, cy, cx + cw, cy + 48], fill=accent, outline=INK, width=2)
+        _fit_lines(d, tag, f_tag, cw - 36)
         d.text((cx + 18, cy + 13), tag, fill=IVORY, font=f_tag)
-        lines = _wrap_text(d, body, f_cbody, cw - 38)
-        ly = cy + 68
-        for line in lines[:5]:
+        f_cbody, lines, line_h = _fit_font(d, body, "body", range(28, 22, -1), cw - 38, card_h - 48 - 28)
+        ly = cy + 48 + (card_h - 48 - len(lines) * line_h) // 2
+        for line in lines:
             d.text((cx + 18, ly), line, fill=INK, font=f_cbody)
-            ly += 31
+            ly += line_h
         cy += card_h + gap
 
     # Lower-third subtitle banner (y = 944..1052)
     d.rectangle([54, 950, w - 42, 1056], fill=INK)
     d.rectangle([48, 944, w - 48, 1050], fill=OCHRE, outline=INK, width=3)
     d.rectangle([48, 944, 64, 1050], fill=CARMINE)
-    sub_lines = _wrap_text(d, scene.subtitle, f_sub, w - 160)
-    sy = 978 if len(sub_lines) == 1 else 962
-    for line in sub_lines[:2]:
+    f_sub, sub_lines, sub_h = _fit_font(d, scene.subtitle, "body_bold", range(30, 23, -1), w - 160, 84)
+    sy = 944 + (106 - len(sub_lines) * sub_h) // 2
+    for line in sub_lines:
         d.text((86, sy), line, fill=INK, font=f_sub)
-        sy += 34
+        sy += sub_h
 
     hud.save(hud_overlay_path)
     return vx, vy, vw, vh
@@ -606,8 +676,9 @@ def build_video() -> Path:
         # Give clean breathing room before/after speech
         pad_start = 0.35
         pad_end = 0.75 if idx < len(SCENES) - 1 else 1.4
-        dur = round(voice_dur + pad_start + pad_end, 3)
-        frames = max(30, int(round(dur * FPS)))
+        # Whole number of frames, so xfade offsets and audio stay in sync
+        frames = max(FPS, math.ceil((voice_dur + pad_start + pad_end) * FPS))
+        dur = frames / FPS
         clip_out = clips_dir / f"{scene.slug}.mp4"
 
         if scene.kind in ("title", "outro"):
@@ -630,10 +701,10 @@ def build_video() -> Path:
             hud_overlay = plates_dir / f"{scene.slug}_hud.png"
             vx, vy, vw, vh = render_ui_scene_layers(scene, idx, len(SCENES), bg_plate, hud_overlay)
             fx, fy = scene.focal
-            # Smooth zoom 1.00 -> 1.055 centered around (fx, fy) on 2x supersampled plate
-            zoom_step = 0.055 / max(1, frames)
+            # Smooth zoom 1.00 -> scene.zoom centered around (fx, fy) on 2x supersampled plate
+            zoom_step = (scene.zoom - 1.0) / max(1, frames)
             zp = (
-                f"zoompan=z='min(1.0+{zoom_step:.7f}*on,1.055)':"
+                f"zoompan=z='min(1.0+{zoom_step:.7f}*on,{scene.zoom:.3f})':"
                 f"x='max(0,min(iw-iw/zoom,(iw*{fx:.2f})-(iw/zoom/2)))':"
                 f"y='max(0,min(ih-ih/zoom,(ih*{fy:.2f})-(ih/zoom/2)))':"
                 f"d={frames}:s={vw}x{vh}:fps={FPS}"

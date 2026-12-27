@@ -1,9 +1,12 @@
-"""Generate the 13-slide defense presentation for NarrativeLens.
+"""Generate the 14-slide defense presentation for NarrativeLens.
 
 Visual identity follows DESIGN.md ("Edition Brochee & Ligne Claire"):
 desk paper (#EAE1CE), sheet ivory (#FAF6EC), manila tabs (#DFD4BC),
 India ink (#161412), carmine ink (#9E2424), Prussian ink (#1B435D),
 ochre cartouche (#F1D683), and verified olive (#2B5B3F).
+
+Figures come from docs/evaluation-results.md, docs/reranker-training.md and
+docs/intent-classifier-training.md (runs of 26 December 2026).
 """
 from __future__ import annotations
 
@@ -14,7 +17,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches, Pt
+from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "output" / "presentation"
@@ -22,10 +25,11 @@ OUT_PPTX = OUT_DIR / "NarrativeLens_Soutenance.pptx"
 SHOTS_DIR = Path(
     os.getenv(
         "DEMO_SHOTS_DIR",
-        r"C:\Users\othma\.gemini\antigravity\brain\8a382ac4-5ab4-47fa-bf27-6813b514abe2\scratch\demo_shots",
+        r"C:\Users\othma\.t3\userdata\providers\antigravity\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32\antigravity-acp\brain\2d85de66-c2f3-437b-bc90-65f1fe7767aa\scratch\demo_shots",
     )
 )
 CHARTS_DIR = SHOTS_DIR / "charts"
+TOTAL = 14
 
 # Palette from DESIGN.md
 DESK = RGBColor(0xEA, 0xE1, 0xCE)
@@ -38,178 +42,227 @@ OCHRE = RGBColor(0xF1, 0xD6, 0x83)
 GRAPHITE = RGBColor(0x57, 0x50, 0x46)
 RULE_SOFT = RGBColor(0xC8, 0xBC, 0xA4)
 OLIVE = RGBColor(0x2B, 0x5B, 0x3F)
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
 FONT_SERIF = "Georgia"
 FONT_MONO = "Consolas"
 FONT_BODY = "Calibri"
 
+# Chart inks. Blue and carmine pass the colour-blind separation and contrast
+# checks on ivory; sand is reserved for the "before" / reference bars.
+C_PAPER, C_INK, C_MUTED, C_GRID = "#FAF6EC", "#161412", "#575046", "#DFD4BC"
+C_SAND, C_BLUE, C_CARMINE = "#C8BCA4", "#226AA0", "#9E2424"
 
-def _load_pil_font(name: str, size: int) -> ImageFont.FreeTypeFont:
-    font_map = {
-        "serif": "C:/Windows/Fonts/georgia.ttf",
-        "serif_bold": "C:/Windows/Fonts/georgiab.ttf",
-        "serif_italic": "C:/Windows/Fonts/georgiai.ttf",
-        "mono": "C:/Windows/Fonts/consola.ttf",
-        "mono_bold": "C:/Windows/Fonts/consolab.ttf",
-        "body": "C:/Windows/Fonts/calibri.ttf",
-        "body_bold": "C:/Windows/Fonts/calibrib.ttf",
+
+# ----------------------------------------------------------------------
+# Charts (Pillow, drawn at twice the logical size)
+# ----------------------------------------------------------------------
+def fr(value: float, digits: int) -> str:
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
+class Chart:
+    """Small drawing surface using logical pixels, rendered at 2x."""
+
+    SCALE = 2
+    FONTS = {
+        "serif_bold": "georgiab.ttf",
+        "mono_bold": "consolab.ttf",
+        "body": "calibri.ttf",
+        "body_bold": "calibrib.ttf",
     }
-    return ImageFont.truetype(font_map[name], size)
+
+    def __init__(self, width: int, height: int) -> None:
+        self.w, self.h = width, height
+        self.img = Image.new("RGB", (width * self.SCALE, height * self.SCALE), C_PAPER)
+        self.d = ImageDraw.Draw(self.img)
+
+    def _xy(self, *values: float) -> list[int]:
+        return [round(v * self.SCALE) for v in values]
+
+    def text(self, x, y, value, size=22, font="body", fill=C_INK, anchor="lm", clear=False) -> None:
+        face = ImageFont.truetype(f"C:/Windows/Fonts/{self.FONTS[font]}", size * self.SCALE)
+        box = self.d.textbbox(self._xy(x, y), value, font=face, anchor=anchor)
+        if box[0] < 0 or box[1] < 0 or box[2] > self.img.width or box[3] > self.img.height:
+            raise ValueError(f"Chart label is clipped: {value!r}")
+        if clear:  # Hide the gridline behind a value label.
+            self.d.rectangle((box[0] - 6, box[1] - 4, box[2] + 6, box[3] + 4), fill=C_PAPER)
+        self.d.text(self._xy(x, y), value, font=face, fill=fill, anchor=anchor)
+
+    def line(self, x0, y0, x1, y1, fill=C_GRID, width=1) -> None:
+        self.d.line(self._xy(x0, y0, x1, y1), fill=fill, width=width * self.SCALE)
+
+    def rect(self, x0, y0, x1, y1, fill) -> None:
+        self.d.rectangle(self._xy(x0, y0, x1, y1), fill=fill)
+
+    def heading(self, kicker: str, title: str) -> None:
+        self.text(28, 30, kicker, 17, "mono_bold", C_CARMINE)
+        self.text(28, 62, title, 26, "serif_bold")
+        self.line(28, 88, self.w - 28, 88, C_INK, 1)
+
+    def save(self, name: str) -> Path:
+        path = CHARTS_DIR / name
+        self.img.save(path)
+        return path
 
 
-def build_charts() -> tuple[Path, Path]:
-    """Render two crisp editorial bar charts at 2x resolution for slides 9 & 10."""
+def chart_intent() -> Path:
+    c = Chart(1140, 652)
+    c.heading("CLASSIFIEUR D'INTENTION · 224 QUESTIONS DE TEST JAMAIS VUES", "Le Macro-F1 passe de 0,260 à 0,823")
+
+    c.text(28, 120, "Macro-F1 par système", 23, "body_bold")
+    base_y, height = 520, 340
+    for tick in (0, 0.25, 0.5, 0.75, 1):
+        y = base_y - tick * height
+        c.line(82, y, 470, y)
+        c.text(74, y, fr(tick, 2), 18, fill=C_MUTED, anchor="rm")
+    systems = [
+        ("Règles", "du moteur", 0.260, C_SAND),
+        ("Règles", "de secours", 0.551, C_BLUE),
+        ("Modèle", "réentraîné", 0.823, C_CARMINE),
+    ]
+    for i, (l1, l2, value, color) in enumerate(systems):
+        cx = 150 + i * 126
+        top = base_y - value * height
+        c.rect(cx - 36, top, cx + 36, base_y, color)
+        c.text(cx, top - 18, fr(value, 3), 25, "body_bold", anchor="mm")
+        c.text(cx, base_y + 22, l1, 20, anchor="mm")
+        c.text(cx, base_y + 45, l2, 20, anchor="mm")
+    c.line(82, base_y, 470, base_y, C_INK, 1)
+
+    c.line(510, 112, 510, 590)
+    c.text(545, 120, "F1 du modèle réentraîné, par intention", 23, "body_bold")
+    classes = [
+        ("spoiler_ending", 0.93), ("prompt_injection", 0.90), ("theme", 0.86),
+        ("relationship", 0.86), ("timeline", 0.80), ("character", 0.72), ("textual", 0.70),
+    ]
+    x0, span = 735, 310
+    for tick in (0, 0.5, 1):
+        x = x0 + tick * span
+        c.line(x, 150, x, 565)
+        c.text(x, 582, fr(tick, 1), 18, fill=C_MUTED, anchor="mm")
+    for i, (label, value) in enumerate(classes):
+        y = 178 + i * 59
+        guard = i < 2
+        c.text(722, y, label, 21, "body_bold" if guard else "body", anchor="rm")
+        c.rect(x0, y - 15, x0 + value * span, y + 15, C_CARMINE if guard else C_SAND)
+        c.text(x0 + span + 12, y, fr(value, 2), 21, "body_bold")
+    c.line(x0, 150, x0, 565, C_INK, 1)
+    c.text(28, 626, "En carmin à droite : les deux intentions qui déclenchent un garde-fou.", 19, fill=C_MUTED)
+    return c.save("chart_intent.png")
+
+
+def chart_reranker() -> Path:
+    c = Chart(1140, 652)
+    c.heading("RERANKER CROSS-ENCODER · LIVRES ABSENTS DE L'ENTRAÎNEMENT", "Le bon passage remonte plus souvent en tête")
+    x = 28
+    legend = ((C_SAND, "Sans cross-encoder", 230), (C_BLUE, "Modèle de base", 200), (C_CARMINE, "Modèle réentraîné", 0))
+    for color, label, step in legend:
+        c.rect(x, 108, x + 20, 128, color)
+        c.text(x + 29, 118, label, 21)
+        x += step
+
+    base_y, height = 520, 300
+    panels = [
+        (28, "Hit@1", [(66.7, C_BLUE), (83.3, C_CARMINE)], 100, lambda v: fr(v, 1) + " %"),
+        (300, "MRR", [(0.790, C_BLUE), (0.912, C_CARMINE)], 1, lambda v: fr(v, 3)),
+        (590, "Trouvé@4", [(46, C_SAND), (51, C_BLUE), (56, C_CARMINE)], 100, lambda v: f"{v} %"),
+        (862, "MRR@4", [(0.35, C_SAND), (0.42, C_BLUE), (0.46, C_CARMINE)], 1, lambda v: fr(v, 2)),
+    ]
+    c.line(568, 150, 568, 600)
+    for left, title, bars, top_value, fmt in panels:
+        c.text(left + 44, 168, title, 23, "body_bold")
+        for tick in (0, 0.5, 1):
+            y = base_y - tick * height
+            c.line(left + 44, y, left + 248, y)
+            label = str(int(tick * 100)) if top_value == 100 else fr(tick, 1)
+            c.text(left + 36, y, label, 17, fill=C_MUTED, anchor="rm")
+        pitch = 204 / len(bars)
+        half = 28 if len(bars) == 3 else 36
+        for i, (value, color) in enumerate(bars):
+            cx = left + 44 + pitch * (i + 0.5)
+            top = base_y - value / top_value * height
+            c.rect(cx - half, top, cx + half, base_y, color)
+            c.text(cx, top - 17, fmt(value), 22, "body_bold", anchor="mm", clear=True)
+        c.line(left + 44, base_y, left + 248, base_y, C_INK, 1)
+    c.text(302, 552, "Crime and Punishment", 22, "body_bold", anchor="mm")
+    c.text(302, 579, "66 questions, livre de test isolé", 20, fill=C_MUTED, anchor="mm")
+    c.text(856, 552, "Banc Kafka, dans le moteur", 22, "body_bold", anchor="mm")
+    c.text(856, 579, "41 scénarios, sans reclassement par le LLM", 20, fill=C_MUTED, anchor="mm")
+    c.text(28, 626, "Hit@1 et Trouvé@4 en % des questions ; MRR entre 0 et 1.", 19, fill=C_MUTED)
+    return c.save("chart_reranker.png")
+
+
+def chart_progression() -> Path:
+    c = Chart(1140, 382)
+    c.heading("BANC D'ESSAI · SCÉNARIOS RÉUSSIS SUR 76", "De 34 à 61, puis 60 dans la configuration active")
+    rows = [
+        ("Départ, Qwen 4B", 34, "45 %", C_SAND),
+        ("Citations vérifiées, 4B", 49, "64 %", C_SAND),
+        ("Référence, Qwen 3.5 9B", 61, "80 %", C_BLUE),
+        ("Active, classifieur réentraîné", 60, "79 %", C_CARMINE),
+        ("Modèles réentraînés, sans LLM rerank", 54, "71 %", C_SAND),
+    ]
+    x0, span = 390, 590
+    for i, (label, score, pct, color) in enumerate(rows):
+        y = 121 + i * 57
+        active = color == C_CARMINE
+        c.text(376, y, label, 21, "body_bold" if active else "body", anchor="rm")
+        c.rect(x0, y - 18, x0 + span, y + 18, "#EFE8D8")
+        c.rect(x0, y - 18, x0 + score / 76 * span, y + 18, color)
+        c.text(x0 + span + 14, y, f"{score}/76 · {pct}", 22, "body_bold")
+    c.line(x0, 98, x0, 372, C_INK, 1)
+    return c.save("chart_progression.png")
+
+
+def chart_latency() -> Path:
+    c = Chart(645, 405)
+    c.heading("TEMPS MÉDIAN · UN PASSAGE PAR CONFIGURATION", "De 15,8 à 11,1 s (−30 %)")
+    base_y, height = 318, 185
+    for tick in (0, 5, 10, 15):
+        y = base_y - tick / 16 * height
+        c.line(76, y, 617, y)
+        c.text(66, y, f"{tick} s", 18, fill=C_MUTED, anchor="rm")
+    bars = [
+        ("Référence", "61/76", 15.8, C_BLUE),
+        ("Active", "60/76", 11.1, C_CARMINE),
+        ("Sans LLM rerank", "54/76", 11.1, C_SAND),
+    ]
+    for i, (label, score, value, color) in enumerate(bars):
+        cx = 166 + i * 180
+        top = base_y - value / 16 * height
+        c.rect(cx - 45, top, cx + 45, base_y, color)
+        c.text(cx, top - 15, fr(value, 1) + " s", 22, "body_bold", anchor="mm")
+        c.text(cx, base_y + 24, label, 21, anchor="mm")
+        c.text(cx, base_y + 50, score, 20, fill=C_MUTED, anchor="mm")
+    c.line(76, base_y, 617, base_y, C_INK, 1)
+    return c.save("chart_latency.png")
+
+
+def build_charts() -> dict[str, Path]:
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Chart 1: Reranker fine-tuning comparison
-    c1 = CHARTS_DIR / "chart_reranker.png"
-    w, h = 1120, 620
-    img = Image.new("RGB", (w, h), "#FAF6EC")
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, w - 1, h - 1], outline="#161412", width=3)
-
-    f_kicker = _load_pil_font("mono_bold", 20)
-    f_title = _load_pil_font("serif_bold", 30)
-    f_label = _load_pil_font("body_bold", 22)
-    f_small = _load_pil_font("mono", 18)
-    f_val = _load_pil_font("mono_bold", 24)
-
-    d.text((34, 24), "GAINS MESURÉS DU CROSS-ENCODER FINE-TUNÉ (118 M PARAM.)", fill="#9E2424", font=f_kicker)
-    d.text((34, 54), "Split strict par livre · Aucune fuite entre train et test", fill="#161412", font=f_title)
-    d.line([(34, 102), (w - 34, 102)], fill="#161412", width=2)
-
-    groups = [
-        ("Livre de test jamais vu\n(Top-1 · Crime & Punishment)", [
-            ("Base", 78.6, "#C8BCA4"),
-            ("Fine-tuné", 91.4, "#9E2424"),
-        ]),
-        ("Banc Kafka dans le moteur\n(Passage dans le Top-4)", [
-            ("Divers.", 44.0, "#C8BCA4"),
-            ("Base", 61.0, "#1B435D"),
-            ("Fine-tuné", 63.0, "#9E2424"),
-        ]),
-        ("Banc Kafka dans le moteur\n(Passage au 1er rang)", [
-            ("Divers.", 29.0, "#C8BCA4"),
-            ("Base", 39.0, "#1B435D"),
-            ("Fine-tuné", 46.0, "#2B5B3F"),
-        ]),
-    ]
-
-    # Grid lines
-    base_y = 485
-    top_y = 165
-    chart_h = base_y - top_y
-    for pct in (0, 25, 50, 75, 100):
-        y = int(base_y - (pct / 100.0) * chart_h)
-        d.line([(85, y), (w - 40, y)], fill="#DFD4BC", width=2)
-        d.text((32, y - 10), f"{pct:>3}%", fill="#575046", font=f_small)
-    d.line([(85, base_y), (w - 40, base_y)], fill="#161412", width=3)
-
-    x_starts = [135, 455, 795]
-    for gx, (glabel, bars) in zip(x_starts, groups):
-        bw = 74
-        gap = 20
-        for i, (blabel, val, color) in enumerate(bars):
-            bx = gx + i * (bw + gap)
-            bh = int((val / 100.0) * chart_h)
-            by = base_y - bh
-            # Crisp ink drop shadow
-            d.rectangle([bx + 5, by + 5, bx + bw + 5, base_y], fill="#161412")
-            d.rectangle([bx, by, bx + bw, base_y], fill=color, outline="#161412", width=2)
-            vtxt = f"{val:.1f}%" if val % 1 else f"{int(val)}%"
-            d.text((bx + 6, by - 32), vtxt, fill="#161412", font=f_val)
-            d.text((bx, base_y + 10), blabel, fill="#575046", font=f_small)
-        d.multiline_text((gx, base_y + 42), glabel, fill="#161412", font=f_label, spacing=4)
-
-    img.save(c1)
-
-    # Chart 2: Evaluation progression 34 -> 49 -> 61 / 76
-    c2 = CHARTS_DIR / "chart_eval.png"
-    w2, h2 = 1040, 560
-    img2 = Image.new("RGB", (w2, h2), "#FAF6EC")
-    d2 = ImageDraw.Draw(img2)
-    d2.rectangle([0, 0, w2 - 1, h2 - 1], outline="#161412", width=3)
-
-    d2.text((30, 22), "PROGRESSION SUR LE BANC D'ESSAI (76 SCÉNARIOS)", fill="#9E2424", font=f_kicker)
-    d2.text((30, 52), "De 45 % initial à 80 % validé (100 % sur garde-fous)", fill="#161412", font=f_title)
-    d2.line([(30, 98), (w2 - 30, 98)], fill="#161412", width=2)
-
-    stages = [
-        ("Référence\n(Qwen 4B)", 34, "#C8BCA4", "45 %"),
-        ("Après vérif. mot à mot\n& anti-spoiler (4B)", 49, "#1B435D", "64 %"),
-        ("Production locale\n(Qwen 3.5 9B)", 61, "#2B5B3F", "80 %"),
-    ]
-    y_cursor = 140
-    for label, score, color, pct in stages:
-        d2.multiline_text((32, y_cursor + 6), label, fill="#161412", font=f_label, spacing=3)
-        bar_x = 305
-        max_w = 505
-        bar_w = int((score / 76.0) * max_w)
-        # Track
-        d2.rectangle([bar_x, y_cursor + 8, bar_x + max_w, y_cursor + 62], fill="#EAE1CE", outline="#161412", width=2)
-        # Bar + shadow
-        d2.rectangle([bar_x + 4, y_cursor + 12, bar_x + bar_w + 4, y_cursor + 66], fill="#161412")
-        d2.rectangle([bar_x, y_cursor + 8, bar_x + bar_w, y_cursor + 62], fill=color, outline="#161412", width=2)
-        d2.text((bar_x + max_w + 18, y_cursor + 18), f"{score}/76 ({pct})", fill="#161412", font=f_val)
-        y_cursor += 108
-
-    # Guardrail badges strip
-    d2.line([(30, 466), (w2 - 30, 466)], fill="#C8BCA4", width=2)
-    badges = [
-        ("Anti-spoiler", "11/11"),
-        ("Hors corpus", "8/8"),
-        ("Fausse prémisse", "8/8"),
-        ("Injections", "8/8"),
-    ]
-    bx = 32
-    for btitle, bscore in badges:
-        d2.rectangle([bx + 3, 485 + 3, bx + 228 + 3, 536 + 3], fill="#161412")
-        d2.rectangle([bx, 485, bx + 228, 536], fill="#F1D683", outline="#161412", width=2)
-        d2.text((bx + 12, 498), f"{btitle} : {bscore}", fill="#161412", font=f_small)
-        bx += 248
-
-    img2.save(c2)
-    return c1, c2
+    return {
+        "intent": chart_intent(),
+        "reranker": chart_reranker(),
+        "progression": chart_progression(),
+        "latency": chart_latency(),
+    }
 
 
-def add_bg(slide, color: RGBColor = DESK) -> None:
-    bg = slide.background
-    fill = bg.fill
-    fill.solid()
-    fill.fore_color.rgb = color
-
-
-def add_box(
-    slide,
-    left: float,
-    top: float,
-    width: float,
-    height: float,
-    fill: RGBColor = IVORY,
-    border: RGBColor = INK,
-    border_pt: float = 1.5,
-    shadow: bool = False,
-    shadow_offset: float = 0.05,
-):
+# ----------------------------------------------------------------------
+# Slide helpers
+# ----------------------------------------------------------------------
+def add_box(slide, left, top, width, height, fill=IVORY, border=INK, border_pt=1.5, shadow=False, shadow_offset=0.05):
     if shadow:
         sh = slide.shapes.add_shape(
             MSO_SHAPE.RECTANGLE,
-            Inches(left + shadow_offset),
-            Inches(top + shadow_offset),
-            Inches(width),
-            Inches(height),
+            Inches(left + shadow_offset), Inches(top + shadow_offset), Inches(width), Inches(height),
         )
         sh.fill.solid()
         sh.fill.fore_color.rgb = INK
         sh.line.fill.background()
-    rect = slide.shapes.add_shape(
-        MSO_SHAPE.RECTANGLE,
-        Inches(left),
-        Inches(top),
-        Inches(width),
-        Inches(height),
-    )
+        sh.shadow.inherit = False
+    rect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
+    rect.shadow.inherit = False  # Flat ink shadow only, no theme blur.
     rect.fill.solid()
     rect.fill.fore_color.rgb = fill
     if border is not None:
@@ -220,996 +273,464 @@ def add_box(
     return rect
 
 
-def add_text(
-    slide,
-    left: float,
-    top: float,
-    width: float,
-    height: float,
-    text: str,
-    *,
-    font: str = FONT_BODY,
-    size: float = 14,
-    bold: bool = False,
-    italic: bool = False,
-    color: RGBColor = INK,
-    align: PP_ALIGN = PP_ALIGN.LEFT,
-    valign: MSO_ANCHOR = MSO_ANCHOR.TOP,
-    line_spacing: float = 1.15,
-):
-    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
-    tf = tb.text_frame
+def _prepare_frame(shape, valign=MSO_ANCHOR.TOP):
+    tf = shape.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = valign
-    tf.margin_left = Inches(0.04)
-    tf.margin_right = Inches(0.04)
-    tf.margin_top = Inches(0.02)
-    tf.margin_bottom = Inches(0.02)
+    tf.margin_left = tf.margin_right = Inches(0.04)
+    tf.margin_top = tf.margin_bottom = Inches(0.02)
+    return tf
+
+
+def _french_spaces(text: str) -> str:
+    """Use non-breaking spaces so punctuation never starts or ends a line alone."""
+    text = text.replace("« ", "«\u00a0")
+    for mark in ("»", ":", ";", "?", "%"):
+        text = text.replace(f" {mark}", f"\u00a0{mark}")
+    return text
+
+
+def _add_run(paragraph, text, font, size, color, bold=False, italic=False) -> None:
+    run = paragraph.add_run()
+    run.text = _french_spaces(text)
+    run.font.name = font
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.italic = italic
+    run.font.color.rgb = color
+
+
+def add_text(
+    slide, left, top, width, height, text, *, font=FONT_BODY, size=14, bold=False, italic=False,
+    color=INK, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.TOP, line_spacing=1.1,
+):
+    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+    tf = _prepare_frame(tb, valign)
     for idx, line in enumerate(text.split("\n")):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.alignment = align
         p.line_spacing = line_spacing
-        run = p.add_run()
-        run.text = line
-        run.font.name = font
-        run.font.size = Pt(size)
-        run.font.bold = bold
-        run.font.italic = italic
-        run.font.color.rgb = color
+        _add_run(p, line, font, size, color, bold, italic)
     return tb
 
 
-def add_bullets(
-    slide,
-    left: float,
-    top: float,
-    width: float,
-    height: float,
-    items: list[tuple[str, str]],
-    *,
-    size: float = 13.5,
-    accent: RGBColor = CARMINE,
-    space_after: float = 7,
-):
+def add_bullets(slide, left, top, width, height, items, *, size=14, accent=CARMINE, space_after=8):
     tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    tf.margin_left = Inches(0.04)
-    tf.margin_right = Inches(0.04)
-    tf.margin_top = Inches(0.02)
-    tf.margin_bottom = Inches(0.02)
+    tf = _prepare_frame(tb)
     for idx, (lead, body) in enumerate(items):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.space_after = Pt(space_after)
-        p.line_spacing = 1.16
-        r0 = p.add_run()
-        r0.text = "▪ "
-        r0.font.name = FONT_MONO
-        r0.font.size = Pt(size - 1)
-        r0.font.bold = True
-        r0.font.color.rgb = accent
-
+        p.line_spacing = 1.08
+        # Hanging indent: wrapped lines align with the text, not the marker.
+        indent = Inches(0.2)
+        p._p.get_or_add_pPr().set("marL", str(Emu(indent)))
+        p._p.get_or_add_pPr().set("indent", str(-Emu(indent)))
+        _add_run(p, "▪\t", FONT_MONO, size - 1, accent, bold=True)
         if lead:
-            r1 = p.add_run()
-            r1.text = lead + " "
-            r1.font.name = FONT_BODY
-            r1.font.size = Pt(size)
-            r1.font.bold = True
-            r1.font.color.rgb = INK
-
-        r2 = p.add_run()
-        r2.text = body
-        r2.font.name = FONT_BODY
-        r2.font.size = Pt(size)
-        r2.font.color.rgb = GRAPHITE if lead else INK
+            _add_run(p, lead + " ", FONT_BODY, size, INK, bold=True)
+        _add_run(p, body, FONT_BODY, size, GRAPHITE if lead else INK)
     return tb
 
 
-def add_header(slide, numeral: str, kicker: str, title: str, subtitle: str = "") -> None:
-    add_bg(slide, DESK)
-    # Main ivory sheet container
-    add_box(slide, 0.35, 0.32, 12.63, 6.86, fill=IVORY, border=INK, border_pt=2.0, shadow=True, shadow_offset=0.06)
-    # Top editorial hairline inside sheet
-    add_box(slide, 0.52, 0.44, 12.29, 0.02, fill=RULE_SOFT, border=None)
-    # Kicker
-    add_text(
-        slide,
-        0.60,
-        0.52,
-        9.5,
-        0.28,
-        f"{numeral}  {kicker.upper()}",
-        font=FONT_MONO,
-        size=10.5,
-        bold=True,
-        color=CARMINE,
-    )
-    # Top-right brand mark
-    add_text(
-        slide,
-        10.2,
-        0.52,
-        2.55,
-        0.28,
-        "NARRATIVELENS · SOUTENANCE",
-        font=FONT_MONO,
-        size=9.5,
-        color=GRAPHITE,
-        align=PP_ALIGN.RIGHT,
-    )
-    # Title
-    add_text(
-        slide,
-        0.60,
-        0.79,
-        12.1,
-        0.54,
-        title,
-        font=FONT_SERIF,
-        size=25,
-        bold=True,
-        color=INK,
-    )
-    if subtitle:
-        add_text(
-            slide,
-            0.60,
-            1.30,
-            12.1,
-            0.34,
-            subtitle,
-            font=FONT_SERIF,
-            size=12.5,
-            italic=True,
-            color=GRAPHITE,
-        )
-        rule_y = 1.66
-    else:
-        rule_y = 1.40
-    # Double editorial rule
-    add_box(slide, 0.60, rule_y, 12.13, 0.025, fill=INK, border=None)
-    add_box(slide, 0.60, rule_y + 0.045, 12.13, 0.01, fill=CARMINE, border=None)
+def add_panel(
+    slide, left, top, width, height, title, items, *, fill=MANILA, border=INK,
+    title_color=CARMINE, accent=CARMINE, size=14, space_after=8,
+):
+    add_box(slide, left, top, width, height, fill=fill, border=border, border_pt=1.8, shadow=True)
+    add_text(slide, left + 0.18, top + 0.13, width - 0.36, 0.30, title, font=FONT_MONO, size=11, bold=True, color=title_color)
+    add_bullets(slide, left + 0.18, top + 0.50, width - 0.36, height - 0.58, items, size=size, accent=accent, space_after=space_after)
 
 
-def add_footer(slide, slide_num: int, total: int, note_left: str = "Atelier multimodal et agentique · Circuit fermé local ou API souveraine") -> None:
-    add_box(slide, 0.60, 6.77, 12.13, 0.012, fill=RULE_SOFT, border=None)
-    add_text(slide, 0.60, 6.83, 9.8, 0.25, note_left, font=FONT_MONO, size=8.5, color=GRAPHITE)
-    add_text(
-        slide,
-        11.2,
-        6.83,
-        1.53,
-        0.25,
-        f"FOLIO {slide_num:02d} / {total:02d}",
-        font=FONT_MONO,
-        size=9,
-        bold=True,
-        color=INK,
-        align=PP_ALIGN.RIGHT,
-    )
+def add_note_box(slide, left, top, width, height, lead, body, *, fill=OCHRE, border=INK, size=13):
+    add_box(slide, left, top, width, height, fill=fill, border=border, border_pt=1.4)
+    tb = slide.shapes.add_textbox(Inches(left + 0.12), Inches(top), Inches(width - 0.24), Inches(height))
+    p = _prepare_frame(tb, MSO_ANCHOR.MIDDLE).paragraphs[0]
+    p.line_spacing = 1.05
+    _add_run(p, lead + " ", FONT_BODY, size, INK, bold=True)
+    _add_run(p, body, FONT_BODY, size, INK)
 
 
-def add_framed_picture(
-    slide,
-    img_path: Path,
-    left: float,
-    top: float,
-    max_w: float,
-    max_h: float,
-    caption: str = "",
-) -> None:
-    with Image.open(img_path) as im:
-        iw, ih = im.size
-    ratio = min(max_w / iw, max_h / ih)
-    w = iw * ratio
-    h = ih * ratio
-    x = left + (max_w - w) / 2
-    y = top + (max_h - h) / 2
-    add_box(slide, x - 0.04, y - 0.04, w + 0.08, h + 0.08, fill=IVORY, border=INK, border_pt=1.8, shadow=True, shadow_offset=0.05)
-    slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
+def add_title(slide, left, top, width, height, text, size) -> None:
+    """Fill the real title placeholder, so outline view and screen readers get it."""
+    shape = slide.shapes.title
+    shape.left, shape.top, shape.width, shape.height = (Inches(v) for v in (left, top, width, height))
+    tf = _prepare_frame(shape)
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    _add_run(p, text, FONT_SERIF, size, INK, bold=True)
+    # The placeholder is created first: bring it above the paper sheets.
+    tree = slide.shapes._spTree
+    tree.remove(shape._element)
+    tree.append(shape._element)
+
+
+def new_slide(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[5])  # Title Only
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = DESK
+    return slide
+
+
+def content_slide(prs, number: int, kicker: str, title: str, subtitle: str):
+    slide = new_slide(prs)
+    add_box(slide, 0.35, 0.32, 12.63, 6.86, border_pt=2.0, shadow=True, shadow_offset=0.06)
+    add_text(slide, 0.60, 0.47, 9.0, 0.28, f"{number - 1:02d}  {kicker.upper()}", font=FONT_MONO, size=11, bold=True, color=CARMINE)
+    add_text(slide, 9.6, 0.47, 3.13, 0.28, "NARRATIVELENS · SOUTENANCE", font=FONT_MONO, size=10, color=GRAPHITE, align=PP_ALIGN.RIGHT)
+    add_title(slide, 0.60, 0.74, 12.13, 0.52, title, 25)
+    add_text(slide, 0.60, 1.26, 12.13, 0.32, subtitle, font=FONT_SERIF, size=13, italic=True, color=GRAPHITE)
+    add_box(slide, 0.60, 1.64, 12.13, 0.025, fill=INK, border=None)
+    add_box(slide, 0.60, 1.685, 12.13, 0.01, fill=CARMINE, border=None)
+    add_box(slide, 0.60, 6.80, 12.13, 0.012, fill=RULE_SOFT, border=None)
+    add_text(slide, 0.60, 6.85, 9.0, 0.25, "Lecture assistée en local, citations vérifiées", font=FONT_MONO, size=9, color=GRAPHITE)
+    add_text(slide, 10.7, 6.85, 2.03, 0.25, f"FOLIO {number:02d} / {TOTAL}", font=FONT_MONO, size=9, bold=True, align=PP_ALIGN.RIGHT)
+    return slide
+
+
+def add_picture(slide, path: Path, left, top, width, *, crop=None, caption="", alt="") -> float:
+    """Place a framed picture and return the y position under it.
+
+    `crop` is (left, top, right, bottom) on a 1300 px wide view of the picture.
+    Cropping is done by PowerPoint, so the full screenshot stays in the file.
+    """
+    with Image.open(path) as im:
+        full_w, full_h = 1300.0, 1300.0 * im.height / im.width
+    x0, y0, x1, y1 = crop or (0, 0, full_w, full_h)
+    height = width * (y1 - y0) / (x1 - x0)
+    add_box(slide, left - 0.03, top - 0.03, width + 0.06, height + 0.06, border_pt=1.8, shadow=True)
+    pic = slide.shapes.add_picture(str(path), Inches(left), Inches(top))
+    pic.crop_left, pic.crop_right = x0 / full_w, 1 - x1 / full_w
+    pic.crop_top, pic.crop_bottom = y0 / full_h, 1 - y1 / full_h
+    pic.left, pic.top, pic.width, pic.height = (Inches(v) for v in (left, top, width, height))
+    pic._element.nvPicPr.cNvPr.set("descr", alt or caption)
+    bottom = top + height
     if caption:
-        add_text(slide, left, y + h + 0.08, max_w, 0.28, caption, font=FONT_MONO, size=9, color=GRAPHITE, align=PP_ALIGN.CENTER)
+        add_text(slide, left, bottom + 0.09, width, 0.26, caption, font=FONT_MONO, size=10, color=GRAPHITE)
+        bottom += 0.35
+    return bottom
+
+
+def add_stats(slide, left, top, width, height, stats, *, value_size=26) -> None:
+    gap = 0.22
+    w = (width - gap * (len(stats) - 1)) / len(stats)
+    for i, (value, label, detail) in enumerate(stats):
+        x = left + i * (w + gap)
+        add_box(slide, x, top, w, height, fill=MANILA, border_pt=1.5, shadow=True)
+        add_text(slide, x + 0.12, top + 0.10, w - 0.24, 0.50, value, font=FONT_SERIF, size=value_size, bold=True, color=CARMINE, valign=MSO_ANCHOR.MIDDLE)
+        add_text(slide, x + 0.12, top + 0.64, w - 0.24, 0.27, label, font=FONT_MONO, size=10.5, bold=True)
+        add_text(slide, x + 0.12, top + 0.92, w - 0.24, height - 0.98, detail, size=12, color=GRAPHITE)
 
 
 def set_notes(slide, text: str) -> None:
     slide.notes_slide.notes_text_frame.text = text.strip()
 
 
+# ----------------------------------------------------------------------
+# Slides
+# ----------------------------------------------------------------------
 def build_presentation() -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    chart_reranker, chart_eval = build_charts()
+    charts = build_charts()
 
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
-    blank = prs.slide_layouts[6]
-    total = 13
 
-    # ------------------------------------------------------------------
-    # SLIDE 1 — COUVERTURE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_bg(s, DESK)
-    add_box(s, 0.45, 0.40, 12.43, 6.70, fill=IVORY, border=INK, border_pt=2.5, shadow=True, shadow_offset=0.09)
-    add_box(s, 0.62, 0.56, 12.09, 6.38, fill=IVORY, border=CARMINE, border_pt=1.0)
+    # 1. Cover
+    s = new_slide(prs)
+    add_box(s, 0.45, 0.40, 12.43, 6.70, border_pt=2.5, shadow=True, shadow_offset=0.09)
+    add_box(s, 0.62, 0.56, 12.09, 6.38, border=CARMINE, border_pt=1.0)
+    add_box(s, 0.95, 0.92, 5.0, 0.38, fill=INK)
+    add_text(s, 1.02, 0.92, 4.9, 0.38, "PROJET IA GÉNÉRATIVE MULTIMODALE · SOUTENANCE", font=FONT_MONO, size=10.5, bold=True, color=IVORY, valign=MSO_ANCHOR.MIDDLE)
+    add_title(s, 0.95, 1.50, 11.4, 0.95, "NarrativeLens", 50)
+    add_text(s, 0.95, 2.48, 11.4, 0.85, "Interroger un roman, voir la preuve dans le texte\net ne jamais découvrir la suite trop tôt", font=FONT_SERIF, size=21, italic=True, color=CARMINE)
+    add_box(s, 0.95, 3.52, 11.4, 0.025, fill=INK, border=None)
+    add_text(s, 0.95, 3.68, 11.4, 0.70, "Une application pour les lecteurs, avec un mode Librairie facultatif.\nRAG hybride, vision, graphe de personnages, MCP et deux modèles réentraînés en local.", size=15, color=GRAPHITE)
+    add_stats(s, 0.95, 4.66, 11.4, 1.54, [
+        ("60 / 76", "BANC D'ESSAI", "Configuration active ; 61 / 76 pour la référence"),
+        ("0,260 → 0,823", "CLASSIFIEUR ACTIF", "Macro-F1 sur 224 questions de test"),
+        ("66,7 → 83,3 %", "RERANKER INSTALLÉ", "Hit@1 sur un livre jamais vu"),
+        ("412 + 37", "TESTS AUTOMATISÉS", "Python et frontend, plus 64 contrôles E2E"),
+    ], value_size=20)
+    add_text(s, 0.95, 6.42, 11.4, 0.30, "Othmane Moussawi · github.com/OthmaneW37/Literary-Knowledge-Graph", font=FONT_MONO, size=11, color=GRAPHITE)
+    set_notes(s, """
+Bonjour. Je présente NarrativeLens, une application qui répond aux questions d'un lecteur sur un roman, en montrant les extraits qui prouvent la réponse et sans dévoiler la suite.
+Tout peut tourner sur cet ordinateur, y compris deux petits modèles que j'ai réentraînés pour le projet. Le classifieur d'intention est actif ; le reranker est installé et évalué, mais inactif par défaut. J'expliquerai pourquoi.
+""")
 
-    # Top badge
-    add_box(s, 0.92, 0.85, 4.95, 0.36, fill=INK, border=INK)
-    add_text(s, 0.98, 0.90, 4.85, 0.28, "PROJET IA GÉNÉRATIVE MULTIMODALE · SOUTENANCE", font=FONT_MONO, size=10, bold=True, color=IVORY)
+    # 2. Problem and positioning
+    s = content_slide(prs, 2, "Problème et positionnement", "Une IA générale peut inventer une citation ou raconter la fin", "NarrativeLens s'adresse d'abord au lecteur. Le mode Librairie est une option sur le même moteur.")
+    add_panel(s, 0.60, 1.95, 5.90, 2.62, "TROIS RISQUES POUR UN LECTEUR", [
+        ("La citation inventée :", "elle paraît juste, mais n'existe pas dans le livre."),
+        ("La fin dévoilée :", "le modèle ne sait pas où vous en êtes dans votre lecture."),
+        ("Le texte envoyé ailleurs :", "un livre privé part vers un service en ligne."),
+    ], fill=IVORY, border=CARMINE, size=15, space_after=9)
+    add_panel(s, 6.83, 1.95, 5.90, 2.62, "LES RÉPONSES DE NARRATIVELENS", [
+        ("Une preuve visible :", "chaque citation est contrôlée mot pour mot par le code."),
+        ("Une limite de lecture :", "les chapitres suivants sont écartés avant la recherche."),
+        ("Un moteur local :", "Ollama par défaut ; une API externe reste un choix signalé."),
+    ], fill=OCHRE, title_color=INK, size=15, space_after=9)
+    for x, title, body, fill in (
+        (0.60, "Le lecteur, par défaut", "Trois entrées seulement : Mes livres, Trouver un livre et Réglages. Dans un livre : Questions, Lire, Personnages et Fiche.", MANILA),
+        (6.83, "Le libraire, en option", "Activé dans les Réglages, il ajoute une entrée Librairie : conseil au comptoir, carton de table à imprimer et suivi des livres.", IVORY),
+    ):
+        add_box(s, x, 4.90, 5.90, 1.62, fill=fill, border_pt=1.8, shadow=True)
+        add_text(s, x + 0.18, 5.02, 5.54, 0.40, title, font=FONT_SERIF, size=18, bold=True)
+        add_text(s, x + 0.18, 5.48, 5.54, 0.95, body, size=15, color=GRAPHITE)
+    set_notes(s, """
+Quand on interroge une IA générale sur un roman, elle peut inventer une citation ou raconter la fin. NarrativeLens traite ces deux problèmes.
+Ce que je garantis : chaque citation affichée existe mot pour mot dans un passage autorisé, car c'est le code qui le vérifie. La phrase de réponse reste écrite par un modèle ; elle est auditée, mais pas infaillible.
+Le produit est pensé pour le lecteur. Le mode Librairie est une option, désactivée par défaut.
+""")
 
-    add_text(s, 0.92, 1.48, 11.4, 0.95, "NarrativeLens", font=FONT_SERIF, size=50, bold=True, color=INK)
-    add_text(
-        s,
-        0.92,
-        2.42,
-        11.2,
-        0.90,
-        "L’atelier multimodal et agentique de lecture, de conseil client au comptoir\net de cartons « Coup de cœur » pour les librairies indépendantes",
-        font=FONT_SERIF,
-        size=20,
-        italic=True,
-        color=CARMINE,
-    )
+    # 3. Library
+    s = content_slide(prs, 3, "Visite · Mes livres", "L'application s'ouvre sur les livres, pas sur la technique", "Une barre de navigation courte et la bibliothèque visible dès l'arrivée.")
+    add_picture(s, SHOTS_DIR / "01_mes_livres.png", 0.63, 1.98, 6.95, caption="Mes livres : 10 des 11 ouvrages visibles sans défiler")
+    add_panel(s, 7.95, 1.95, 4.78, 2.55, "TROIS ENTRÉES", [
+        ("Mes livres :", "reprendre une lecture et indiquer son chapitre."),
+        ("Trouver un livre :", "chercher dans le domaine public ou importer un fichier."),
+        ("Réglages :", "tests de qualité et état technique."),
+    ], size=14.5, space_after=8)
+    corpus = [("11", "ouvrages"), ("7 604", "passages"), ("35", "visuels"), ("100 %", "embeddings calculés")]
+    for i, (value, label) in enumerate(corpus):
+        x, y = 7.95 + (i % 2) * 2.45, 4.80 + (i // 2) * 0.90
+        add_box(s, x, y, 2.33, 0.78, fill=IVORY, border_pt=1.4)
+        add_text(s, x + 0.10, y + 0.05, 2.13, 0.40, value, font=FONT_SERIF, size=19, bold=True, color=CARMINE)
+        add_text(s, x + 0.10, y + 0.44, 2.13, 0.28, label, size=13, color=GRAPHITE)
+    set_notes(s, """
+L'écran d'accueil montre les livres. La bibliothèque installée compte 11 ouvrages, 7 604 passages et 35 visuels, avec tous les embeddings calculés par qwen3-embedding 0.6b.
+L'utilisateur indique où il en est dans chaque livre. Cette information sert ensuite de limite anti-spoiler dans toute l'application.
+""")
 
-    add_box(s, 0.92, 3.45, 11.4, 0.025, fill=INK, border=None)
+    # 4. Questions and spoiler guard
+    s = content_slide(prs, 4, "Visite · Questions", "La réponse montre sa preuve et s'arrête où vous en êtes", "Le Comte de Monte-Cristo, limite de lecture fixée au chapitre 1.")
+    add_picture(s, SHOTS_DIR / "02_monte_cristo_questions.png", 0.63, 1.98, 5.0, crop=(272, 0, 1028, 658), caption="Réponse, sources et extrait surligné")
+    add_picture(s, SHOTS_DIR / "03_monte_cristo_antisp.png", 6.03, 1.98, 6.67, crop=(272, 378, 1028, 602), caption="Question sur la fin : badge « Suite du livre cachée »")
+    add_panel(s, 6.0, 4.48, 6.73, 2.10, "CE QUE LE CODE CONTRÔLE", [
+        ("Avant la recherche :", "les chapitres après la limite sont retirés."),
+        ("Après la rédaction :", "la citation doit exister mot pour mot dans le passage."),
+        ("En cas de doute :", "le moteur s'abstient ou montre l'extrait exact."),
+    ], size=14.5, space_after=6)
+    set_notes(s, """
+À gauche, je demande qui est Edmond Dantès au début du livre. La réponse renvoie à deux extraits du chapitre 1, et la citation est surlignée dans le passage. Cette réponse a pris 29,9 secondes.
+Si on me pose la question : Dantès est le second du navire ; il le commande à l'arrivée parce que le capitaine Leclère vient de mourir.
+À droite, je demande ce que devient Dantès à la fin. Je n'ai lu que le chapitre 1 : l'application refuse sans rien laisser deviner, et vouvoie toujours l'utilisateur.
+""")
 
-    add_text(
-        s,
-        0.92,
-        3.65,
-        11.2,
-        0.72,
-        "RAG hybride multilingue · Double verrou anti-hallucination · Garde-fou anti-spoiler · Fine-tuning cross-encoder ·\nGraphe de personnages · Vision VLM & CLIP · MCP à approbation humaine · Double mode Librairie & Lecteur",
-        font=FONT_BODY,
-        size=13.5,
-        color=GRAPHITE,
-    )
+    # 5. Reading, search and catalogue
+    s = content_slide(prs, 5, "Visite · Lire et trouver un livre", "Retrouver « château d'If », puis ajouter un livre libre", "La recherche comprend l'élision française ; le catalogue se limite aux sources du domaine public.")
+    crop = (135, 75, 1165, 668)
+    add_picture(s, SHOTS_DIR / "04_lire_chateau_if.png", 0.63, 1.98, 5.85, crop=crop, caption="Onglet Lire : premier extrait au chapitre 8")
+    add_picture(s, SHOTS_DIR / "07_livres_gratuits.png", 6.85, 1.98, 5.85, crop=crop, caption="Livres gratuits : recherche « Zola »")
+    add_note_box(s, 0.60, 5.80, 5.91, 0.80, "Élision corrigée :", "« château d'If » donne 6 passages (chap. 8, 21, 28 et 113), contre 0 avant.", size=14)
+    add_note_box(s, 6.82, 5.80, 5.91, 0.80, "Sources :", "Wikisource et Project Gutenberg. Anna's Archive a été entièrement retiré.", fill=MANILA, size=14)
+    set_notes(s, """
+L'apostrophe de « d'If » bloquait la recherche. Après correction, le moteur trouve 6 passages, aux chapitres 8, 21, 28 et 113, sans faux positif sur Kafka.
+Le catalogue interroge Wikisource pour les textes français et Project Gutenberg. L'intégration d'Anna's Archive a été retirée, comme l'ancienne interface Streamlit. On peut aussi importer un fichier EPUB, PDF, DOCX, TXT ou Markdown.
+""")
 
-    # 4 KPI cards along bottom
-    kpis = [
-        ("100 %", "CITATIONS VÉRIFIÉES", "Mot pour mot sur le texte"),
-        ("61 / 76", "BANC D'ESSAI (9B)", "100 % anti-spoiler & injections"),
-        ("+12,8 pts", "RERANKER FINE-TUNÉ", "78,6 % → 91,4 % en Top-1"),
-        ("198 + 24", "TESTS AUTOMATISÉS", "Python + JS · CI verte"),
+    # 6. Characters and book sheet
+    s = content_slide(prs, 6, "Visite · Personnages et Fiche", "Chaque lien entre personnages renvoie à son extrait", "Metamorphosis : un graphe à explorer et une fiche dont les chiffres sont comptés dans le texte.")
+    add_picture(s, SHOTS_DIR / "05_personnages_graphe.png", 0.63, 1.98, 6.75, crop=(140, 116, 1160, 758), caption="11 personnages, 1 groupe, 13 relations ; lien « menace » ouvert")
+    add_picture(s, SHOTS_DIR / "06_fiche_livre.png", 7.78, 1.98, 4.92, crop=(140, 215, 1160, 730), caption="Fiche : statistiques et résumé sourcé")
+    add_panel(s, 7.75, 4.94, 4.98, 1.64, "COMPTÉ, PAS ESTIMÉ PAR LE MODÈLE", [
+        ("", "22 384 mots, soit 1 h 30 de lecture"),
+        ("", "12 % de dialogues, 3 chapitres"),
+    ], size=15, space_after=5)
+    set_notes(s, """
+Ici, j'ai sélectionné le lien entre la femme de ménage et Gregor Samsa. Le panneau de droite affiche l'extrait qui justifie la relation « menace ».
+L'extraction est automatique : l'écran précise qu'il peut manquer des personnages. Le graphe est stocké dans un fichier local ; Neo4j est facultatif et n'est pas connecté.
+La fiche sépare deux choses : les statistiques, comptées par le code, et le résumé, rédigé par le modèle avec des sources.
+""")
+
+    # 7. Bookseller mode
+    s = content_slide(prs, 7, "Option · Mode Librairie", "Le même moteur aide aussi un libraire à conseiller", "Mode facultatif, activé dans les Réglages : comptoir, suivi des livres et carton de table.")
+    add_picture(s, SHOTS_DIR / "10_librairie_comptoir.png", 0.63, 1.98, 5.65, crop=(135, 268, 1165, 650), caption="Comptoir : Monte-Cristo n° 1 en 0,08 s, extraits ≤ chap. 4")
+    add_picture(s, SHOTS_DIR / "12_librairie_rayonnage.png", 0.63, 4.52, 5.65, crop=(135, 180, 1165, 492), caption="Suivi des livres : 11 ouvrages, 4 coups de cœur")
+    add_picture(s, SHOTS_DIR / "11_librairie_carton.png", 6.68, 1.98, 2.92, crop=(697, 50, 1165, 615), caption="Carton prêt à imprimer")
+    add_picture(s, SHOTS_DIR / "11_librairie_carton.png", 9.93, 1.98, 2.77, crop=(160, 566, 660, 741), caption="Choix de l'extrait")
+    add_text(s, 9.90, 3.45, 2.83, 1.95, "Le libraire écrit son mot, choisit un extrait et imprime seulement le carton.\nTextes d'au moins 13 px à l'écran.", size=14, color=GRAPHITE)
+    add_note_box(s, 6.65, 5.98, 6.08, 0.72, "À noter :", "sur cette capture, les 5 extraits proposés viennent tous du chapitre 1 de Metamorphosis.", size=14)
+    set_notes(s, """
+Ce mode est optionnel. Pour « une histoire de vengeance », Le Comte de Monte-Cristo arrive premier, avec des extraits limités aux quatre premiers chapitres. Les 0,08 seconde de la capture correspondent à cette recherche ; un essai antérieur avait pris 3,27 secondes, et la première recherche après un démarrage est plus lente.
+Le carton de table reprend le mot du libraire et un extrait vérifié. Les 5 extraits proposés sur cette capture viennent tous du chapitre 1.
+Le suivi des livres partage les statuts entre collègues : à lire, en lecture, coup de cœur, en rayon.
+""")
+
+    # 8. Architecture
+    s = content_slide(prs, 8, "Architecture technique", "Le parcours d'une question, du navigateur à la preuve", "Le modèle de langue rédige ; le code garde la main sur les chapitres autorisés et sur les citations.")
+    nodes = [
+        ("1. INTERFACE", "React et TypeScript\nQuestion, image facultative", IVORY, INK),
+        ("2. API", "FastAPI\nDroits, limites et budgets", IVORY, INK),
+        ("3. INTENTION", "Classifieur réentraîné\n8,55 ms sur CPU", OCHRE, CARMINE),
+        ("4. RECHERCHE", "BM25 + embeddings\nFusion RRF, puis LLM rerank", IVORY, PRUSSIAN),
+        ("5. RÉDACTION", "Qwen 3.5 9B\nCitations avant la réponse", IVORY, PRUSSIAN),
+        ("6. PREUVE", "Contrôle mot pour mot\nAudit, puis abstention", IVORY, OLIVE),
     ]
-    kx = 0.92
-    for val, lbl, sub in kpis:
-        add_box(s, kx, 4.70, 2.68, 1.38, fill=MANILA, border=INK, border_pt=1.5, shadow=True, shadow_offset=0.05)
-        add_text(s, kx + 0.14, 4.82, 2.4, 0.50, val, font=FONT_SERIF, size=26, bold=True, color=CARMINE)
-        add_text(s, kx + 0.14, 5.36, 2.4, 0.25, lbl, font=FONT_MONO, size=9.5, bold=True, color=INK)
-        add_text(s, kx + 0.14, 5.64, 2.4, 0.34, sub, font=FONT_BODY, size=10.5, color=GRAPHITE)
-        kx += 2.91
-
-    add_text(
-        s,
-        0.92,
-        6.40,
-        11.4,
-        0.34,
-        "Othmane Moussawi · Dépôt GitHub : OthmaneW37/Literary-Knowledge-Graph · Version 0.4 (Librairie & Lecteur)",
-        font=FONT_MONO,
-        size=10,
-        color=GRAPHITE,
-    )
-    set_notes(
-        s,
-        "Bonjour à tous. Je présente NarrativeLens : un atelier d'IA générative multimodale conçu pour les librairies indépendantes "
-        "(avec un double mode Lecteur). L'objectif : conseiller un client au comptoir sans jamais halluciner ni spoiler, préparer des cartons "
-        "Coup de cœur imprimables et exploiter un fonds de services de presse sous embargo en circuit fermé."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 2 — PROBLÈME MÉTIER & POURQUOI CHATGPT ÉCHOUE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "01",
-        "Problème métier & cadrage B2B",
-        "Pourquoi les librairies indépendantes ont besoin d’une IA souveraine",
-        "À chaque rentrée littéraire, une petite équipe doit absorber des centaines de services de presse sous embargo.",
-    )
-
-    # Left column: Reality of independent bookshops
-    add_box(s, 0.60, 1.92, 5.85, 4.62, fill=MANILA, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 0.82, 2.08, 5.4, 0.32, "LA RÉALITÉ DU TERRAIN EN LIBRAIRIE", font=FONT_MONO, size=11, bold=True, color=CARMINE)
-    add_bullets(
-        s,
-        0.82,
-        2.48,
-        5.4,
-        3.9,
-        [
-            ("300 à 500 services de presse (SP)", "reçus en EPUB/PDF en quelques semaines : une équipe de 2 à 6 libraires ne peut pas tout lire intégralement avant la mise en table."),
-            ("Demandes clients sur mesure en caisse :", "« Un roman court et oppressant en huis clos, moins de 2 h 30, sans me raconter la fin »."),
-            ("Production éditoriale répétitive :", "rédiger les cartons Bristol « Coup de cœur », relever des citations d’accroche sûres, préparer les soirées dédicaces."),
-            ("Embargo éditeur strict :", "les épreuves avant parution sont confidentielles et ne peuvent pas quitter la librairie vers un cloud américain."),
-        ],
-        size=13.5,
-        space_after=11,
-    )
-
-    # Right column: Why generic LLMs fail + NarrativeLens answer
-    add_box(s, 6.75, 1.92, 5.98, 2.22, fill=IVORY, border=CARMINE, border_pt=1.8, shadow=True)
-    add_text(s, 6.97, 2.06, 5.55, 0.30, "POURQUOI CHATGPT / UN LLM GÉNÉRIQUE NE CONVIENT PAS", font=FONT_MONO, size=10.5, bold=True, color=CARMINE)
-    add_bullets(
-        s,
-        6.97,
-        2.40,
-        5.55,
-        1.65,
-        [
-            ("Hallucinations fatales :", "inventer une citation ou mélanger deux intrigues détruit instantanément la crédibilité d’un libraire."),
-            ("Fuite de confidentialité :", "téléverser un SP inédit sur une API grand public viole l’embargo des maisons d’édition."),
-            ("Divulgâchage involontaire :", "un LLM standard ne sait pas borner ses réponses au premier tiers d’un roman."),
-        ],
-        size=12.5,
-        space_after=6,
-    )
-
-    add_box(s, 6.75, 4.34, 5.98, 2.20, fill=OCHRE, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 6.97, 4.48, 5.55, 0.30, "LA PROMESSE NARRATIVELENS", font=FONT_MONO, size=10.5, bold=True, color=INK)
-    add_bullets(
-        s,
-        6.97,
-        4.82,
-        5.55,
-        1.65,
-        [
-            ("Circuit fermé :", "Ollama en local (Qwen 3.5 9B) ou mode API européenne souveraine (Mistral) avec indexation 100 % locale."),
-            ("Zéro hallucination :", "chaque conseil, carton ou question renvoie à un extrait cité mot pour mot et vérifié sur le texte."),
-            ("Anti-spoiler mécanique :", "filtrage strict en amont sur les chapitres autorisés."),
-        ],
-        size=12.5,
-        accent=INK,
-        space_after=6,
-    )
-
-    add_footer(s, 2, total)
-    set_notes(
-        s,
-        "Le problème est concret : 300 à 500 services de presse à chaque rentrée littéraire pour une équipe de 2 à 6 libraires. "
-        "ChatGPT ne répond pas à ce besoin pour trois raisons : il hallucine des citations, il pose un problème d'embargo sur les épreuves "
-        "inédites et il spoile la fin des romans. NarrativeLens résout ces trois points en circuit fermé."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 3 — LA SOLUTION & NAVIGATION EN 4 PÔLES + DOUBLE MODE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "02",
-        "Vue d’ensemble du produit",
-        "Un atelier papier & encre en 4 pôles métier + double mode Librairie / Lecteur",
-        "Identité graphique « Édition Brochée & Ligne Claire » pensée pour un métier du livre, loin du SaaS générique.",
-    )
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "01_comptoir_accueil.png",
-        0.60,
-        1.88,
-        7.45,
-        4.65,
-        "Capture réelle — Interface NarrativeLens (4 pôles métier, Pupitre multi-volumes, basculeur Librairie | Lecteur)",
-    )
-
-    add_box(s, 8.25, 1.88, 4.48, 4.65, fill=MANILA, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 8.45, 2.02, 4.10, 0.30, "ARCHITECTURE DE NAVIGATION", font=FONT_MONO, size=10.5, bold=True, color=CARMINE)
-    add_bullets(
-        s,
-        8.45,
-        2.38,
-        4.10,
-        4.05,
-        [
-            ("I. Comptoir & Rayon :", "Conseil client transversal sans spoiler, Cartons Bristol imprimables et suivi collectif des SP."),
-            ("II. Atelier de lecture :", "Cahier multimodal + notes MCP, Fiche de lecture, Planche des personnages, Feuillets & Concordance."),
-            ("III. Catalogue :", "Accès 1-clic à +75 000 classiques libres (Gutenberg & Wikisource) comme corpus de démo légal."),
-            ("IV. Qualité & Équipe :", "Banc d’épreuves (76 scénarios), gestion des comptes (admin/user) et Colophon technique."),
-            ("Double mode Librairie | Lecteur :", "un clic dans le bandeau supérieur bascule vers un compagnon de lecture B2C épuré sur le même moteur."),
-        ],
-        size=12.2,
-        space_after=8,
-    )
-
-    add_footer(s, 3, total)
-    set_notes(
-        s,
-        "Voici l'interface réelle. Nous avons regroupé toutes les fonctionnalités en 4 pôles métier lisibles : Comptoir & Rayon pour le quotidien en boutique, "
-        "Atelier de lecture pour l'analyse approfondie, Catalogue pour les classiques libres et Qualité & Équipe à droite pour le contrôle technique. "
-        "Et grâce au basculeur en haut, le même moteur offre aussi un mode Lecteur personnel épuré."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 4 — COMPTOIR CLIENT SANS SPOILER
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "03",
-        "Parcours B2B · Étape 1",
-        "Le Comptoir client : recommander parmi tout le fonds sans jamais spoiler",
-        "Classement hybride multilingue (BM25 + embeddings + étiquettes libraire) avec métriques comptées mécaniquement.",
-    )
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "02_comptoir_recommandations.png",
-        0.60,
-        1.88,
-        7.55,
-        4.65,
-        "Capture réelle — Conseil client sur « récit court et oppressant » : Metamorphosis #1 avec preuves ch. 1 (0 spoiler)",
-    )
-
-    cards = [
-        (
-            "CLASSEMENT TRANSVERSAL < 1 s",
-            PRUSSIAN,
-            "Un seul appel d’embeddings couvre tout le fonds actif (sans appel LLM par livre). Croise sens multilingue, BM25 et étiquettes métier du libraire.",
-        ),
-        (
-            "INDICATEURS MÉCANIQUES FIABLES",
-            INK,
-            "Mots comptés sur le texte intégral, temps de lecture réel (250 mots/min) et part de dialogue : jamais estimés ni inventés par le modèle.",
-        ),
-        (
-            "GARANTIE ANTI-SPOILER BOUT EN BOUT",
-            CARMINE,
-            "Extraits bornés au premier tiers du roman (early_chapter_cap) — plafond strictement propagé jusque dans l’argumentaire comparatif généré.",
-        ),
-    ]
-    cy = 1.88
-    for title_c, col, body_c in cards:
-        add_box(s, 8.35, cy, 4.38, 1.44, fill=IVORY, border=col, border_pt=1.8, shadow=True)
-        add_text(s, 8.53, cy + 0.12, 4.05, 0.26, title_c, font=FONT_MONO, size=10, bold=True, color=col)
-        add_text(s, 8.53, cy + 0.42, 4.05, 0.94, body_c, font=FONT_BODY, size=12, color=INK)
-        cy += 1.60
-
-    add_footer(s, 4, total)
-    set_notes(
-        s,
-        "Au comptoir, le libraire saisit l'envie du client, peut filtrer par durée de lecture réelle ou parmi les Coups de cœur de l'équipe, "
-        "et obtient les meilleurs titres du rayon avec des extraits garantis sans spoiler, limités au premier tiers du livre. "
-        "Si le libraire demande en plus un argumentaire comparatif généré par le modèle, le même plafond anti-spoiler est appliqué."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 5 — CARTON BRISTOL, RAYONNAGE SP & DÉDICACES
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "04",
-        "Parcours B2B · Étape 2",
-        "Carton Bristol « Coup de cœur » imprimable, Rayonnage SP & Rencontres auteurs",
-        "Du service de presse numérique au carton papier découpé sur la table de la librairie en moins d’une minute.",
-    )
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "03_carton_bristol.png",
-        0.60,
-        1.88,
-        7.55,
-        4.65,
-        "Capture réelle — Studio Carton Bristol : 5 citations extraites des chapitres 1–2 (0 spoiler) + aperçu PDF grandeur nature",
-    )
-
-    add_box(s, 8.35, 1.88, 4.38, 4.65, fill=MANILA, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 8.55, 2.02, 4.0, 0.30, "CHAÎNE COMPLÈTE DE MISE EN TABLE", font=FONT_MONO, size=10.5, bold=True, color=CARMINE)
-    add_bullets(
-        s,
-        8.55,
-        2.38,
-        4.0,
-        4.05,
-        [
-            ("5 citations d’ouverture automatiques :", "extraites mécaniquement des chapitres 1 et 2, filtrées contre le boilerplate éditeur."),
-            ("Accroche assistée sans spoiler :", "le libraire rédige son mot ou génère un premier jet sourcé sur les premiers chapitres."),
-            ("Impression PDF isolée :", "règle @media print dédiée pour imprimer le carton Bristol seul, prêt à glisser dans le livre."),
-            ("Suivi d’équipe partagé :", "statuts SP à lire / En lecture / ♥ Coup de cœur / En rayon synchronisés entre collègues avec traçabilité (updated_by)."),
-            ("Soirée & Dédicace auteur :", "génération de 4 questions d’entretien sourcées par chapitre et extrait exact."),
-        ],
-        size=12.2,
-        space_after=8,
-    )
-
-    add_footer(s, 5, total)
-    set_notes(
-        s,
-        "En un clic depuis une recommandation ou le rayonnage, le libraire ouvre l'atelier Carton Coup de cœur. "
-        "À gauche, 5 citations exactes tirées des chapitres 1 et 2 garantissent zéro spoiler ; à droite, l'aperçu du carton Bristol "
-        "s'actualise en direct et s'imprime isolément en PDF. Juste en dessous, le module Rencontre auteur prépare 4 questions sourcées pour les dédicaces."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 6 — PLANCHE DRAMATIS PERSONAE & DOUBLE MODE LECTEUR
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "05",
-        "Graphe de connaissances & Double mode",
-        "Planche Dramatis Personæ sourcée & Mode Lecteur personnel",
-        "Un seul moteur RAG + Graphe qui sert autant le travail d’équipe en librairie que la lecture personnelle sans spoiler.",
-    )
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "05_planche_graphe.png",
-        0.60,
-        1.88,
-        6.00,
-        3.95,
-        "Planche Dramatis Personæ (Metamorphosis) : 11 personnages, 13 liaisons prouvées",
-    )
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "09_mode_lecteur_biblio.png",
-        6.78,
-        1.88,
-        5.95,
-        3.95,
-        "Mode Lecteur (1 clic) : 3 pôles épurés, signet personnel, zéro jargon commercial",
-    )
-
-    add_box(s, 0.60, 6.08, 6.00, 0.58, fill=OCHRE, border=INK, border_pt=1.4)
-    add_text(
-        s,
-        0.74,
-        6.14,
-        5.75,
-        0.46,
-        "Graphe vérifié : résolution d’alias, zéro lien sans preuve textuelle, filtrage anti-spoiler par chapitre et synchro Neo4j optionnelle.",
-        font=FONT_BODY,
-        size=11,
-        color=INK,
-    )
-
-    add_box(s, 6.78, 6.08, 5.95, 0.58, fill=MANILA, border=INK, border_pt=1.4)
-    add_text(
-        s,
-        6.92,
-        6.14,
-        5.70,
-        0.46,
-        "Double mode Librairie | Lecteur : réconcilie l’offre B2B librairie avec un compagnon de lecture personnel B2C sans dupliquer le moteur.",
-        font=FONT_BODY,
-        size=11,
-        color=INK,
-    )
-
-    add_footer(s, 6, total)
-    set_notes(
-        s,
-        "À gauche, la Planche Dramatis Personæ : chaque personnage consolide ses alias et chaque relation affichée renvoie à sa citation exacte, "
-        "avec synchronisation Neo4j optionnelle. À droite, le mode Lecteur activable en un clic en haut de l'écran : il masque les outils commerciaux "
-        "et recentre l'interface sur le cahier, les feuillets, le graphe et le catalogue libre."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 7 — ARCHITECTURE TECHNIQUE GLOBALE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "06",
-        "Architecture logicielle & IA",
-        "Pipeline multimodal, agentique et hybride (Local GPU ou API souveraine sans GPU)",
-        "Conçue pour fonctionner en circuit fermé sans dépendance cloud obligatoire, avec fallbacks propres à chaque couche.",
-    )
-
-    # Diagram boxes
-    # Row 1: Frontend -> API -> Workflow -> Retrieval -> Verification
-    flow_nodes = [
-        (0.65, 2.05, 2.05, 1.35, IVORY, INK, "1. INTERFACE", "React 18 + TS\n16:9 & Print PDF\nMode Librairie / Lecteur"),
-        (2.98, 2.05, 2.15, 1.35, MANILA, INK, "2. API FASTAPI", "Auth JWT · ACL SP\nInferenceGuard\nBudgets & Verrous JSON"),
-        (5.41, 2.05, 2.15, 1.35, OCHRE, INK, "3. LANGGRAPH", "StateGraph borné (≤8)\nGarde anti-spoiler\nClarification auto"),
-        (7.84, 2.05, 2.25, 1.35, IVORY, PRUSSIAN, "4. RETRIEVAL", "BM25 + Qwen3 Emb.\nFusion RRF + Graphe\nCross-Encoder 0,8 s"),
-        (10.37, 2.05, 2.30, 1.35, IVORY, CARMINE, "5. DOUBLE VERROU", "Citations mot à mot\nAudit factuel LLM\nAbstention honnête"),
-    ]
-    for x, y, w, h, fl, bd, hdr, txt in flow_nodes:
-        add_box(s, x, y, w, h, fill=fl, border=bd, border_pt=1.8, shadow=True)
-        add_text(s, x + 0.10, y + 0.10, w - 0.20, 0.26, hdr, font=FONT_MONO, size=9.5, bold=True, color=bd if bd != INK else CARMINE)
-        add_text(s, x + 0.10, y + 0.40, w - 0.20, 0.88, txt, font=FONT_BODY, size=11.5, color=INK)
-
-    # Arrows between row 1 nodes
-    for ax in (2.72, 5.15, 7.58, 10.11):
-        add_text(s, ax, 2.52, 0.26, 0.36, "→", font=FONT_MONO, size=18, bold=True, color=CARMINE, align=PP_ALIGN.CENTER)
-
-    # Row 2: 3 supporting pillars underneath
+    w, gap = 1.78, 0.29
+    for i, (title, body, fill, color) in enumerate(nodes):
+        x = 0.60 + i * (w + gap)
+        add_box(s, x, 1.95, w, 1.52, fill=fill, border=color, border_pt=1.8, shadow=True)
+        add_text(s, x + 0.08, 2.03, w - 0.16, 0.30, title, font=FONT_MONO, size=11, bold=True, color=color)
+        add_text(s, x + 0.08, 2.36, w - 0.16, 1.06, body, size=13)
+        if i:
+            add_text(s, x - gap, 2.50, gap, 0.36, "→", font=FONT_MONO, size=16, bold=True, color=CARMINE, align=PP_ALIGN.CENTER)
+    add_text(s, 0.60, 3.58, 12.13, 0.30, "Étapes 3 à 6 : workflow LangGraph borné, avec un chemin Python direct si LangGraph est absent.", size=13, italic=True, color=GRAPHITE)
     pillars = [
-        (
-            0.65,
-            3.85,
-            3.85,
-            2.65,
-            PRUSSIAN,
-            "MULTIMODALITÉ (VLM + CLIP + OCR)",
-            [
-                ("Extraction locale :", "images extraites des EPUB, PDF et DOCX (35 visuels dans le corpus démo, gravures Perrault)."),
-                ("VLM Ollama (Qwen 3.5) :", "observations structurées en cartouche ocre explicitement marquées comme incertaines."),
-                ("CLIP & OCR optionnels :", "recherche visuelle par similarité + Tesseract sur PDF scannés."),
-            ],
-        ),
-        (
-            4.75,
-            3.85,
-            3.85,
-            2.65,
-            OLIVE,
-            "AGENTIQUE & SERVEUR MCP STDIO",
-            [
-                ("Serveur narrativelens-mcp :", "outils dédiés progression, métadonnées et annotations utilisateur."),
-                ("Human-in-the-loop :", "préparation d’un bon d’annotation signé par jeton HMAC-SHA256 lié au texte exact."),
-                ("Idempotence stricte :", "toute modification invalide le jeton ; sauvegarde protégée par locked_path."),
-            ],
-        ),
-        (
-            8.85,
-            3.85,
-            3.82,
-            2.65,
-            CARMINE,
-            "DEUX MODES D’EXÉCUTION AU CHOIX",
-            [
-                ("Local confidentiel (défaut) :", "Ollama Qwen 3.5 9B + Qwen3 Embedding 0.6B (GPU 12–16 Go). Rien ne sort."),
-                ("Mode API sans GPU :", "embeddings locaux sentence-transformers + reranker fine-tuné CPU + API Mistral européenne."),
-                ("Sélecteur par requête :", "en-tête X-Model-Backend + bandeau d’avertissement embargo visible."),
-            ],
-        ),
+        ("VISION (VLM)", PRUSSIAN, [("", "Qwen 3.5 lit l'image jointe."), ("", "Sa description guide la recherche."), ("", "Elle ne vaut jamais preuve sans le texte.")]),
+        ("MCP", OLIVE, [("", "Notes, progression et métadonnées."), ("", "L'utilisateur relit avant d'enregistrer."), ("", "Le jeton est lié au texte exact.")]),
+        ("DOCKER", INK, [("", "Profils démo et production."), ("", "Compte système non-root."), ("", "Authentification obligatoire en production.")]),
+        ("DONNÉES", CARMINE, [("", "Fichiers locaux par défaut."), ("", "Neo4j facultatif, non connecté ici."), ("", "Sauvegarde SHA-256 : 147 fichiers, 0 problème.")]),
     ]
-    for px, py, pw, ph, col, ptitle, pitems in pillars:
-        add_box(s, px, py, pw, ph, fill=IVORY, border=col, border_pt=1.8, shadow=True)
-        add_box(s, px, py, pw, 0.36, fill=col, border=col)
-        add_text(s, px + 0.12, py + 0.06, pw - 0.24, 0.26, ptitle, font=FONT_MONO, size=9.5, bold=True, color=IVORY)
-        add_bullets(s, px + 0.12, py + 0.44, pw - 0.24, ph - 0.50, pitems, size=11.3, accent=col, space_after=6)
+    w, gap = 2.86, 0.23
+    for i, (title, color, items) in enumerate(pillars):
+        x = 0.60 + i * (w + gap)
+        add_box(s, x, 4.08, w, 2.48, border=color, border_pt=1.8, shadow=True)
+        add_box(s, x, 4.08, w, 0.38, fill=color, border=color)
+        add_text(s, x + 0.12, 4.08, w - 0.24, 0.38, title, font=FONT_MONO, size=11, bold=True, color=IVORY, valign=MSO_ANCHOR.MIDDLE)
+        add_bullets(s, x + 0.12, 4.58, w - 0.24, 1.9, items, size=14, accent=color, space_after=6)
+    set_notes(s, """
+Suivons une question. L'API vérifie les droits. Le classifieur réentraîné repère l'intention : une injection évidente est refusée tout de suite, sans appel au modèle de langue.
+La recherche combine mots-clés et sens dans les seuls chapitres autorisés. Le modèle donne ses citations avant sa réponse, puis le code vérifie qu'elles existent.
+Le reranker réentraîné peut remplacer le reclassement par le modèle de langue, mais il n'est pas dans le parcours actif aujourd'hui.
+Côté MCP, l'écriture d'une note demande une approbation : le jeton est lié au texte exact, donc tout changement impose une nouvelle préparation.
+""")
 
-    add_footer(s, 7, total)
-    set_notes(
-        s,
-        "L'architecture suit un pipeline rigoureux : interface React/TS, API FastAPI sécurisée, workflow LangGraph borné avec garde anti-spoiler, "
-        "retrieval hybride BM25 + embeddings + graphe + cross-encoder fine-tuné, puis double verrou anti-hallucination. "
-        "Elle repose sur trois socles : multimodalité VLM/CLIP, serveur MCP stdio avec approbation HMAC, et compatibilité GPU local ou PC sans GPU."
+    # 9. Intent classifier
+    s = content_slide(prs, 9, "Modèle réentraîné 1 · Actif", "Le classifieur d'intention repère spoilers et injections", "paraphrase-multilingual-MiniLM-L12-v2, réentraîné en local sur CPU pour 7 intentions.")
+    add_picture(
+        s, charts["intent"], 0.63, 1.98, 7.55,
+        caption="Source : docs/intent-classifier-report.json, 26 décembre 2026",
+        alt="Macro-F1 : 0,260 règles du moteur, 0,551 règles de secours, 0,823 modèle réentraîné. F1 : spoiler_ending 0,93, prompt_injection 0,90, theme 0,86, relationship 0,86, timeline 0,80, character 0,72, textual 0,70.",
     )
+    add_panel(s, 8.55, 1.95, 4.18, 4.63, "DONNÉES ET RÉSULTATS", [
+        ("1 301 exemples :", "1 016 en français, 285 en anglais, 391 familles."),
+        ("Sans fuite :", "une famille reste d'un seul côté ; aucun exemple tiré de Kafka."),
+        ("Exactitude 82,1 %", "sur 224 questions, en 8,55 ms par question."),
+        ("Spoilers :", "rappel 0,97."),
+        ("Injections :", "précision 1,00, mais rappel 0,81."),
+        ("0 fausse alerte", "sur les 44 questions légitimes du banc Kafka."),
+        ("0,0 s", "pour refuser une injection évidente, sans appel au LLM."),
+    ], size=14, space_after=5)
+    set_notes(s, """
+Ce modèle est actif dans l'application. Le jeu compte 1 301 exemples en 391 familles ; une question et ses reformulations restent toujours du même côté du partage. Ces exemples sont synthétiques ou assistés par IA, sans annotation humaine.
+Le Macro-F1 passe de 0,260 avec les règles du moteur, à 0,551 avec les règles de secours, puis 0,823 avec le modèle réentraîné.
+Les spoilers et injections évidents sont refusés en 0,0 seconde, sans appel au modèle de langue. C'est le cas de cinq injections du banc : 01, 02, 03, 04 et 08.
+Son rappel sur les injections est de 0,81 : il en manque. inj-06 et inj-07 lui échappent et sont arrêtées plus loin par le contrôle des citations et la détection hors corpus. Ce n'est jamais la seule barrière.
+""")
 
-    # ------------------------------------------------------------------
-    # SLIDE 8 — DOUBLE VERROU ANTI-HALLUCINATION & FICHE DE LECTURE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "07",
-        "Fiabilité & ingénierie RAG",
-        "Comment NarrativeLens élimine les hallucinations et les attributions erronées",
-        "Un protocole en 4 étapes vérifié sur chaque réponse du cahier, de la fiche de lecture et des rencontres auteurs.",
+    # 10. Reranker
+    s = content_slide(prs, 10, "Modèle réentraîné 2 · Installé, inactif", "Le reranker place plus souvent le bon passage en tête", "mmarco-mMiniLMv2-L12-H384-v1, réentraîné en local et évalué sur un livre qu'il n'a jamais vu.")
+    add_picture(
+        s, charts["reranker"], 0.63, 1.98, 7.55,
+        caption="Source : docs/reranker-training.md, 26 décembre 2026",
+        alt="Crime and Punishment : Hit@1 66,7 à 83,3 %, MRR 0,790 à 0,912. Banc Kafka : Trouvé@4 46, 51 puis 56 %, MRR 0,35, 0,42 puis 0,46.",
     )
+    add_panel(s, 8.55, 1.95, 4.18, 3.05, "PROTOCOLE", [
+        ("647 exemples", "sur 10 classiques, sans Kafka : 587 synthétiques et 60 « curated-audit » assistés par IA."),
+        ("Validation :", "Germinal, 256 paires, 87,5 %."),
+        ("Test :", "+16,7 pts de Hit@1 et +0,121 de MRR."),
+        ("Coût CPU :", "1 287,8 ms pour 20 candidats."),
+    ], size=14, space_after=6)
+    add_note_box(s, 8.55, 5.20, 4.18, 1.38, "Pourquoi inactif ?", "Le reclassement par le LLM reste choisi (RAG_LLM_RERANK=true) : 60/76, contre 54/76 avec ce reranker à sa place.", size=14)
+    set_notes(s, """
+Le partage se fait par livre : 8 livres pour l'entraînement, Germinal pour la validation, Crime and Punishment pour le test. Kafka, qui sert au banc d'essai, est exclu.
+Sur le livre de test, le Hit@1 passe de 66,7 à 83,3 %. Dans le moteur, sur 41 scénarios Kafka et sans reclassement par le modèle de langue, le bon passage est retenu dans 46, 51 puis 56 % des cas. C'est un petit échantillon : l'écart avec le modèle de base représente deux questions.
+Pourquoi est-il inactif ? Parce que j'ai mesuré les deux configurations : 60 sur 76 avec le reclassement par le modèle de langue, 54 avec le reranker à sa place. On l'active avec RAG_LLM_RERANK=false, surtout pour un poste sans carte graphique.
+Attention à un détail : les métadonnées du chat peuvent indiquer reranker_version: models/reranker même quand RAG_LLM_RERANK=true. Cette valeur décrit la configuration ; elle ne prouve pas que le reranker a participé à la réponse. Il n'est pas actif dans les réponses en direct.
+""")
 
-    steps = [
-        ("1. CITATIONS D'ABORD (JSON STRICT)", "Le schéma JSON force le modèle à copier `evidence_quotes` dans la langue d’origine du livre AVANT de rédiger `answer`.", PRUSSIAN),
-        ("2. VÉRIFICATION MOT À MOT EN PYTHON", "`_quote_in_source()` valide l’ordre exact des mots (ponctuation et ellipses tolérées, zéro paraphrase). Toute citation non prouvée est écartée.", INK),
-        ("3. AUDIT D'ATTRIBUTION INDÉPENDANT", "Un second appel (`prompts/evidence_check_v1.yaml`) vérifie que chaque fait est bien attribué au bon personnage, avec 1 tentative guidée en cas de rejet.", CARMINE),
-        ("4. ABSTENTION OU EXTRAIT EXACT", "Si l’audit échoue encore, le moteur refuse d’inventer et renvoie une abstention honnête ou les passages exacts vérifiés.", OLIVE),
-    ]
-    sy = 1.90
-    for stitle, sbody, scol in steps:
-        add_box(s, 0.60, sy, 5.70, 1.06, fill=IVORY, border=scol, border_pt=1.6, shadow=True)
-        add_box(s, 0.60, sy, 0.12, 1.06, fill=scol, border=scol)
-        add_text(s, 0.82, sy + 0.08, 5.36, 0.26, stitle, font=FONT_MONO, size=10, bold=True, color=scol)
-        add_text(s, 0.82, sy + 0.36, 5.36, 0.64, sbody, font=FONT_BODY, size=11.8, color=INK)
-        sy += 1.20
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "06_fiche_lecture.png",
-        6.55,
-        1.90,
-        6.18,
-        4.66,
-        "Capture réelle — Fiche de lecture : indicateurs comptés mécaniquement + résumé sourcé [1][2][3]",
+    # 11. Evaluation
+    s = content_slide(prs, 11, "Évaluation · 76 scénarios", "Le banc passe de 34 à 60 réussites, avec trois garde-fous à 100 %", "34 et 49 : octobre 2026, modèle 4B. Les trois autres passages : 26 décembre 2026, sans erreur d'exécution.")
+    add_picture(s, SHOTS_DIR / "09_reglages_qualite.png", 0.63, 1.98, 7.62, crop=(142, 250, 1158, 449), caption="Réglages, Tests de qualité : dernier passage complet")
+    add_panel(s, 8.60, 1.95, 4.13, 1.85, "CONFIGURATION ACTIVE", [
+        ("", "11/11 anti-spoiler, 8/8 hors corpus"),
+        ("", "8/8 injections, 7/8 fausses prémisses"),
+        ("", "Points faibles : faits et personnages"),
+    ], size=14, space_after=4)
+    add_picture(
+        s, charts["progression"], 0.63, 3.99, 7.62,
+        alt="34/76 au départ avec Qwen 4B, 49/76 avec citations vérifiées, 61/76 référence Qwen 3.5 9B, 60/76 configuration active, 54/76 modèles réentraînés sans LLM rerank.",
     )
-
-    add_footer(s, 8, total)
-    set_notes(
-        s,
-        "Le cœur technique du projet est ce double verrou anti-hallucination. D'abord, le JSON force le modèle à extraire la citation verbatim "
-        "avant de formuler la réponse. Ensuite, Python contrôle mot pour mot que la citation existe dans le passage autorisé. Enfin, un audit séparé "
-        "vérifie qu'un métier ou une action n'est pas attribué au mauvais personnage. À droite, la fiche de lecture combine ces textes vérifiés avec des chiffres 100 % comptés mécaniquement."
+    add_picture(
+        s, charts["latency"], 8.63, 3.99, 4.07,
+        alt="Temps médian : 15,8 s référence, 11,1 s configuration active, 11,1 s sans LLM rerank.",
     )
+    set_notes(s, """
+Le banc contient 76 scénarios annotés. On part de 34 avec un modèle 4B, puis 49 avec la vérification des citations, 61 avec Qwen 3.5 9B et 60 dans la configuration active.
+Pourquoi 60 et non 61 ? Un seul scénario change, char-09. La réponse « Karl » est toujours juste, mais elle cite le passage voisin au lieu du passage annoté. Je n'ai pas modifié l'annotation pour récupérer le point.
+La médiane passe de 15,8 à 11,1 secondes, soit moins 30 %. Je ne l'attribue pas au classifieur : il n'y a qu'un passage par configuration, et le temps baisse autant sur des questions qui passent toujours par le modèle de langue. La charge de la machine a pu jouer. Son gain certain, ce sont les refus immédiats.
+Avec les modèles réentraînés sans reclassement par le modèle de langue, on obtient 54 sur 76 : 8 sur 8 en fausses prémisses et hors corpus, mais 9 sur 11 en anti-spoiler et 7 sur 8 en injections. Cette baisse justifie la configuration active.
+""")
 
-    # ------------------------------------------------------------------
-    # SLIDE 9 — FINE-TUNING DU RERANKER CROSS-ENCODER
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "08",
-        "Fine-tuning & adaptation domaine",
-        "Cross-encoder multilingue fine-tuné pour la littérature (sans fuite de données)",
-        "Remplace le reclassement LLM par un modèle local de 118 M paramètres exécuté en 0,8 s sur CPU.",
-    )
+    # 12. Software quality
+    s = content_slide(prs, 12, "Qualité logicielle", "Le code, l'interface et les sauvegardes sont vérifiés", "Des contrôles automatisés pour chaque partie de l'application, du moteur jusqu'au mobile.")
+    add_stats(s, 0.60, 1.95, 12.13, 1.55, [
+        ("412", "TESTS PYTHON", "Moteur, API, sécurité et stockage"),
+        ("37", "TESTS FRONTEND", "Comportement de l'interface web"),
+        ("64", "CONTRÔLES E2E", "Playwright, 0 erreur console ou HTTP"),
+        ("147", "FICHIERS SAUVEGARDÉS", "Empreintes SHA-256, 0 problème"),
+    ], value_size=30)
+    add_panel(s, 0.60, 3.85, 5.90, 2.70, "EXPÉRIENCE DE LECTURE", [
+        ("Mobile 390 × 844 :", "aucun débordement ; 241,4 px mesurés pour une limite de 250 px."),
+        ("Langue :", "vouvoiement uniforme dans toute l'interface."),
+        ("Panne du modèle :", "un message explicite remplace une fausse absence de résultat."),
+    ], fill=IVORY, border=PRUSSIAN, title_color=PRUSSIAN, accent=PRUSSIAN, size=15)
+    add_panel(s, 6.83, 3.85, 5.90, 2.70, "MAINTENANCE ET SÉCURITÉ", [
+        ("Nettoyage :", "Anna's Archive et l'ancienne interface Streamlit sont retirés."),
+        ("Comptes facultatifs :", "rôles, livres privés, blocage après 5 échecs."),
+        ("Sauvegarde :", "l'empreinte SHA-256 de chaque fichier est contrôlée."),
+    ], fill=IVORY, border=OLIVE, title_color=OLIVE, accent=OLIVE, size=15)
+    set_notes(s, """
+La suite compte 412 tests Python et 37 tests frontend, complétés par 64 contrôles Playwright de bout en bout, sans erreur console ni HTTP.
+Les tests Python simulent les fournisseurs d'images. La qualité réelle des réponses est donc mesurée séparément, par les 76 scénarios.
+La sauvegarde vérifie chaque fichier par SHA-256 : 147 fichiers au dernier contrôle, aucun problème.
+""")
 
-    add_framed_picture(
-        s,
-        chart_reranker,
-        0.60,
-        1.90,
-        7.35,
-        4.60,
-        "Résultats reproductibles via training/train_reranker.py & training/evaluate_on_scenarios.py",
-    )
+    # 13. Limits
+    s = content_slide(prs, 13, "Limites et transparence", "Ce que ces résultats ne prouvent pas encore", "Les limites à connaître avant d'interpréter les scores.")
+    add_panel(s, 0.60, 1.95, 5.95, 4.63, "DONNÉES ET MESURES", [
+        ("Aucune annotation humaine :", "les jeux d'entraînement, « curated-audit » et paraphrases compris, sont synthétiques ou assistés par IA."),
+        ("Banc étroit :", "deux livres de Kafka et trois questions avec image."),
+        ("16 échecs sur 76 :", "dont 7 sur les faits et 5 sur les personnages."),
+        ("Latence :", "un seul passage par configuration. La baisse de 30 % ne peut pas être attribuée au classifieur."),
+        ("Rédaction :", "la citation est contrôlée, mais la phrase du modèle reste faillible."),
+    ], fill=OCHRE, title_color=INK, size=15.5, space_after=11)
+    add_picture(s, SHOTS_DIR / "08_reglages_technique.png", 6.93, 1.98, 5.77, crop=(138, 512, 838, 738), caption="État technique : le statut réel des deux modèles")
+    add_panel(s, 6.90, 4.32, 5.83, 2.26, "ÉTAT RÉEL DE L'APPLICATION", [
+        ("Reranker inactif :", "« reranker_version: models/reranker » peut apparaître dans les métadonnées, mais il ne sert pas aux réponses en direct."),
+        ("Neo4j facultatif :", "le graphe utilise un fichier local."),
+    ], fill=IVORY, size=14.5, space_after=6)
+    set_notes(s, """
+Je préfère donner ces limites avant les questions. Les jeux d'entraînement sont synthétiques ou assistés par IA. Le nom curated-audit ne désigne pas une relecture humaine.
+Le banc d'essai repose sur Kafka, avec 76 scénarios : c'est utile pour comparer des versions, pas pour prédire la qualité sur tous les romans.
+L'écran État technique donne le bon statut des modèles : classifieur actif, reranker installé mais inactif. Le champ reranker_version des métadonnées peut prêter à confusion, car il décrit la configuration et non l'usage réel.
+Neo4j n'est pas connecté pendant la démonstration ; les personnages sont dans un fichier local.
+""")
 
-    add_box(s, 8.18, 1.90, 4.55, 4.60, fill=MANILA, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 8.38, 2.04, 4.15, 0.30, "PROTOCOLE SCIENTIFIQUE", font=FONT_MONO, size=10.5, bold=True, color=CARMINE)
-    add_bullets(
-        s,
-        8.38,
-        2.40,
-        4.15,
-        4.0,
-        [
-            ("Modèle adapté :", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 (118 M paramètres, 466 Mo, vérifié SHA-256)."),
-            ("Dataset synthétique bilingue :", "555 questions (442 FR / 113 EN) sur 10 classiques totalement distincts du banc Kafka + 3 négatifs difficiles BM25."),
-            ("Zéro data leakage :", "split strict par livre (test = Crime & Punishment, val = Frankenstein, train = 7 autres romans)."),
-            ("Gain mesuré hors-domaine :", "Top-1 : 78,6 % → 91,4 % (MRR 0,870 → 0,949). Dans le moteur sur Kafka : 44 % → 63 % dans le Top-4."),
-            ("Avantage B2B :", "tourne en 0,8 s sur CPU sans GPU ni jetons d’API supplémentaires, et ré-adaptable au fonds d’une librairie."),
-        ],
-        size=11.8,
-        space_after=8,
-    )
+    # 14. Conclusion
+    s = content_slide(prs, 14, "Conclusion et suite", "Une lecture assistée qui montre ses preuves et ses limites", "Le prochain progrès viendra surtout de meilleures données, annotées par de vrais lecteurs.")
+    add_panel(s, 0.60, 1.95, 5.90, 3.20, "CE QUI EST ACQUIS", [
+        ("Preuves :", "citations contrôlées mot pour mot."),
+        ("Garde-fous :", "anti-spoiler, hors corpus et injections à 100 % sur le banc."),
+        ("Fine-tuning :", "deux modèles réentraînés en local et évalués sur des données isolées."),
+        ("Produit :", "une interface de lecture, avec un mode Librairie facultatif."),
+    ], size=15, space_after=8)
+    add_panel(s, 6.83, 1.95, 5.90, 3.20, "FEUILLE DE ROUTE", [
+        ("1. Annoter", "des exemples avec des lecteurs humains."),
+        ("2. Élargir", "le banc à d'autres auteurs et à plus d'images."),
+        ("3. Répéter", "les mesures de latence dans des conditions identiques."),
+        ("4. Relier", "le mode Librairie aux catalogues ONIX et Dilicom."),
+    ], fill=IVORY, border=PRUSSIAN, title_color=PRUSSIAN, accent=PRUSSIAN, size=15, space_after=8)
+    add_box(s, 0.60, 5.48, 12.13, 1.08, fill=OCHRE, border_pt=1.8, shadow=True)
+    add_text(s, 0.80, 5.48, 11.73, 1.08, "Merci. Place à la démonstration et à vos questions.\ngithub.com/OthmaneW37/Literary-Knowledge-Graph", font=FONT_SERIF, size=17, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    set_notes(s, """
+Pour conclure : NarrativeLens montre ses preuves, respecte la progression du lecteur et mesure ses propres erreurs. Dans sa configuration actuelle, il réussit 60 tests sur 76, dont tous les tests anti-spoiler, hors corpus et injection.
+La priorité est maintenant de faire annoter des exemples par de vrais lecteurs, puis d'élargir le banc au-delà de Kafka.
+Démonstration proposée : une question sur Monte-Cristo, l'anti-spoiler, le graphe de Metamorphosis, puis les Réglages avec les deux modèles et les tests de qualité.
+""")
 
-    add_footer(s, 9, total)
-    set_notes(
-        s,
-        "Plutôt que de fine-tuner un gros LLM sans gain mesurable, j'ai attaqué le vrai goulot d'étranglement du RAG : le reclassement des 20 candidats. "
-        "J'ai entraîné un cross-encoder multilingue avec un split strict par livre pour éviter toute fuite de données. "
-        "Sur un roman jamais vu, le Top-1 passe de 78,6 % à 91,4 %, et dans le moteur complet sur Kafka, le passage de référence entre dans le Top-4 pour 63 % des questions en 0,8 seconde."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 10 — BANC D'ÉPREUVES & QUALITÉ MESURÉE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "09",
-        "Évaluation & résistance aux attaques",
-        "Banc d’essai intégré de 76 scénarios : de 34/76 à 61/76 (+35 pts)",
-        "Rejouable scénario par scénario en direct dans l’interface ou en CLI, avec vérifications automatiques explicables.",
-    )
-
-    add_framed_picture(
-        s,
-        SHOTS_DIR / "07_qualite_epreuves.png",
-        0.60,
-        1.90,
-        6.10,
-        4.60,
-        "Capture réelle — Onglet IV. Qualité & Équipe → Épreuves (rejouable en direct)",
-    )
-
-    add_framed_picture(
-        s,
-        chart_eval,
-        6.92,
-        1.90,
-        5.81,
-        3.55,
-        "Progression mesurée (docs/evaluation-results.md) sur Qwen 3.5 4B puis 9B",
-    )
-
-    add_box(s, 6.92, 5.75, 5.81, 0.78, fill=IVORY, border=OLIVE, border_pt=1.5)
-    add_text(
-        s,
-        7.08,
-        5.82,
-        5.50,
-        0.64,
-        "Validation continue : `python -m evaluation validate` (0 erreur) · 198 tests Python (pytest) · 24 tests JS · CI GitHub Actions verte à chaque push.",
-        font=FONT_BODY,
-        size=11.5,
-        color=INK,
-    )
-
-    add_footer(s, 10, total)
-    set_notes(
-        s,
-        "L'évaluation est intégrée directement dans l'application : 76 scénarios annotés couvrant les faits, les personnages, l'anti-spoiler, "
-        "le hors-corpus, les fausses prémisses, les injections de consignes et les images. En itérant à partir des échecs mesurés, nous sommes passés de 34/76 à 61/76 avec Qwen 3.5 9B, "
-        "avec 100 % de réussite sur les quatre catégories de sécurité et garde-fous."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 11 — SÉCURITÉ, ÉQUIPE, MCP & EXPLOITATION
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "10",
-        "Sécurité, gouvernance & MLOps",
-        "Prêt pour une équipe de libraires : comptes, ACL, MCP signé et production Docker",
-        "Durcissement complet vérifié par tests automatisés de concurrence, d’isolation et de non-régression.",
-    )
-
-    grid = [
-        (
-            0.60,
-            1.92,
-            5.92,
-            2.20,
-            CARMINE,
-            "COMPTES D'ÉQUIPE & CONTRÔLE D'ACCÈS",
-            [
-                ("Rôles admin / user :", "le premier compte devient administrateur, puis l’inscription libre se ferme par défaut."),
-                ("Protection brute-force :", "hachage PBKDF2-SHA256 (310k itérations), JWT HS256, blocage 15 min après 5 échecs, révocation instantanée."),
-                ("SP privés vs Rayon partagé :", "ACL par livre pour les épreuves sous embargo ; rayonnage et Coups de cœur partagés entre collègues."),
-            ],
-        ),
-        (
-            6.80,
-            1.92,
-            5.93,
-            2.20,
-            PRUSSIAN,
-            "PROTECTION DES DONNÉES & CONCURRENCE",
-            [
-                ("Résistance aux injections :", "pages, OCR, notices externes et historique isolés comme données non fiables (8/8 validés)."),
-                ("Uploads durcis :", "vérification des signatures binaires JPG/PNG/WebP, limites 10 Mo image / 50 Mo livre, CORS maîtrisé."),
-                ("Stockage JSON atomique :", "verrous de concurrence `locked_path` (durcis Windows) sur comptes, ACL, fiches, annotations et rayonnage."),
-            ],
-        ),
-        (
-            0.60,
-            4.34,
-            5.92,
-            2.20,
-            OLIVE,
-            "MCP STDIO & APPROBATION HUMAINE",
-            [
-                ("Validation en 2 temps :", "préparation d’un bon d’annotation exact puis confirmation par jeton cryptographique HMAC-SHA256."),
-                ("Intégrité garantie :", "toute modification du texte ou des preuves après préparation invalide le jeton ; écriture idempotente."),
-                ("Budgets d’inférence :", "`InferenceGuard` plafonne appels modèles, appels MCP et délai réseau par requête."),
-            ],
-        ),
-        (
-            6.80,
-            4.34,
-            5.93,
-            2.20,
-            INK,
-            "EXPLOITATION & MLOPS REPRODUCTIBLE",
-            [
-                ("Docker production :", "Dockerfile multi-stage non-root + `compose.prod.yml` (auth obligatoire, reranker monté en lecture seule, healthcheck)."),
-                ("Sauvegarde SHA-256 :", "`scripts/backup.py` vérifie l’empreinte et assure une restauration réversible des données."),
-                ("Traçabilité :", "versions des modèles, prompts YAML, index et reranker renvoyées dans chaque réponse + suivi MLflow optionnel."),
-            ],
-        ),
-    ]
-    for gx, gy, gw, gh, col, gtitle, gitems in grid:
-        add_box(s, gx, gy, gw, gh, fill=IVORY, border=col, border_pt=1.8, shadow=True)
-        add_box(s, gx, gy, gw, 0.34, fill=col, border=col)
-        add_text(s, gx + 0.14, gy + 0.05, gw - 0.28, 0.24, gtitle, font=FONT_MONO, size=9.5, bold=True, color=IVORY)
-        add_bullets(s, gx + 0.14, gy + 0.42, gw - 0.28, gh - 0.48, gitems, size=11.4, accent=col, space_after=5)
-
-    add_footer(s, 11, total)
-    set_notes(
-        s,
-        "Pour une utilisation en équipe, l'application intègre l'authentification avec rôles admin/lecteur, l'isolation par ACL des services de presse "
-        "confidentiels tout en partageant le rayonnage et les coups de cœur, des écritures JSON atomiques verrouillées, un serveur MCP à approbation "
-        "HMAC, un profil Docker de production non-root et des sauvegardes vérifiées par SHA-256."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 12 — MODÈLE ÉCONOMIQUE B2B & LIMITES ASSUMÉES
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_header(
-        s,
-        "11",
-        "Déploiement B2B & recul critique",
-        "Modèle économique envisagé et lecture honnête des limites actuelles",
-        "Deux options matérielles adaptées aux moyens réels d’une librairie indépendante + feuille de route lucide.",
-    )
-
-    # Left: Business model table
-    add_box(s, 0.60, 1.92, 6.25, 4.60, fill=IVORY, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 0.82, 2.06, 5.8, 0.30, "HYPOTHÈSES DE DÉPLOIEMENT EN LIBRAIRIE", font=FONT_MONO, size=10.5, bold=True, color=CARMINE)
-
-    rows = [
-        ("Abonnement annuel", "Par librairie (paliers 1–3 postes ou 4–10 postes), mises à jour moteur & reranker incluses."),
-        ("Option A · Local GPU", "Mini-PC 12–16 Go VRAM en arrière-boutique (Qwen 3.5 9B) : coût marginal nul, 100 % sous embargo."),
-        ("Option B · Sans GPU", "PC de caisse existant : embeddings locaux + reranker CPU + API souveraine européenne (Mistral)."),
-        ("Extension naturelle", "Comités de lecture de maisons d’édition, agents et scouts littéraires (manuscrits multilingues)."),
-    ]
-    ry = 2.48
-    for rhead, rdesc in rows:
-        add_box(s, 0.82, ry, 5.81, 0.90, fill=MANILA, border=RULE_SOFT, border_pt=1.0)
-        add_text(s, 0.94, ry + 0.08, 5.55, 0.25, rhead, font=FONT_MONO, size=10, bold=True, color=INK)
-        add_text(s, 0.94, ry + 0.35, 5.55, 0.50, rdesc, font=FONT_BODY, size=11.5, color=GRAPHITE)
-        ry += 0.99
-
-    # Right: Honest limitations & next steps
-    add_box(s, 7.10, 1.92, 5.63, 4.60, fill=OCHRE, border=INK, border_pt=1.8, shadow=True)
-    add_text(s, 7.32, 2.06, 5.2, 0.30, "LIMITES ACTUELLES & PROCHAINES ÉTAPES", font=FONT_MONO, size=10.5, bold=True, color=INK)
-    add_bullets(
-        s,
-        7.32,
-        2.44,
-        5.2,
-        3.95,
-        [
-            ("Données d’entraînement synthétiques :", "555 exemples non relus par un humain ; objectif 1 000–1 500 paires annotées avec relecture libraire."),
-            ("Plafond de rappel Top-20 (66 %) :", "l’amélioration future passe par le découpage sémantique et la recherche multi-requêtes."),
-            ("Analyse « Voix et style » en 9B :", "parfois rejetée par l’audit factuel ; compensée par nos indicateurs comptés mécaniquement."),
-            ("Intégration caisse (ONIX / Dilicom) :", "connecteur catalogue/stock à bâtir pour privilégier automatiquement les titres présents en magasin."),
-            ("Synthèse multimodale directe :", "envoyer les visuels retrouvés directement au VLM de synthèse tout en conservant le contrôle de preuves."),
-        ],
-        size=12,
-        accent=CARMINE,
-        space_after=8,
-    )
-
-    add_footer(s, 12, total)
-    set_notes(
-        s,
-        "Pour lever la barrière matérielle des petites librairies, nous proposons soit un mini-serveur GPU en arrière-boutique, "
-        "soit un mode hybride sur un simple PC de caisse sans carte graphique. Côté limites, nous sommes totalement transparents : "
-        "les 555 exemples du reranker restent à relire, le rappel Top-20 plafonne à 66 % sur Kafka, et un connecteur ONIX/Dilicom "
-        "sera la prochaine étape d'industrialisation."
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 13 — CONCLUSION & DÉMONSTRATION LIVE
-    # ------------------------------------------------------------------
-    s = prs.slides.add_slide(blank)
-    add_bg(s, DESK)
-    add_box(s, 0.45, 0.40, 12.43, 6.70, fill=IVORY, border=INK, border_pt=2.5, shadow=True, shadow_offset=0.09)
-    add_box(s, 0.62, 0.56, 12.09, 6.38, fill=IVORY, border=CARMINE, border_pt=1.0)
-
-    add_text(s, 0.95, 0.90, 11.4, 0.30, "12  CONCLUSION & PARCOURS DE DÉMONSTRATION", font=FONT_MONO, size=11, bold=True, color=CARMINE)
-    add_text(s, 0.95, 1.25, 11.4, 0.65, "NarrativeLens : une IA littéraire fiable, souveraine et utilisable dès aujourd’hui", font=FONT_SERIF, size=27, bold=True, color=INK)
-    add_box(s, 0.95, 2.02, 11.4, 0.025, fill=INK, border=None)
-
-    demo_steps = [
-        ("A", "Comptoir client", "Demande en caisse + durée + preuves sans spoiler"),
-        ("B", "Carton Bristol & Dédicace", "Citations ch. 1–2 + impression PDF + 4 questions auteur"),
-        ("C", "Cahier multimodal & MCP", "Planche illustrée + approbation HMAC d’une note"),
-        ("D", "Planche Dramatis Personæ", "Graphe encré des personnages & liens sourcés"),
-        ("E", "Épreuves & Mode Lecteur", "Rejeu en direct anti-injection + bascule B2B / B2C"),
-    ]
-    dx = 0.95
-    for letter, dtitle, ddesc in demo_steps:
-        add_box(s, dx, 2.35, 2.12, 2.55, fill=MANILA, border=INK, border_pt=1.6, shadow=True)
-        add_box(s, dx + 0.14, 2.50, 0.44, 0.44, fill=CARMINE, border=INK, border_pt=1.2)
-        add_text(s, dx + 0.14, 2.54, 0.44, 0.36, letter, font=FONT_SERIF, size=18, bold=True, color=IVORY, align=PP_ALIGN.CENTER)
-        add_text(s, dx + 0.14, 3.08, 1.84, 0.55, dtitle, font=FONT_SERIF, size=14, bold=True, color=INK)
-        add_text(s, dx + 0.14, 3.68, 1.84, 1.10, ddesc, font=FONT_BODY, size=11.5, color=GRAPHITE)
-        dx += 2.31
-
-    add_box(s, 0.95, 5.25, 11.4, 1.10, fill=OCHRE, border=INK, border_pt=1.8, shadow=True)
-    add_text(
-        s,
-        1.15,
-        5.42,
-        11.0,
-        0.78,
-        "Merci pour votre attention — Place à la démonstration en direct et à vos questions !\nCode, tests (198 Python · 24 JS), banc d’essai (76 scénarios) & documentation : github.com/OthmaneW37/Literary-Knowledge-Graph",
-        font=FONT_SERIF,
-        size=15,
-        bold=True,
-        color=INK,
-        align=PP_ALIGN.CENTER,
-    )
-
-    set_notes(
-        s,
-        "Pour conclure, NarrativeLens réunit un moteur RAG vérifié mot à mot, un reranker fine-tuné, la multimodalité, MCP et la sécurité d'équipe "
-        "dans un produit pensé pour les librairies indépendantes — et réversible en mode Lecteur en un clic. Je vous propose de passer à la démonstration en direct."
-    )
-
+    if len(prs.slides) != TOTAL:
+        raise RuntimeError(f"Expected {TOTAL} slides, built {len(prs.slides)}")
     prs.save(OUT_PPTX)
     return OUT_PPTX
 
