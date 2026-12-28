@@ -19,10 +19,11 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Data
-data/raw/
-data/processed/
-data/library/
+# Data (corpus, embeddings, graphs, reports & eval runs are tracked for portability)
+data/raw/*.bak
+data/library/conversations/
+data/library/backups/
+data/library/evaluation/reranker-scenarios-*.json
 data/training/
 !data/.gitkeep
 !data/annotations/
@@ -31,11 +32,10 @@ data/training/
 *.log
 
 # Build
-dist/
+/dist/
 build/
 *.egg-info/
 /web/node_modules/
-/web/dist/
 /tmp/pdfs/
 
 # Brainstorming mockups

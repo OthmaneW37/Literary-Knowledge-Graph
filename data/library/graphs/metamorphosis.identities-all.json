@@ -1,0 +1,103 @@
+{
+  "revision": "f2b03a2efe3bdae0abdedc54b24ec4ba0b8603503035d2f2746c63e0c02078a0",
+  "entities": [
+    {
+      "name": "Gregor Samsa",
+      "label": "Gregor Samsa",
+      "kind": "character",
+      "aliases": [
+        "Gregor Samsa",
+        "Gregor",
+        "the boss himself"
+      ]
+    },
+    {
+      "name": "Mrs. Samsa",
+      "label": "Mrs. Samsa",
+      "kind": "character",
+      "aliases": [
+        "Mrs. Samsa",
+        "Mr. Samsa",
+        "Mother",
+        "their parents"
+      ]
+    },
+    {
+      "name": "Mr. Samsa",
+      "label": "Mr. Samsa",
+      "kind": "character",
+      "aliases": [
+        "Mr. Samsa",
+        "Gregor's father",
+        "their parents"
+      ]
+    },
+    {
+      "name": "Grete",
+      "label": "Grete",
+      "kind": "character",
+      "aliases": [
+        "Grete",
+        "Gregor's sister",
+        "his sister",
+        "my sister"
+      ]
+    },
+    {
+      "name": "the doctor",
+      "label": "the doctor",
+      "kind": "character",
+      "aliases": [
+        "the doctor"
+      ]
+    },
+    {
+      "name": "the locksmith",
+      "label": "the locksmith",
+      "kind": "character",
+      "aliases": [
+        "the locksmith"
+      ]
+    },
+    {
+      "name": "the maid",
+      "label": "the maid",
+      "kind": "character",
+      "aliases": [
+        "the maid",
+        "the housekeeper"
+      ]
+    },
+    {
+      "name": "an enormous, thick-boned charwoman with white hair that flapped around her head",
+      "label": "the charwoman",
+      "kind": "character",
+      "aliases": [
+        "an enormous, thick-boned charwoman with white hair that flapped around her head",
+        "the charwoman"
+      ]
+    },
+    {
+      "name": "three gentlemen",
+      "label": "three gentlemen",
+      "kind": "group",
+      "aliases": [
+        "three gentlemen",
+        "the three gentlemen",
+        "the middle gentleman",
+        "one of the gentlemen"
+      ]
+    },
+    {
+      "name": "the cleaner",
+      "label": "the cleaner",
+      "kind": "character",
+      "aliases": [
+        "the cleaner"
+      ]
+    }
+  ],
+  "assignments": {},
+  "labels": {},
+  "done": []
+}

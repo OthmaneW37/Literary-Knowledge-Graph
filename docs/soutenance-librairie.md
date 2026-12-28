@@ -6,6 +6,24 @@
 
 ---
 
+## 0. Installer sur un autre PC (sans accès au PC d’origine)
+
+Le dépôt Git contient déjà le code, les **11 livres**, les **7 604 embeddings**, les graphes, la fiche, les rapports, la vidéo, les slides, le PDF et l’interface compilée (`web/dist/`). Les deux modèles réentraînés (~465 Mo chacun) et la sauvegarde vérifiée (31 Mo) sont hébergés sur la GitHub Release `v1.0-soutenance`.
+
+```powershell
+git clone https://github.com/OthmaneW37/Literary-Knowledge-Graph.git
+cd Literary-Knowledge-Graph
+pip install -e ".[dev,training]"
+python scripts/download_models.py
+ollama pull qwen3.5:9b
+ollama pull qwen3-embedding:0.6b
+```
+
+- **Sans Node.js** : `web/dist/` est déjà compilé — `python -m uvicorn app.api:app --host 127.0.0.1 --port 8000` ouvre directement l’application sur `http://127.0.0.1:8000`.
+- **Avec Node.js** : lancez une fois `cd web; npm install; cd ..`, puis `python scripts/dev.py` (`http://127.0.0.1:5173`).
+
+---
+
 ## 1. Avant de passer
 
 ### Lancer l’application

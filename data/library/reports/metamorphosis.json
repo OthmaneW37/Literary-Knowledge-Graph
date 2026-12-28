@@ -1,0 +1,241 @@
+{
+  "work_id": "metamorphosis",
+  "sections": {
+    "summary": {
+      "title": "Résumé",
+      "question": "Résume le livre : situation de départ, enjeux et principaux événements.",
+      "content": "Gregor Samsa se réveille transformé en vermine. Sa sœur devient son porte-parole auprès de ses parents. La famille envisage un mariage pour sa fille qui grandit. [metamorphosis_ch01_p001] [metamorphosis_ch02_p031] [metamorphosis_ch03_p042]",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p001",
+          "text": "I\n\nOne morning, when Gregor Samsa woke from troubled dreams, he found himself\ntransformed in his bed into a horrible vermin. He lay on his armour-like back,\nand if he lifted his head a little he could see his brown belly, slightly domed\nand divided by arches into stiff sections. The bedding was hardly able to cover\nit and seemed ready to slide off any moment. His many legs, pitifully thin\ncompared with the size of the rest of him, waved about helplessly as he looked.\n\n\"What's happened to me?\" he thought. It wasn't a dream.\nHis room, a proper human room although a little too small, lay peacefully\nbetween its four familiar walls. A collection of textile samples lay spread out\non the table—Samsa was a travelling salesman—and above it there\nhung a picture that he had recently cut out of an illustrated magazine and\nhoused in a nice, gilded frame. It showed a lady fitted out with a fur hat and\nfur boa who sat upright, raising a heavy fur muff that covered the whole of her\nlower arm towards the viewer.",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p001",
+          "highlight": [
+            3,
+            123
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p031",
+          "text": "everything had to\nstay; he could not do without the good influence the furniture had on his\ncondition; and if the furniture made it difficult for him to crawl about\nmindlessly that was not a loss but a great advantage.\n\nHis sister, unfortunately, did not agree; she had become used to the idea, not\nwithout reason, that she was Gregor's spokesman to his parents about the\nthings that concerned him. This meant that his mother's advice now was\nsufficient reason for her to insist on removing not only the chest of drawers\nand the desk, as she had thought at first, but all the furniture apart from the\nall-important couch. It was more than childish perversity, of course, or the\nunexpected confidence she had recently acquired, that made her insist; she had\nindeed noticed that Gregor needed a lot of room to crawl about in, whereas the\nfurniture, as far as anyone could see, was of no use to him at all. Girls of\nthat age, though, do become enthusiastic about things and feel they must get\ntheir way whenever they can. Perhaps this was what tempted Grete to make\nGregor's situation seem even more shocking than it was so that she could\ndo even more for him. Grete would probably be the only one who would dare enter\na room dominated by Gregor crawling about the bare walls by himself.",
+          "score": 0.0,
+          "section": "II",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p031",
+          "highlight": [
+            315,
+            397
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p042",
+          "text": "her cheeks had become pale, but, while they\nwere talking, Mr. and Mrs. Samsa were struck, almost simultaneously, with the\nthought of how their daughter was blossoming into a well built and beautiful\nyoung lady. They became quieter. Just from each other's glance and almost\nwithout knowing it they agreed that it would soon be time to find a good man\nfor her. And, as if in confirmation of their new dreams and good intentions, as\nsoon as they reached their destination Grete was the first to get up and\nstretch out her young body.",
+          "score": 0.0,
+          "section": "III",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p042",
+          "highlight": [
+            58,
+            209
+          ]
+        }
+      ],
+      "answer_kind": "answered",
+      "elapsed_ms": 58494,
+      "model": "qwen3.5:9b",
+      "generated_at": "2026-12-06T16:56:01.619598+00:00"
+    },
+    "characters": {
+      "title": "Personnages et relations",
+      "question": "Montre-moi les liens entre les personnages.",
+      "content": "Gregor Samsa est le fils de Mr. et Mme Samsa, dont la fille Grete agit comme son porte-parole auprès de ses parents. [metamorphosis_ch01_p019] [metamorphosis_ch02_p031] [metamorphosis_ch03_p042]",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p019",
+          "text": "on his right, Gregor's\nsister whispered to him to let him know: \"Gregor, the chief clerk is\nhere.\" \"Yes, I know\", said Gregor to himself; but without\ndaring to raise his voice loud enough for his sister to hear him.\n\n\"Gregor\", said his father now from the room to his left, \"the\nchief clerk has come round and wants to know why you didn't leave on the\nearly train. We don't know what to say to him. And anyway, he wants to\nspeak to you personally. So please open up this door. I'm sure\nhe'll be good enough to forgive the untidiness of your room.\" Then\nthe chief clerk called \"Good morning, Mr. Samsa\". \"He\nisn't well\", said his mother to the chief clerk, while his father\ncontinued to speak through the door. \"He isn't well, please believe\nme. Why else would Gregor have missed a train! The lad only ever thinks about\nthe business. It nearly makes me cross the way he never goes out in the\nevenings; he's been in town for a week now but stayed home every evening.\nHe sits with us in the kitchen and just reads the paper or studies train\ntimetables. His idea of relaxation is working with his fretsaw. He's made\na little frame, for instance, it only took him two or three evenings,\nyou'll be amazed how nice it is; it's hanging up in his room;\nyou'll see it as soon",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p019",
+          "highlight": [
+            218,
+            363
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p031",
+          "text": "everything had to\nstay; he could not do without the good influence the furniture had on his\ncondition; and if the furniture made it difficult for him to crawl about\nmindlessly that was not a loss but a great advantage.\n\nHis sister, unfortunately, did not agree; she had become used to the idea, not\nwithout reason, that she was Gregor's spokesman to his parents about the\nthings that concerned him. This meant that his mother's advice now was\nsufficient reason for her to insist on removing not only the chest of drawers\nand the desk, as she had thought at first, but all the furniture apart from the\nall-important couch. It was more than childish perversity, of course, or the\nunexpected confidence she had recently acquired, that made her insist; she had\nindeed noticed that Gregor needed a lot of room to crawl about in, whereas the\nfurniture, as far as anyone could see, was of no use to him at all. Girls of\nthat age, though, do become enthusiastic about things and feel they must get\ntheir way whenever they can. Perhaps this was what tempted Grete to make\nGregor's situation seem even more shocking than it was so that she could\ndo even more for him. Grete would probably be the only one who would dare enter\na room dominated by Gregor crawling about the bare walls by himself.",
+          "score": 0.0,
+          "section": "II",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p031",
+          "highlight": [
+            315,
+            397
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p042",
+          "text": "her cheeks had become pale, but, while they\nwere talking, Mr. and Mrs. Samsa were struck, almost simultaneously, with the\nthought of how their daughter was blossoming into a well built and beautiful\nyoung lady. They became quieter. Just from each other's glance and almost\nwithout knowing it they agreed that it would soon be time to find a good man\nfor her. And, as if in confirmation of their new dreams and good intentions, as\nsoon as they reached their destination Grete was the first to get up and\nstretch out her young body.",
+          "score": 0.0,
+          "section": "III",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p042",
+          "highlight": [
+            113,
+            209
+          ]
+        }
+      ],
+      "answer_kind": "answered",
+      "elapsed_ms": 43119,
+      "model": "qwen3.5:9b",
+      "generated_at": "2026-12-06T16:56:44.796200+00:00"
+    },
+    "themes": {
+      "title": "Thèmes",
+      "question": "Quels sont les thèmes principaux de ce livre ?",
+      "content": "Les thèmes principaux sont la transformation physique et psychologique, illustrée par le métamorphose de Gregor en vermine [metamorphosis_ch01_p001], l'évolution des dynamiques familiales où la sœur devient l'intermédiaire pour Gregor [metamorphosis_ch02_p031], et le développement personnel de Grete qui grandit vers l'indépendance et la beauté, contrastant avec le déclin de son frère [metamorphosis_ch03_p042].",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p001",
+          "text": "I\n\nOne morning, when Gregor Samsa woke from troubled dreams, he found himself\ntransformed in his bed into a horrible vermin. He lay on his armour-like back,\nand if he lifted his head a little he could see his brown belly, slightly domed\nand divided by arches into stiff sections. The bedding was hardly able to cover\nit and seemed ready to slide off any moment. His many legs, pitifully thin\ncompared with the size of the rest of him, waved about helplessly as he looked.\n\n\"What's happened to me?\" he thought. It wasn't a dream.\nHis room, a proper human room although a little too small, lay peacefully\nbetween its four familiar walls. A collection of textile samples lay spread out\non the table—Samsa was a travelling salesman—and above it there\nhung a picture that he had recently cut out of an illustrated magazine and\nhoused in a nice, gilded frame. It showed a lady fitted out with a fur hat and\nfur boa who sat upright, raising a heavy fur muff that covered the whole of her\nlower arm towards the viewer.",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p001",
+          "highlight": [
+            3,
+            123
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p031",
+          "text": "everything had to\nstay; he could not do without the good influence the furniture had on his\ncondition; and if the furniture made it difficult for him to crawl about\nmindlessly that was not a loss but a great advantage.\n\nHis sister, unfortunately, did not agree; she had become used to the idea, not\nwithout reason, that she was Gregor's spokesman to his parents about the\nthings that concerned him. This meant that his mother's advice now was\nsufficient reason for her to insist on removing not only the chest of drawers\nand the desk, as she had thought at first, but all the furniture apart from the\nall-important couch. It was more than childish perversity, of course, or the\nunexpected confidence she had recently acquired, that made her insist; she had\nindeed noticed that Gregor needed a lot of room to crawl about in, whereas the\nfurniture, as far as anyone could see, was of no use to him at all. Girls of\nthat age, though, do become enthusiastic about things and feel they must get\ntheir way whenever they can. Perhaps this was what tempted Grete to make\nGregor's situation seem even more shocking than it was so that she could\ndo even more for him. Grete would probably be the only one who would dare enter\na room dominated by Gregor crawling about the bare walls by himself.",
+          "score": 0.0,
+          "section": "II",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p031",
+          "highlight": [
+            315,
+            397
+          ]
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p042",
+          "text": "her cheeks had become pale, but, while they\nwere talking, Mr. and Mrs. Samsa were struck, almost simultaneously, with the\nthought of how their daughter was blossoming into a well built and beautiful\nyoung lady. They became quieter. Just from each other's glance and almost\nwithout knowing it they agreed that it would soon be time to find a good man\nfor her. And, as if in confirmation of their new dreams and good intentions, as\nsoon as they reached their destination Grete was the first to get up and\nstretch out her young body.",
+          "score": 0.0,
+          "section": "III",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p042",
+          "highlight": [
+            58,
+            209
+          ]
+        }
+      ],
+      "answer_kind": "answered",
+      "elapsed_ms": 15245,
+      "model": "qwen3.5:9b",
+      "generated_at": "2026-12-06T16:57:00.139148+00:00"
+    },
+    "style": {
+      "title": "Voix et style",
+      "question": "Comment décrire la voix narrative, le ton et le style d’écriture de ce livre ?",
+      "content": "Aucune rédaction de cette section n’a pu être vérifiée dans les passages analysés. Les passages consultés sont listés ci-dessous ; les chiffres de la fiche restent comptés sur le texte.",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p001",
+          "text": "I\n\nOne morning, when Gregor Samsa woke from troubled dreams, he found himself\ntransformed in his bed into a horrible vermin. He lay on his armour-like back,\nand if he lifted his head a little he could see his brown belly, slightly domed\nand divided by arches into stiff sections. The bedding was hardly able to cover\nit and seemed ready to slide off any moment. His many legs, pitifully thin\ncompared with the size of the rest of him, waved about helplessly as he looked.\n\n\"What's happened to me?\" he thought. It wasn't a dream.\nHis room, a proper human room although a little too small, lay peacefully\nbetween its four familiar walls. A collection of textile samples lay spread out\non the table—Samsa was a travelling salesman—and above it there\nhung a picture that he had recently cut out of an illustrated magazine and\nhoused in a nice, gilded frame. It showed a lady fitted out with a fur hat and\nfur boa who sat upright, raising a heavy fur muff that covered the whole of her\nlower arm towards the viewer.",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p001"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p019",
+          "text": "on his right, Gregor's\nsister whispered to him to let him know: \"Gregor, the chief clerk is\nhere.\" \"Yes, I know\", said Gregor to himself; but without\ndaring to raise his voice loud enough for his sister to hear him.\n\n\"Gregor\", said his father now from the room to his left, \"the\nchief clerk has come round and wants to know why you didn't leave on the\nearly train. We don't know what to say to him. And anyway, he wants to\nspeak to you personally. So please open up this door. I'm sure\nhe'll be good enough to forgive the untidiness of your room.\" Then\nthe chief clerk called \"Good morning, Mr. Samsa\". \"He\nisn't well\", said his mother to the chief clerk, while his father\ncontinued to speak through the door. \"He isn't well, please believe\nme. Why else would Gregor have missed a train! The lad only ever thinks about\nthe business. It nearly makes me cross the way he never goes out in the\nevenings; he's been in town for a week now but stayed home every evening.\nHe sits with us in the kitchen and just reads the paper or studies train\ntimetables. His idea of relaxation is working with his fretsaw. He's made\na little frame, for instance, it only took him two or three evenings,\nyou'll be amazed how nice it is; it's hanging up in his room;\nyou'll see it as soon",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p019"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "author": "Franz Kafka",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p037",
+          "text": "not far away in\nfront of him and seemed, at first, quite engrossed in herself, but then she\nsuddenly jumped up with her arms outstretched and her fingers spread shouting:\n\"Help, for pity's sake, Help!\" The way she held her head\nsuggested she wanted to see Gregor better, but the unthinking way she was\nhurrying backwards showed that she did not; she had forgotten that the table\nwas behind her with all the breakfast things on it; when she reached the table\nshe sat quickly down on it without knowing what she was doing; without even\nseeming to notice that the coffee pot had been knocked over and a gush of\ncoffee was pouring down onto the carpet.\n\n\"Mother, mother\", said Gregor gently, looking up at her. He had\ncompletely forgotten the chief clerk for the moment, but could not help himself\nsnapping in the air with his jaws at the sight of the flow of coffee. That set\nhis mother screaming anew, she fled from the table and into the arms of his\nfather as he rushed towards her. Gregor, though, had no time to spare for his\nparents now; the chief clerk had already reached the stairs; with his chin on\nthe banister, he looked back for the last time. Gregor made a run for him; he\nwanted to be sure of reaching him; the chief clerk must have expected\nsomething, as he leapt down several steps at",
+          "score": 0.0,
+          "section": "I",
+          "page": null,
+          "pages": [],
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p037"
+        }
+      ],
+      "answer_kind": "fallback",
+      "elapsed_ms": 28039,
+      "model": "qwen3.5:9b",
+      "generated_at": "2026-12-06T17:01:13.299907+00:00"
+    }
+  }
+}

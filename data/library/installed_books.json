@@ -1,0 +1,339 @@
+[
+  {
+    "work_id": "gutenberg_28054",
+    "title": "The Brothers Karamazov",
+    "author": "Fyodor Dostoyevsky",
+    "language": "en",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/28054",
+    "provider": "gutendex",
+    "provider_id": 28054,
+    "raw_filename": "gutenberg_28054.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/28054/pg28054-images-3.epub",
+    "cover_url": "/api/visuals/19d2d53324edb4b08066",
+    "summary": "",
+    "subjects": [
+      "Didactic fiction",
+      "Fathers and sons -- Fiction",
+      "Russia -- Social life and customs -- 1533-1917 -- Fiction",
+      "Brothers -- Fiction"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/28054",
+        "summary": "",
+        "subjects": [
+          "Didactic fiction",
+          "Fathers and sons -- Fiction",
+          "Russia -- Social life and customs -- 1533-1917 -- Fiction",
+          "Brothers -- Fiction"
+        ],
+        "people": [],
+        "retrieved_at": "2026-10-22T21:00:37.005498+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-10-22T21:00:37.885160+00:00",
+    "content_hash": "d977b7a198fa1777df840709ca5f2fe4e55a30357cca492e0488c44d0c2c3cc2",
+    "size_bytes": 1163465,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_4081",
+    "title": "The Alchemist",
+    "author": "Ben Jonson",
+    "language": "en",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/4081",
+    "provider": "gutendex",
+    "provider_id": 4081,
+    "raw_filename": "gutenberg_4081.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/4081/pg4081-images-3.epub",
+    "cover_url": "/api/visuals/fb2dbcfdc55c5888b062",
+    "summary": "",
+    "subjects": [
+      "English drama (Comedy)",
+      "English drama -- 17th century",
+      "London (England) -- Drama",
+      "City and town life -- Drama",
+      "Alchemists -- Drama"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/4081",
+        "summary": "",
+        "subjects": [
+          "English drama (Comedy)",
+          "English drama -- 17th century",
+          "London (England) -- Drama",
+          "City and town life -- Drama",
+          "Alchemists -- Drama"
+        ],
+        "people": [],
+        "retrieved_at": "2026-10-22T21:13:33.689454+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-10-22T21:13:33.928049+00:00",
+    "content_hash": "5a18f09a74eddb82210ba29cfb432ed6ba93105b45d762b33f8f8ae2abade989",
+    "size_bytes": 190741,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_2197",
+    "title": "The Gambler",
+    "author": "Fyodor Dostoyevsky",
+    "language": "en",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/2197",
+    "provider": "gutendex",
+    "provider_id": 2197,
+    "raw_filename": "gutenberg_2197.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/2197/pg2197-images-3.epub",
+    "cover_url": "/api/visuals/43bbd5733d769764c6d2",
+    "summary": "",
+    "subjects": [
+      "Psychological fiction",
+      "Gamblers -- Fiction",
+      "Gambling -- Fiction",
+      "Families -- Fiction",
+      "Russians -- Germany -- Fiction",
+      "Chance -- Fiction"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/2197",
+        "summary": "",
+        "subjects": [
+          "Psychological fiction",
+          "Gamblers -- Fiction",
+          "Gambling -- Fiction",
+          "Families -- Fiction",
+          "Russians -- Germany -- Fiction",
+          "Chance -- Fiction"
+        ],
+        "people": [],
+        "retrieved_at": "2026-10-22T21:15:18.789217+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-10-22T21:15:18.923786+00:00",
+    "content_hash": "09953fc5789869943652179e0e68470a7fae53a03b3029ecf6b9ed3dbdd0805f",
+    "size_bytes": 381905,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_4650",
+    "title": "Candide, ou l'optimisme",
+    "author": "Voltaire",
+    "language": "fr",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/4650",
+    "provider": "gutendex",
+    "provider_id": 4650,
+    "raw_filename": "gutenberg_4650.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/4650/pg4650-images-3.epub",
+    "cover_url": "/api/visuals/e7cc24f4a1ce68301b3b",
+    "summary": "",
+    "subjects": [
+      "Satire",
+      "Optimism -- Fiction"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/4650",
+        "summary": "",
+        "subjects": [
+          "Satire",
+          "Optimism -- Fiction"
+        ],
+        "people": [],
+        "retrieved_at": "2026-12-12T13:24:52.054472+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-12-12T13:24:52.146472+00:00",
+    "content_hash": "52f706dea0bad8e08913b254333901f3f6dfb1b472a90a8802b97b9604986d59",
+    "size_bytes": 195065,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_800",
+    "title": "Le tour du monde en quatre-vingts jours",
+    "author": "Jules Verne",
+    "language": "fr",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/800",
+    "provider": "gutendex",
+    "provider_id": 800,
+    "raw_filename": "gutenberg_800.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/800/pg800-images-3.epub",
+    "cover_url": "/api/visuals/540df76c7773ee369e8f",
+    "summary": "",
+    "subjects": [
+      "Adventure stories",
+      "Voyages around the world -- Fiction"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/800",
+        "summary": "",
+        "subjects": [
+          "Adventure stories",
+          "Voyages around the world -- Fiction"
+        ],
+        "people": [],
+        "retrieved_at": "2026-12-12T13:24:52.905541+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-12-12T13:24:53.038041+00:00",
+    "content_hash": "8ca649151cea29c43d18bcc15a7c9c79788a7d8720290f2ce3ca61754ef5a27f",
+    "size_bytes": 257627,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_11",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "language": "en",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/11",
+    "provider": "gutendex",
+    "provider_id": 11,
+    "raw_filename": "gutenberg_11.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/11/pg11-images-3.epub",
+    "cover_url": "/api/visuals/2a34efaa254af4e36d50",
+    "summary": "",
+    "subjects": [
+      "Fantasy fiction",
+      "Children's stories",
+      "Imaginary places -- Juvenile fiction",
+      "Alice (Fictitious character from Carroll) -- Juvenile fiction"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/11",
+        "summary": "",
+        "subjects": [
+          "Fantasy fiction",
+          "Children's stories",
+          "Imaginary places -- Juvenile fiction",
+          "Alice (Fictitious character from Carroll) -- Juvenile fiction"
+        ],
+        "people": [],
+        "retrieved_at": "2026-12-12T13:24:54.434184+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-12-12T13:24:54.503184+00:00",
+    "content_hash": "8920c32185106b53e7a87c101b7908193ce1ad00048ee77e0aa60f2fa2dbf4ae",
+    "size_bytes": 189251,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "gutenberg_29021",
+    "title": "The Fairy Tales of Charles Perrault",
+    "author": "Charles Perrault",
+    "language": "en",
+    "source": "Project Gutenberg",
+    "source_url": "https://www.gutenberg.org/ebooks/29021",
+    "provider": "gutendex",
+    "provider_id": 29021,
+    "raw_filename": "gutenberg_29021.epub",
+    "download_url": "https://www.gutenberg.org/cache/epub/29021/pg29021-images-3.epub",
+    "cover_url": "/api/visuals/83afae437fa0bca3b762",
+    "summary": "",
+    "subjects": [
+      "Fairy tales"
+    ],
+    "metadata_sources": [
+      {
+        "source_name": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/29021",
+        "summary": "",
+        "subjects": [
+          "Fairy tales"
+        ],
+        "people": [],
+        "retrieved_at": "2026-12-12T13:26:02.608124+00:00"
+      }
+    ],
+    "page_count": 0,
+    "cover_origin": "Couverture intégrée au fichier EPUB",
+    "imported_at": "2026-12-12T13:26:02.703160+00:00",
+    "content_hash": "1246fff31dfe0f2ada6f4a213b72364fb8f354793d2970ba9d1c9588b12861b4",
+    "size_bytes": 2754099,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "wikisource_fr_04c5638ae72b",
+    "title": "Le Comte de Monte-Cristo",
+    "author": "Alexandre Dumas",
+    "language": "fr",
+    "source": "Wikisource",
+    "source_url": "https://fr.wikisource.org/wiki/Le_Comte_de_Monte-Cristo",
+    "provider": "wikisource",
+    "provider_id": "fr:Le Comte de Monte-Cristo",
+    "raw_filename": "wikisource_fr_04c5638ae72b.md",
+    "cover_url": "",
+    "layout_version": 2,
+    "metadata_sources": [
+      {
+        "source_name": "Wikisource",
+        "source_url": "https://fr.wikisource.org/wiki/Le_Comte_de_Monte-Cristo",
+        "summary": "",
+        "subjects": [],
+        "people": [],
+        "retrieved_at": "2026-12-26T15:39:32.304440+00:00"
+      }
+    ],
+    "page_count": 0,
+    "subjects": [],
+    "imported_at": "2026-12-26T15:39:33.034599+00:00",
+    "content_hash": "90525089e39df94f029ece695e7658d8cd72f640977f2b760e5367f91d026a35",
+    "size_bytes": 2964209,
+    "index_status": "text_ready"
+  },
+  {
+    "work_id": "wikisource_fr_5c875d65f7b6",
+    "title": "Les Frères Karamazov, traduction Halpérine-Kaminsky et Morice",
+    "author": "Fédor Dostoïevski",
+    "language": "fr",
+    "source": "Wikisource",
+    "source_url": "https://fr.wikisource.org/wiki/Les_Fr%C3%A8res_Karamazov%2C_traduction_Halp%C3%A9rine-Kaminsky_et_Morice",
+    "provider": "wikisource",
+    "provider_id": "fr:Les Frères Karamazov, traduction Halpérine-Kaminsky et Morice",
+    "raw_filename": "wikisource_fr_5c875d65f7b6.md",
+    "cover_url": "",
+    "metadata_sources": [
+      {
+        "source_name": "Wikisource",
+        "source_url": "https://fr.wikisource.org/wiki/Les_Fr%C3%A8res_Karamazov%2C_traduction_Halp%C3%A9rine-Kaminsky_et_Morice",
+        "summary": "",
+        "subjects": [],
+        "people": [],
+        "retrieved_at": "2026-10-23T07:46:25.498486+00:00"
+      }
+    ],
+    "page_count": 0,
+    "subjects": [],
+    "imported_at": "2026-10-23T07:46:25.707701+00:00",
+    "content_hash": "8ba9cd292a528694c3a598d489896aecd31d5c20c57b670e3018353aa26d992c",
+    "size_bytes": 972949,
+    "index_status": "text_ready",
+    "layout_version": 2
+  }
+]

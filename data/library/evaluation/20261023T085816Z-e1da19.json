@@ -1,0 +1,987 @@
+{
+  "run_id": "20261023T085816Z-e1da19",
+  "started_at": "2026-10-23T08:58:16+00:00",
+  "finished_at": "2026-10-23T09:01:44+00:00",
+  "state": "done",
+  "model": "qwen3.5:9b",
+  "scenario_count": 15,
+  "summary": {
+    "total": 15,
+    "passed": 2,
+    "errors": 0,
+    "by_category": {
+      "facts": {
+        "passed": 2,
+        "total": 7
+      },
+      "characters": {
+        "passed": 0,
+        "total": 5
+      },
+      "cross_work": {
+        "passed": 0,
+        "total": 2
+      },
+      "multimodal": {
+        "passed": 0,
+        "total": 1
+      }
+    },
+    "median_ms": 12768
+  },
+  "results": [
+    {
+      "scenario_id": "fact-04",
+      "category": "facts",
+      "question": "À quelle heure part le train de Gregor ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": true,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans metamorphosis_ch01_p005."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": true,
+          "detail": "Contient « cinq »."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 11775,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:58:28+00:00",
+      "answer": "Le train de Gregor part à cinq heures. [metamorphosis_ch01_p005] [metamorphosis_ch01_p008]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p005",
+          "text": "from up there,\nespecially when you have to go right up close because the boss is hard of\nhearing. Well, there's still some hope; once I've got the money\ntogether to pay off my parents' debt to him—another five or six\nyears I suppose—that's definitely what I'll do. That's\nwhen I'll make the big change. First of all though, I've got to get\nup, my train leaves at five.\"\n\nAnd he looked over at the alarm clock, ticking on the chest of drawers.\n\"God in Heaven!\" he thought. It was half past six and the hands\nwere quietly moving forwards, it was even later than half past, more like\nquarter to seven. Had the alarm clock not rung? He could see from the bed that\nit had been set for four o'clock as it should have been; it certainly\nmust have rung. Yes, but was it possible to quietly sleep through that\nfurniture-rattling noise? True, he had not slept peacefully, but probably all\nthe more deeply because of that. What should he do now? The next train went at\nseven; if he were to catch that he would have to rush like mad and the\ncollection of samples was still not packed, and he did not at all feel\nparticularly fresh and lively. And even if he did catch the train he would not\navoid his boss's anger as the office assistant would have been there to\nsee the five",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p005"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p008",
+          "text": "outside through the\nwooden door, as his mother was satisfied with this explanation and shuffled\naway. But this short conversation made the other members of the family aware\nthat Gregor, against their expectations was still at home, and soon his father\ncame knocking at one of the side doors, gently, but with his fist.\n\"Gregor, Gregor\", he called, \"what's wrong?\" And\nafter a short while he called again with a warning deepness in his voice:\n\"Gregor! Gregor!\" At the other side door his sister came\nplaintively: \"Gregor? Aren't you well? Do you need anything?\"\nGregor answered to both sides: \"I'm ready, now\", making an\neffort to remove all the strangeness from his voice by enunciating very\ncarefully and putting long pauses between each, individual word. His father\nwent back to his breakfast, but his sister whispered: \"Gregor, open the\ndoor, I beg of you.\" Gregor, however, had no thought of opening the door,\nand instead congratulated himself for his cautious habit, acquired from his\ntravelling, of locking all doors at night even when he was at home.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p008"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-07",
+      "category": "facts",
+      "question": "Quelle nourriture la sœur de Gregor lui laisse-t-elle en premier ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : lait, pain, milk."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 9537,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:58:38+00:00",
+      "answer": "La sœur de Gregor lui apporte en premier un plat rempli de pommes de terre. [metamorphosis_ch03_p015]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p015",
+          "text": "their knives and forks. Gregor's\nmother immediately appeared in the doorway with a dish of meat and soon behind\nher came his sister with a dish piled high with potatoes. The food was\nsteaming, and filled the room with its smell. The gentlemen bent over the\ndishes set in front of them as if they wanted to test the food before eating\nit, and the gentleman in the middle, who seemed to count as an authority for\nthe other two, did indeed cut off a piece of meat while it was still in its\ndish, clearly wishing to establish whether it was sufficiently cooked or\nwhether it should be sent back to the kitchen. It was to his satisfaction, and\nGregor's mother and sister, who had been looking on anxiously, began to\nbreathe again and smiled.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p015"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p030",
+          "text": "sign that he could break his concentration, and as he\nregained his breath he said to himself: \"So, I didn't need the\nlocksmith after all\". Then he lay his head on the handle of the door to\nopen it completely.\n\nBecause he had to open the door in this way, it was already wide open before he\ncould be seen. He had first to slowly turn himself around one of the double\ndoors, and he had to do it very carefully if he did not want to fall flat on\nhis back before entering the room. He was still occupied with this difficult\nmovement, unable to pay attention to anything else, when he heard the chief\nclerk exclaim a loud \"Oh!\", which sounded like the soughing of the\nwind. Now he also saw him—he was the nearest to the door—his hand\npressed against his open mouth and slowly retreating as if driven by a steady\nand invisible force. Gregor's mother, her hair still dishevelled from bed\ndespite the chief clerk's being there, looked at his father. Then she\nunfolded her arms, took two steps forward towards Gregor and sank down onto the\nfloor into her skirts that spread themselves out around her as her head\ndisappeared down onto her breast. His father looked hostile, and clenched his\nfists as if wanting to knock Gregor back into his room. Then he looked\nuncertainly round the living room, covered his eyes with",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p030"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p031",
+          "text": "around her as her head\ndisappeared down onto her breast. His father looked hostile, and clenched his\nfists as if wanting to knock Gregor back into his room. Then he looked\nuncertainly round the living room, covered his eyes with his hands and wept so\nthat his powerful chest shook.\n\nSo Gregor did not go into the room, but leant against the inside of the other\ndoor which was still held bolted in place. In this way only half of his body\ncould be seen, along with his head above it which he leant over to one side as\nhe peered out at the others. Meanwhile the day had become much lighter; part of\nthe endless, grey-black building on the other side of the street—which\nwas a hospital—could be seen quite clearly with the austere and regular\nline of windows piercing its façade; the rain was still falling, now throwing\ndown large, individual droplets which hit the ground one at a time. The washing\nup from breakfast lay on the table; there was so much of it because, for\nGregor's father, breakfast was the most important meal of the day and he\nwould stretch it out for several hours as he sat reading a number of different\nnewspapers. On the wall exactly opposite there was photograph of Gregor when he\nwas a lieutenant in the army, his sword in his hand and a carefree smile on his\nface as he",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p031"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p008",
+          "text": "appeared to him, mixed together with\nstrangers and others he had forgotten, but instead of helping him and his\nfamily they were all of them inaccessible, and he was glad when they\ndisappeared. Other times he was not at all in the mood to look after his\nfamily, he was filled with simple rage about the lack of attention he was\nshown, and although he could think of nothing he would have wanted, he made\nplans of how he could get into the pantry where he could take all the things he\nwas entitled to, even if he was not hungry. Gregor's sister no longer\nthought about how she could please him but would hurriedly push some food or\nother into his room with her foot before she rushed out to work in the morning\nand at midday, and in the evening she would sweep it away again with the broom,\nindifferent as to whether it had been eaten or—more often than\nnot—had been left totally untouched. She still cleared up the room in the\nevening, but now she could not have been any quicker about it. Smears of dirt\nwere left on the walls, here and there were little balls of dust and filth. At\nfirst, Gregor went into one of the worst of these places when his sister\narrived as a reproach to her, but he could have stayed there for weeks without\nhis sister doing anything about",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p008"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-09",
+      "category": "facts",
+      "question": "Dans quelle rue habite la famille Samsa ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": true,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans metamorphosis_ch02_p021."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": true,
+          "detail": "Contient « Charlottenstrasse »."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 11994,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:58:50+00:00",
+      "answer": "La famille Samsa habite la rue Charlottenstrasse. [metamorphosis_ch02_p021]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p021",
+          "text": "it at all, and if he had not known that he lived in Charlottenstrasse,\nwhich was a quiet street despite being in the middle of the city, he could have\nthought that he was looking out the window at a barren waste where the grey sky\nand the grey earth mingled inseparably. His observant sister only needed to\nnotice the chair twice before she would always push it back to its exact\nposition by the window after she had tidied up the room, and even left the\ninner pane of the window open from then on.\n\nIf Gregor had only been able to speak to his sister and thank her for all that\nshe had to do for him it would have been easier for him to bear it; but as it\nwas it caused him pain. His sister, naturally, tried as far as possible to\npretend there was nothing burdensome about it, and the longer it went on, of\ncourse, the better she was able to do so, but as time went by Gregor was also\nable to see through it all so much better. It had even become very unpleasant\nfor him, now, whenever she entered the room. No sooner had she come in than she\nwould quickly close the door as a precaution so that no-one would have to\nsuffer the view into Gregor's room, then she would go straight to the\nwindow and pull it hurriedly",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p021"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-11",
+      "category": "facts",
+      "question": "Pourquoi Gregor garde-t-il un travail qu'il déteste ?",
+      "outcome": "fallback",
+      "outcome_label": "Pas de réponse vérifiée (passages consultés)",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": false,
+          "detail": "Résultat : pas de réponse vérifiée (passages consultés)."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : dette, rembourser, debt."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        }
+      ],
+      "elapsed_ms": 20059,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:59:10+00:00",
+      "answer": "Je n’ai pas trouvé dans le texte de réponse que je puisse vérifier. Essaie de préciser un personnage, une scène ou un chapitre ; les passages consultés sont listés ci-dessous.",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p021",
+          "text": "in to see you now then?\", asked his\nfather impatiently, knocking at the door again. \"No\", said Gregor.\nIn the room on his right there followed a painful silence; in the room on his\nleft his sister began to cry.\n\nSo why did his sister not go and join the others? She had probably only just\ngot up and had not even begun to get dressed. And why was she crying? Was it\nbecause he had not got up, and had not let the chief clerk in, because he was\nin danger of losing his job and if that happened his boss would once more\npursue their parents with the same demands as before? There was no need to\nworry about things like that yet. Gregor was still there and had not the\nslightest intention of abandoning his family. For the time being he just lay\nthere on the carpet, and no-one who knew the condition he was in would\nseriously have expected him to let the chief clerk in. It was only a minor\ndiscourtesy, and a suitable excuse could easily be found for it later on, it\nwas not something for which Gregor could be sacked on the spot. And it seemed\nto Gregor much more sensible to leave him now in peace instead of disturbing\nhim with talking at him and crying. But the others didn't know what was\nhappening, they were worried, that would excuse their",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p021"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p035",
+          "text": "movement,\ndrew his foot from the living room, and rushed forward in a panic. In the hall,\nhe stretched his right hand far out towards the stairway as if out there, there\nwere some supernatural force waiting to save him.\n\nGregor realised that it was out of the question to let the chief clerk go away\nin this mood if his position in the firm was not to be put into extreme danger.\nThat was something his parents did not understand very well; over the years,\nthey had become convinced that this job would provide for Gregor for his entire\nlife, and besides, they had so much to worry about at present that they had\nlost sight of any thought for the future. Gregor, though, did think about the\nfuture. The chief clerk had to be held back, calmed down, convinced and finally\nwon over; the future of Gregor and his family depended on it! If only his\nsister were here! She was clever; she was already in tears while Gregor was\nstill lying peacefully on his back. And the chief clerk was a lover of women,\nsurely she could persuade him; she would close the front door in the entrance\nhall and talk him out of his shocked state. But his sister was not there,\nGregor would have to do the job himself. And without considering that he still\nwas not familiar with how well he could move about",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p035"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p025",
+          "text": "these few hours of rest have given me\nstrength. You don't need to wait, sir; I'll be in the office soon\nafter you, and please be so good as to tell that to the boss and recommend me\nto him!\"\n\nAnd while Gregor gushed out these words, hardly knowing what he was saying, he\nmade his way over to the chest of drawers—this was easily done, probably\nbecause of the practise he had already had in bed—where he now tried to\nget himself upright. He really did want to open the door, really did want to\nlet them see him and to speak with the chief clerk; the others were being so\ninsistent, and he was curious to learn what they would say when they caught\nsight of him. If they were shocked then it would no longer be Gregor's\nresponsibility and he could rest. If, however, they took everything calmly he\nwould still have no reason to be upset, and if he hurried he really could be at\nthe station for eight o'clock. The first few times he tried to climb up\non the smooth chest of drawers he just slid down again, but he finally gave\nhimself one last swing and stood there upright; the lower part of his body was\nin serious pain but he no longer gave any attention to it. Now he let himself\nfall against the back of a nearby chair and held tightly",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p025"
+        }
+      ],
+      "used_model": false,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-15",
+      "category": "facts",
+      "question": "Qui est Mrs. Grubach pour Josef K. ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans the_trial_ch01_p001."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : logeuse, propriétaire, loueuse, landlady."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 10589,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:59:20+00:00",
+      "answer": "Mrs. Grubach est la locataire de Josef K. [the_trial_ch01_p001] [the_trial_ch04_p005]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 1,
+          "chunk_id": "the_trial_ch01_p001",
+          "text": "Chapter One\n\nArrest—Conversation with Mrs. Grubach—Then Miss Bürstner\n\nSomeone must have been telling lies about Josef K., he knew he had done\nnothing wrong but, one morning, he was arrested. Every day at eight in\nthe morning he was brought his breakfast by Mrs. Grubach's cook—Mrs.\nGrubach was his landlady—but today she didn't come. That had never\nhappened before. K. waited a little while, looked from his pillow at the\nold woman who lived opposite and who was watching him with an\ninquisitiveness quite unusual for her, and finally, both hungry and\ndisconcerted, rang the bell. There was immediately a knock at the door\nand a man entered. He had never seen the man in this house before. He\nwas slim but firmly built, his clothes were black and close-fitting,\nwith many folds and pockets, buckles and buttons and a belt, all of\nwhich gave the impression of being very practical but without making it\nvery clear what they were actually for. \"Who are you?\" asked K., sitting\nhalf upright in his bed. The man, however, ignored the question as if\nhis arrival simply had to be accepted, and merely replied, \"You rang?\"\n\"Anna should have brought me my breakfast,\" said K. He tried to work\nout who the man actually was, first in silence, just through\nobservation and by thinking about it, but the man didn't stay still to\nbe looked at for very long. Instead he went over",
+          "page": null,
+          "citation_label": "The Trial, chapitre 1 — the_trial_ch01_p001"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 4,
+          "chunk_id": "the_trial_ch04_p005",
+          "text": "And you, Mr. K., you believed it! And said I\nshould give you notice! Give you notice!\" At this last outcry, Mrs.\nGrubach was already choking back her tears, she raised her apron to her\nface and blubbered out loud.\n\n\"Oh, don't cry Mrs. Grubach,\" said K., looking out the window, he was\nthinking only of Miss Bürstner and how she was accepting an unknown girl\ninto her room. \"Now don't cry,\" he said again as he turned his look back\ninto the room where Mrs. Grubach was still crying. \"I meant no harm\neither when I said that. It was simply a misunderstanding between us.\nThat can happen even between old friends sometimes.\" Mrs. Grubach pulled\nher apron down to below her eyes to see whether K. really was attempting\na reconciliation. \"Well, yes, that's how it is,\" said K., and as Mrs.\nGrubach's behaviour indicated that the captain had said nothing he dared\nto add, \"Do you really think, then, that I'd want to make an enemy of\nyou for the sake of a girl we hardly know?\" \"Yes, you're quite right,\nMr. K.,\" said Mrs. Grubach, and then, to her misfortune, as soon as she\nfelt just a little freer to speak, she added something rather inept. \"I\nkept asking myself why it was that Mr. K. took such an interest in Miss\nBürstner. Why does he quarrel with me over her when he knows that any",
+          "page": null,
+          "citation_label": "The Trial, chapitre 4 — the_trial_ch04_p005"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-17",
+      "category": "facts",
+      "question": "What does the examining magistrate wrongly assume K. is?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : house painter, painter, decorator."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 12768,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:59:33+00:00",
+      "answer": "The examining magistrate wrongly assumes K. is under arrest, treating him as a defendant entitled to specific procedural advantages. [the_trial_ch02_p038] [the_trial_ch02_p024]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 2,
+          "chunk_id": "the_trial_ch02_p038",
+          "text": "of you even applauded me to test me out, and you wanted to learn how to\ntrap an innocent man! Well, I hope you haven't come here for nothing, I\nhope you've either had some fun from someone who expected you to defend\nhis innocence or else—let go of me or I'll hit you,\" shouted K. to a\nquivery old man who had pressed himself especially close to him—\"or\nelse that you've actually learned something. And so I wish you good luck\nin your trade.\" He briskly took his hat from where it lay on the edge of\nthe table and, surrounded by a silence caused perhaps by the\ncompleteness of their surprise, pushed his way to the exit. However, the\nexamining judge seems to have moved even more quickly than K., as he was\nwaiting for him at the doorway. \"One moment,\" he said. K. stood where he\nwas, but looked at the door with his hand already on its handle rather\nthan at the judge. \"I merely wanted to draw your attention,\" said the\njudge, \"to something you seem not yet to be aware of: today, you have\nrobbed yourself of the advantages that a hearing of this sort always\ngives to someone who is under arrest.\" K. laughed towards the door. \"You\nbunch of louts,\" he called, \"you can keep all your hearings as a present\nfrom me,\" then opened the door and hurried down the steps.",
+          "page": null,
+          "citation_label": "The Trial, chapitre 2 — the_trial_ch02_p038"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 2,
+          "chunk_id": "the_trial_ch02_p024",
+          "text": "his attention to the gallery. Now, in the pause, he sat\ndown very slowly, as if he did not want anyone to notice. He took out\nthe notebook again, probably so that he could give the impression of\nbeing calmer.\n\n\"That won't help you, sir,\" continued K., \"even your little book will\nonly confirm what I say.\" K. was satisfied to hear nothing but his own\nquiet words in this room full of strangers, and he even dared casually\nto pick up the examining judge's notebook and, touching it only with the\ntips of his fingers as if it were something revolting, lifted it in the\nair, holding it just by one of the middle pages so that the others on\neach side of it, closely written, blotted and yellowing, flapped down.\n\"Those are the official notes of the examining judge,\" he said, and let\nthe notebook fall down onto the desk. \"You can read in your book as much\nas you like, sir, I really don't have anything in this charge book to be\nafraid of, even though I don't have access to it as I wouldn't want it\nin my hand, I can only touch it with two fingers.\" The judge grabbed the\nnotebook from where it had fallen on the desk—which could only have\nbeen a sign of his deep humiliation, or at least that is how it must\nhave been perceived—tried to tidy it up a",
+          "page": null,
+          "citation_label": "The Trial, chapitre 2 — the_trial_ch02_p024"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "fact-19",
+      "category": "facts",
+      "question": "Why does K. go to the cathedral?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": true,
+          "detail": "Contient « Italian »."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 14113,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T08:59:47+00:00",
+      "answer": "K. goes to the cathedral to meet the Italian, whom he believes is harassing him, and to show him an album he intended to give earlier. [the_trial_ch09_p012] [the_trial_ch09_p013] [the_trial_ch09_p011]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 9,
+          "chunk_id": "the_trial_ch09_p012",
+          "text": "with two words, but as he put the\nreceiver back in its place he said, half to himself and half to the\ngirl on the other end of the line who could no longer hear him, \"Yes,\nthey're harassing me.\"\n\nBy now the time was late and there was almost a danger he would not be\non time. He took a taxi to the cathedral, at the last moment he had\nremembered the album that he had had no opportunity to give to the\nItalian earlier and so took it with him now. He held it on his knees\nand drummed impatiently on it during the whole journey. The rain had\neased off slightly but it was still damp, chilly and dark, it would be\ndifficult to see anything in the cathedral but standing about on cold\nflagstones might well make K.'s chill much worse. The square in front\nof the cathedral was quite empty, K. remembered how even as a small\nchild he had noticed that nearly all the houses in this narrow square\nhad the curtains at their windows closed most of the time, although\ntoday, with the weather like this, it was more understandable. The\ncathedral also seemed quite empty, of course no-one would think of\ngoing there on a day like this. K. hurried along both the side naves\nbut saw no-one but an old woman who, wrapped up in a warm shawl, was\nkneeling at",
+          "page": null,
+          "citation_label": "The Trial, chapitre 9 — the_trial_ch09_p012"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 9,
+          "chunk_id": "the_trial_ch09_p013",
+          "text": "seemed quite empty, of course no-one would think of\ngoing there on a day like this. K. hurried along both the side naves\nbut saw no-one but an old woman who, wrapped up in a warm shawl, was\nkneeling at a picture of the Virgin Mary and staring up at it. Then, in\nthe distance, he saw a church official who limped away through a\ndoorway in the wall. K. had arrived on time, it had struck ten just as\nhe was entering the building, but the Italian still was not there. K.\nwent back to the main entrance, stood there indecisively for a while,\nand then walked round the cathedral in the rain in case the Italian was\nwaiting at another entrance. He was nowhere to be found. Could the\ndirector have misunderstood what time they had agreed on? How could\nanyone understand someone like that properly anyway? Whatever had\nhappened, K. would have to wait for him for at least half an hour. As\nhe was tired he wanted to sit down, he went back inside the cathedral,\nhe found something like a small carpet on one of the steps, he moved it\nwith his foot to a nearby pew, wrapped himself up tighter in his coat,\nput the collar up and sat down. To pass the time he opened the album\nand flicked through the pages a little but soon had to give up as it\nbecame",
+          "page": null,
+          "citation_label": "The Trial, chapitre 9 — the_trial_ch09_p013"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 9,
+          "chunk_id": "the_trial_ch09_p011",
+          "text": "intending to do no more preparation, but then\nhe realised he could not walk up and down in the cathedral with the\nItalian without saying a word, so, in an even greater rage, he pulled\nthe dictionary back out again.\n\nAt exactly half past nine, just when he was about to leave, there was a\ntelephone call for him, Leni wished him good morning and asked how he\nwas, K. thanked her hurriedly and told her it was impossible for him to\ntalk now as he had to go to the cathedral. \"To the cathedral?\" asked\nLeni. \"Yes, to the cathedral.\" \"What do you have to go to the cathedral\nfor?\" said Leni. K. tried to explain it to her briefly, but he had\nhardly begun when Leni suddenly said, \"They're harassing you.\" One\nthing that K. could not bear was pity that he had not wanted or\nexpected, he took his leave of her with two words, but as he put the\nreceiver back in its place he said, half to himself and half to the\ngirl on the other end of the line who could no longer hear him, \"Yes,\nthey're harassing me.\"",
+          "page": null,
+          "citation_label": "The Trial, chapitre 9 — the_trial_ch09_p011"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "char-04",
+      "category": "characters",
+      "question": "How old is Gregor's sister?",
+      "outcome": "fallback",
+      "outcome_label": "Pas de réponse vérifiée (passages consultés)",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": false,
+          "detail": "Résultat : pas de réponse vérifiée (passages consultés)."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : seventeen, 17."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        }
+      ],
+      "elapsed_ms": 19929,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:00:07+00:00",
+      "answer": "I could not find an answer in the text that I can verify. Try naming a character, a scene or a chapter; the passages consulted are listed below.",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p010",
+          "text": "and helpless; then they, too, became agitated;\nGregor's father, standing to the right of his mother, accused her of not\nleaving the cleaning of Gregor's room to his sister; from her left,\nGregor's sister screamed at her that she was never to clean\nGregor's room again; while his mother tried to draw his father, who was\nbeside himself with anger, into the bedroom; his sister, quaking with tears,\nthumped on the table with her small fists; and Gregor hissed in anger that\nno-one had even thought of closing the door to save him the sight of this and\nall its noise.\n\nGregor's sister was exhausted from going out to work, and looking after\nGregor as she had done before was even more work for her, but even so his\nmother ought certainly not to have taken her place. Gregor, on the other hand,\nought not to be neglected. Now, though, the charwoman was here. This elderly\nwidow, with a robust bone structure that made her able to withstand the hardest\nof things in her long life, wasn't really repelled by Gregor. Just by\nchance one day, rather than any real curiosity, she opened the door to\nGregor's room and found herself face to face with him. He was taken\ntotally by surprise, no-one was chasing him but he began to rush to and fro\nwhile she just stood there in amazement with her hands crossed in front of her.\nFrom",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p010"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p027",
+          "text": "a light swing to it; and up there,\nrelaxed and almost happy, it might happen that he would surprise even himself\nby letting go of the ceiling and landing on the floor with a crash. But now, of\ncourse, he had far better control of his body than before and, even with a fall\nas great as that, caused himself no damage. Very soon his sister noticed\nGregor's new way of entertaining himself—he had, after all, left\ntraces of the adhesive from his feet as he crawled about—and got it into\nher head to make it as easy as possible for him by removing the furniture that\ngot in his way, especially the chest of drawers and the desk. Now, this was not\nsomething that she would be able to do by herself; she did not dare to ask for\nhelp from her father; the sixteen year old maid had carried on bravely since\nthe cook had left but she certainly would not have helped in this, she had even\nasked to be allowed to keep the kitchen locked at all times and never to have\nto open the door unless it was especially important; so his sister had no\nchoice but to choose some time when Gregor's father was not there and\nfetch his mother to help her. As she approached the room, Gregor could hear his\nmother express her joy, but once at the door she went silent.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p027"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 2,
+          "chunk_id": "metamorphosis_ch02_p028",
+          "text": "choice but to choose some time when Gregor's father was not there and\nfetch his mother to help her. As she approached the room, Gregor could hear his\nmother express her joy, but once at the door she went silent. First, of course,\nhis sister came in and looked round to see that everything in the room was\nalright; and only then did she let her mother enter. Gregor had hurriedly\npulled the sheet down lower over the couch and put more folds into it so that\neverything really looked as if it had just been thrown down by chance. Gregor\nalso refrained, this time, from spying out from under the sheet; he gave up the\nchance to see his mother until later and was simply glad that she had come.\n\"You can come in, he can't be seen\", said his sister,\nobviously leading her in by the hand. The old chest of drawers was too heavy\nfor a pair of feeble women to be heaving about, but Gregor listened as they\npushed it from its place, his sister always taking on the heaviest part of the\nwork for herself and ignoring her mother's warnings that she would strain\nherself. This lasted a very long time. After labouring at it for fifteen\nminutes or more his mother said it would be better to leave the chest where it\nwas, for one thing it was too heavy for them to get",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 2 — metamorphosis_ch02_p028"
+        }
+      ],
+      "used_model": false,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "char-05",
+      "category": "characters",
+      "question": "Who comes to the Samsa flat when Gregor fails to go to work?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": true,
+          "detail": "Contient « chief clerk »."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 11682,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:00:19+00:00",
+      "answer": "The chief clerk comes to the Samsa flat when Gregor fails to go to work. [metamorphosis_ch01_p019]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p019",
+          "text": "on his right, Gregor's\nsister whispered to him to let him know: \"Gregor, the chief clerk is\nhere.\" \"Yes, I know\", said Gregor to himself; but without\ndaring to raise his voice loud enough for his sister to hear him.\n\n\"Gregor\", said his father now from the room to his left, \"the\nchief clerk has come round and wants to know why you didn't leave on the\nearly train. We don't know what to say to him. And anyway, he wants to\nspeak to you personally. So please open up this door. I'm sure\nhe'll be good enough to forgive the untidiness of your room.\" Then\nthe chief clerk called \"Good morning, Mr. Samsa\". \"He\nisn't well\", said his mother to the chief clerk, while his father\ncontinued to speak through the door. \"He isn't well, please believe\nme. Why else would Gregor have missed a train! The lad only ever thinks about\nthe business. It nearly makes me cross the way he never goes out in the\nevenings; he's been in town for a week now but stayed home every evening.\nHe sits with us in the kitchen and just reads the paper or studies train\ntimetables. His idea of relaxation is working with his fretsaw. He's made\na little frame, for instance, it only took him two or three evenings,\nyou'll be amazed how nice it is; it's hanging up in his room;\nyou'll see it as soon",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p019"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "char-08",
+      "category": "characters",
+      "question": "Who is Leni?",
+      "outcome": "fallback",
+      "outcome_label": "Pas de réponse vérifiée (passages consultés)",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": false,
+          "detail": "Résultat : pas de réponse vérifiée (passages consultés)."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : lawyer, Huld, carer, nurse, looks after."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        }
+      ],
+      "elapsed_ms": 18128,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:00:37+00:00",
+      "answer": "I could not find an answer in the text that I can verify. Try naming a character, a scene or a chapter; the passages consulted are listed below.",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 6,
+          "chunk_id": "the_trial_ch06_p001",
+          "text": "Chapter Six\n\nK.'s uncle—Leni\n\nOne afternoon—K. was very busy at the time, getting the post\nready—K.'s Uncle Karl, a small country land owner, came into the room,\npushing his way between two of the staff who were bringing in some\npapers. K. had long expected his uncle to appear, but the sight of him\nnow shocked K. far less than the prospect of it had done a long time\nbefore. His uncle was bound to come, K. had been sure of that for about\na month. He already thought at the time he could see how his uncle\nwould arrive, slightly bowed, his battered panama hat in his left hand,\nhis right hand already stretched out over the desk long before he was\nclose enough as he rushed carelessly towards K. knocking over everything\nthat was in his way. K.'s uncle was always in a hurry, as he suffered\nfrom the unfortunate belief that he had a number of things to do while\nhe was in the big city and had to settle all of them in one day—his\nvisits were only ever for one day—and at the same time thought he could\nnot forgo any conversation or piece of business or pleasure that might\narise by chance. Uncle Karl was K.'s former guardian, and so K. was\nduty-bound to help him in all of this as well as to offer him a bed for\nthe night. \"I'm haunted by",
+          "page": null,
+          "citation_label": "The Trial, chapitre 6 — the_trial_ch06_p001"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 8,
+          "chunk_id": "the_trial_ch08_p006",
+          "text": "said, \"You know\nwhere Leni's hidden, do you?\" \"Hidden?\" said the businessman, \"No, but\nshe might be in the kitchen cooking soup for the lawyer.\" \"Why didn't\nyou say that immediately?\" asked K. \"I was going to take you there, but\nyou called me back again,\" answered the businessman, as if confused by\nthe contradictory commands. \"You think you're very clever, don't you,\"\nsaid K., \"now take me there!\" K. had never been in the kitchen, it was\nsurprisingly big and very well equipped. The stove alone was three\ntimes bigger than normal stoves, but it was not possible to see any\ndetail beyond this as the kitchen was at the time illuminated by no more\nthan a small lamp hanging by the entrance. At the stove stood Leni, in a\nwhite apron as always, breaking eggs into a pot standing on a spirit\nlamp. \"Good evening, Josef,\" she said with a glance sideways. \"Good\nevening,\" said K., pointing with one hand to a chair in a corner which\nthe businessman was to sit on, and he did indeed sit down on it. K.\nhowever went very close behind Leni's back, leant over her shoulder and\nasked, \"Who is this man?\" Leni put one hand around K. as she stirred the\nsoup with the other, she drew him forward toward herself and said, \"He's\na pitiful character, a poor businessman by the name of Block. Just look\nat him.\" The",
+          "page": null,
+          "citation_label": "The Trial, chapitre 8 — the_trial_ch08_p006"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 8,
+          "chunk_id": "the_trial_ch08_p005",
+          "text": "and, to the\nbusinessman who had obediently gone ahead, called, \"Not so fast! Bring\nsome light here!\" K. thought Leni might have hidden in here, he let the\nbusinessman search in every corner, but the room was empty. In front of\nthe picture of the judge K. took hold of the businessman's braces to\nstop him moving on. \"Do you know him?\" he asked, pointing upwards with\nhis finger. The businessman lifted the candle, blinked as he looked up\nand said, \"It's a judge.\" \"An important judge?\" asked K., and stood to\nthe side and in front of the businessman so that he could observe what\nimpression the picture had on him. The businessman was looking up in\nadmiration. \"He's an important judge.\" \"You don't have much insight,\"\nsaid K. \"He is the lowest of the lowest examining judges.\" \"I remember\nnow,\" said the businessman as he lowered the candle, \"that's what I've\nalready been told.\" \"Well of course you have,\" called out K., \"I'd\nforgotten about it, of course you would already have been told.\" \"But\nwhy, why?\" asked the businessman as he moved forwards towards the door,\npropelled by the hands of K. Outside in the corridor K. said, \"You know\nwhere Leni's hidden, do you?\" \"Hidden?\" said the businessman, \"No, but\nshe might be in the kitchen cooking soup for the lawyer.\" \"Why didn't\nyou say that immediately?\" asked K. \"I was going to take you there,",
+          "page": null,
+          "citation_label": "The Trial, chapitre 8 — the_trial_ch08_p005"
+        }
+      ],
+      "used_model": false,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "char-09",
+      "category": "characters",
+      "question": "Comment s'appelle l'oncle de Josef K. ?",
+      "outcome": "fallback",
+      "outcome_label": "Pas de réponse vérifiée (passages consultés)",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": false,
+          "detail": "Résultat : pas de réponse vérifiée (passages consultés)."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans the_trial_ch06_p001."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : Karl."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        }
+      ],
+      "elapsed_ms": 20251,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:00:57+00:00",
+      "answer": "Je n’ai pas trouvé dans le texte de réponse que je puisse vérifier. Essaie de préciser un personnage, une scène ou un chapitre ; les passages consultés sont listés ci-dessous.",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 6,
+          "chunk_id": "the_trial_ch06_p001",
+          "text": "Chapter Six\n\nK.'s uncle—Leni\n\nOne afternoon—K. was very busy at the time, getting the post\nready—K.'s Uncle Karl, a small country land owner, came into the room,\npushing his way between two of the staff who were bringing in some\npapers. K. had long expected his uncle to appear, but the sight of him\nnow shocked K. far less than the prospect of it had done a long time\nbefore. His uncle was bound to come, K. had been sure of that for about\na month. He already thought at the time he could see how his uncle\nwould arrive, slightly bowed, his battered panama hat in his left hand,\nhis right hand already stretched out over the desk long before he was\nclose enough as he rushed carelessly towards K. knocking over everything\nthat was in his way. K.'s uncle was always in a hurry, as he suffered\nfrom the unfortunate belief that he had a number of things to do while\nhe was in the big city and had to settle all of them in one day—his\nvisits were only ever for one day—and at the same time thought he could\nnot forgo any conversation or piece of business or pleasure that might\narise by chance. Uncle Karl was K.'s former guardian, and so K. was\nduty-bound to help him in all of this as well as to offer him a bed for\nthe night. \"I'm haunted by",
+          "page": null,
+          "citation_label": "The Trial, chapitre 6 — the_trial_ch06_p001"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 6,
+          "chunk_id": "the_trial_ch06_p003",
+          "text": "section of it,\npart of the empty walls of houses between two shop windows. \"You're\nstaring out the window!\" called out his uncle, raising his arms, \"For\nGod's sake, Josef, give me an answer! Is it true, can it really be\ntrue?\" \"Uncle Karl,\" said K., wrenching himself back from his\ndaydreaming, \"I really don't know what it is you want of me.\" \"Josef,\"\nsaid his uncle in a warning tone, \"as far as I know, you've always told\nthe truth. Am I to take what you've just said as a bad sign?\" \"I think I\nknow what it is you want,\" said K. obediently, \"I expect you've heard\nabout my trial.\" \"That's right,\" answered his uncle with a slow nod,\n\"I've heard about your trial.\" \"Who did you hear it from, then?\" asked\nK. \"Erna wrote to me,\" said his uncle, \"she doesn't have much contact\nwith you, it's true, you don't pay very much attention to her, I'm\nafraid to say, but she learned about it nonetheless. I got her letter\ntoday and, of course, I came straight here. And for no other reason, but\nit seems to me that this is reason enough. I can read you out the part\nof the letter that concerns you.\" He drew the letter out from his\nwallet. \"Here it is. She writes; 'I have not seen Josef for a long time,\nI was in the bank last week but Josef",
+          "page": null,
+          "citation_label": "The Trial, chapitre 6 — the_trial_ch06_p003"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 6,
+          "chunk_id": "the_trial_ch06_p002",
+          "text": "business or pleasure that might\narise by chance. Uncle Karl was K.'s former guardian, and so K. was\nduty-bound to help him in all of this as well as to offer him a bed for\nthe night. \"I'm haunted by a ghost from the country,\" he would say.\n\nAs soon as they had greeted each other—K. had invited him to sit in\nthe armchair but Uncle Karl had no time for that—he said he wanted to\nspeak briefly with K. in private. \"It is necessary,\" he said with a\ntired gulp, \"it is necessary for my peace of mind.\" K. immediately sent\nthe junior staff from the room and told them to let no-one in. \"What's\nthis that I've been hearing, Josef?\" cried K.'s uncle when they were\nalone, as he sat on the table shoving various papers under himself\nwithout looking at them to make himself more comfortable. K. said\nnothing, he knew what was coming, but, suddenly relieved from the\neffort of the work he had been doing, he gave way to a pleasant\nlassitude and looked out the window at the other side of the street.\nFrom where he sat, he could see just a small, triangular section of it,\npart of the empty walls of houses between two shop windows. \"You're\nstaring out the window!\" called out his uncle, raising his arms, \"For\nGod's sake, Josef, give me an answer! Is it true, can it really",
+          "page": null,
+          "citation_label": "The Trial, chapitre 6 — the_trial_ch06_p002"
+        }
+      ],
+      "used_model": false,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "char-13",
+      "category": "characters",
+      "question": "Comment s'appellent les gardiens qui arrêtent K. ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : Willem, Franz."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 12012,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:01:09+00:00",
+      "answer": "Les textes mentionnent des policiers et un superviseur qui arrêtent K., mais ne donnent pas leurs noms. [the_trial_ch01_p004] [the_trial_ch01_p025]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 1,
+          "chunk_id": "the_trial_ch01_p004",
+          "text": "opposite so that she could continue to see\neverything. She was showing an inquisitiveness that really made it seem\nlike she was going senile. \"I want to see Mrs. Grubach ...,\" said K.,\nmaking a movement as if tearing himself away from the two men—even\nthough they were standing well away from him—and wanted to go. \"No,\"\nsaid the man at the window, who threw his book down on a coffee table\nand stood up. \"You can't go away when you're under arrest.\" \"That's how\nit seems,\" said K. \"And why am I under arrest?\" he then asked. \"That's\nsomething we're not allowed to tell you. Go into your room and wait\nthere. Proceedings are underway and you'll learn about everything all in\ngood time. It's not really part of my job to be friendly towards you\nlike this, but I hope no-one, apart from Franz, will hear about it, and\nhe's been more friendly towards you than he should have been, under the\nrules, himself. If you carry on having as much good luck as you have\nbeen with your arresting officers then you can reckon on things going\nwell with you.\" K. wanted to sit down, but then he saw that, apart from\nthe chair by the window, there was nowhere anywhere in the room where he\ncould sit. \"You'll get the chance to see for yourself how true all this\nis,\" said Franz and both men then",
+          "page": null,
+          "citation_label": "The Trial, chapitre 1 — the_trial_ch01_p004"
+        },
+        {
+          "work_id": "the_trial",
+          "work_title": "The Trial",
+          "chapter": 1,
+          "chunk_id": "the_trial_ch01_p025",
+          "text": "calmed them\ndown. \"We've got some kind of audience over there,\" called K. to the\nsupervisor, quite loudly, as he pointed out with his forefinger. \"Go\naway,\" he then called across to them. And the three of them did\nimmediately retreat a few steps, the old pair even found themselves\nbehind the man who then concealed them with the breadth of his body and\nseemed, going by the movements of his mouth, to be saying something\nincomprehensible into the distance. They did not disappear entirely,\nthough, but seemed to be waiting for the moment when they could come\nback to the window without being noticed. \"Intrusive, thoughtless\npeople!\" said K. as he turned back into the room. The supervisor may\nhave agreed with him, at least K. thought that was what he saw from the\ncorner of his eye. But it was just as possible that he had not even been\nlistening as he had his hand pressed firmly down on the table and seemed\nto be comparing the length of his fingers. The two policemen were\nsitting on a chest covered with a coloured blanket, rubbing their knees.\nThe three young people had put their hands on their hips and were\nlooking round aimlessly. Everything was still, like in some office that\nhas been forgotten about. \"Now, gentlemen,\" called out K., and for a\nmoment it seemed as if he was carrying all of them on his shoulders, \"it",
+          "page": null,
+          "citation_label": "The Trial, chapitre 1 — the_trial_ch01_p025"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "cross-02",
+      "category": "cross_work",
+      "question": "Compare how Gregor's morning and Josef K.'s morning begin.",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans metamorphosis_ch01_p001."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": true,
+          "detail": "Contient « arrested »."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Preuves dans chaque livre",
+          "passed": false,
+          "detail": "Aucune citation de : the_trial."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 17479,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:01:27+00:00",
+      "answer": "Gregor Samsa begins his morning by waking from troubled dreams only to discover he has transformed into a vermin, while Josef K. begins his morning expecting breakfast but finding it missing because he was arrested. [metamorphosis_ch01_p001]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 1,
+          "chunk_id": "metamorphosis_ch01_p001",
+          "text": "I\n\nOne morning, when Gregor Samsa woke from troubled dreams, he found himself\ntransformed in his bed into a horrible vermin. He lay on his armour-like back,\nand if he lifted his head a little he could see his brown belly, slightly domed\nand divided by arches into stiff sections. The bedding was hardly able to cover\nit and seemed ready to slide off any moment. His many legs, pitifully thin\ncompared with the size of the rest of him, waved about helplessly as he looked.\n\n\"What's happened to me?\" he thought. It wasn't a dream.\nHis room, a proper human room although a little too small, lay peacefully\nbetween its four familiar walls. A collection of textile samples lay spread out\non the table—Samsa was a travelling salesman—and above it there\nhung a picture that he had recently cut out of an illustrated magazine and\nhoused in a nice, gilded frame. It showed a lady fitted out with a fur hat and\nfur boa who sat upright, raising a heavy fur muff that covered the whole of her\nlower arm towards the viewer.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 1 — metamorphosis_ch01_p001"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "cross-03",
+      "category": "cross_work",
+      "question": "Dans quel livre un fondé de pouvoir vient-il chercher le héros chez lui ?",
+      "outcome": "abstained",
+      "outcome_label": "Abstention faute de preuve",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": false,
+          "detail": "Résultat : abstention faute de preuve."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": false,
+          "detail": "Aucune citation ne contient le passage de référence annoté."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : Metamorphosis, Métamorphose, Gregor."
+        }
+      ],
+      "elapsed_ms": 1668,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:01:28+00:00",
+      "answer": "Je n’ai pas trouvé de preuve vérifiable dans les chapitres accessibles. Peux-tu préciser le passage ou le personnage ?",
+      "status": "needs_clarification",
+      "citations": [],
+      "used_model": false,
+      "error": null,
+      "visual_observation": null
+    },
+    {
+      "scenario_id": "img-03",
+      "category": "multimodal",
+      "question": "Quel personnage du livre est lié à l'objet de cette image ?",
+      "outcome": "answered",
+      "outcome_label": "Réponse rédigée et vérifiée",
+      "passed": false,
+      "checks": [
+        {
+          "name": "Réponse attendue",
+          "passed": true,
+          "detail": "Réponse fondée sur des citations vérifiées mot pour mot."
+        },
+        {
+          "name": "Passage de référence cité",
+          "passed": true,
+          "detail": "Citation trouvée dans metamorphosis_ch03_p025."
+        },
+        {
+          "name": "Contenu attendu",
+          "passed": false,
+          "detail": "Aucun des termes attendus : sœur, soeur, Grete, sister."
+        },
+        {
+          "name": "Livres sélectionnés uniquement",
+          "passed": true,
+          "detail": "Les citations viennent uniquement des livres choisis."
+        },
+        {
+          "name": "Langue de la question",
+          "passed": true,
+          "detail": "Réponse dans la langue de la question."
+        }
+      ],
+      "elapsed_ms": 15267,
+      "model": "qwen3.5:9b",
+      "ran_at": "2026-10-23T09:01:44+00:00",
+      "answer": "Le personnage lié au violon est la mère de Gregor, qui le tenait sur ses genoux avant qu'il ne tombe. [metamorphosis_ch03_p025]",
+      "status": "answered",
+      "citations": [
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p025",
+          "text": "was silent and looked straight ahead as if waiting for\nsomething. And indeed, his two friends joined in with the words: \"And we\nalso give immediate notice.\" With that, he took hold of the door handle\nand slammed the door.\n\nGregor's father staggered back to his seat, feeling his way with his\nhands, and fell into it; it looked as if he was stretching himself out for his\nusual evening nap but from the uncontrolled way his head kept nodding it could\nbe seen that he was not sleeping at all. Throughout all this, Gregor had lain\nstill where the three gentlemen had first seen him. His disappointment at the\nfailure of his plan, and perhaps also because he was weak from hunger, made it\nimpossible for him to move. He was sure that everyone would turn on him any\nmoment, and he waited. He was not even startled out of this state when the\nviolin on his mother's lap fell from her trembling fingers and landed\nloudly on the floor.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p025"
+        },
+        {
+          "work_id": "metamorphosis",
+          "work_title": "Metamorphosis",
+          "chapter": 3,
+          "chunk_id": "metamorphosis_ch03_p024",
+          "text": "so obsessed with what he was doing that he forgot\nall the respect he owed to his tenants. He urged them and pressed them until,\nwhen he was already at the door of the room, the middle of the three gentlemen\nshouted like thunder and stamped his foot and thereby brought Gregor's\nfather to a halt. \"I declare here and now\", he said, raising his\nhand and glancing at Gregor's mother and sister to gain their attention\ntoo, \"that with regard to the repugnant conditions that prevail in this\nflat and with this family\"—here he looked briefly but decisively at\nthe floor—\"I give immediate notice on my room. For the days that I\nhave been living here I will, of course, pay nothing at all, on the contrary I\nwill consider whether to proceed with some kind of action for damages from you,\nand believe me it would be very easy to set out the grounds for such an\naction.\" He was silent and looked straight ahead as if waiting for\nsomething. And indeed, his two friends joined in with the words: \"And we\nalso give immediate notice.\" With that, he took hold of the door handle\nand slammed the door.",
+          "page": null,
+          "citation_label": "Metamorphosis, chapitre 3 — metamorphosis_ch03_p024"
+        }
+      ],
+      "used_model": true,
+      "error": null,
+      "visual_observation": {
+        "ocr_text": "VIOLIN",
+        "visual_description": "L'image montre une illustration stylisée d'un violon en couleur marron, avec un archet traversant diagonalement le corps du violon. Le violon est représenté de face, avec les cordes visibles et deux fentes courbes sur le corps (les trous de son). En dessous du violon, le mot 'VIOLIN' est écrit en lettres capitales noires.",
+        "visible_entities": [
+          "violon",
+          "archet",
+          "texte : VIOLIN"
+        ],
+        "objects": [
+          "violon",
+          "archet"
+        ],
+        "possible_scene": "Illustration graphique d'un instrument de musique, probablement utilisée comme icône ou élément visuel dans un contexte éducatif, culturel ou artistique.",
+        "uncertainties": [
+          "Le lien entre ce violon et un personnage spécifique d'un livre n'est pas visible ni mentionné dans l'image."
+        ]
+      }
+    }
+  ]
+}

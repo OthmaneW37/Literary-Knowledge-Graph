@@ -1,0 +1,5428 @@
+{
+  "the_trial_ch01_p001": {
+    "fingerprint": "70e2ffe0f0b2c88466e9b46b935ae8c759183ae0dc1ab5876695a798c729346c",
+    "nodes": {
+      "Josef K.": "character",
+      "Mrs. Grubach": "character",
+      "Anna": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p002": {
+    "fingerprint": "417c80a7f66ea3742e084a4e2d3ac759d8f79bae8dea8fbb90275534d265b6a0",
+    "nodes": {
+      "K": "character",
+      "the man": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p003": {
+    "fingerprint": "98b3f486183044e64621a74bdce29220fdf62cc0e46255c269e4c6ecc949c21a",
+    "nodes": {
+      "K.": "character",
+      "the stranger": "character",
+      "Mrs. Grubach": "character",
+      "Franz": "character",
+      "the old woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p004": {
+    "fingerprint": "4cee466e5e62e955f3653ea5020343213655e00528897fe1a7178f64fe3d6ab8",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Franz": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Mrs. Grubach",
+        "relation": "demande de voir",
+        "evidence": "\"I want to see Mrs. Grubach ...,\" said K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p005": {
+    "fingerprint": "33f5eaad92b194e8f7143c8f2374aa74ac12904ac03c2a6cd6b21b5184915462",
+    "nodes": {
+      "Franz": "character",
+      "K.": "character"
+    },
+    "relations": [
+      {
+        "source": "Franz",
+        "target": "K.",
+        "relation": "parle_a",
+        "evidence": "\"You'll get the chance to see for yourself how true all this is,\" said Franz and both men then walked up to K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p006": {
+    "fingerprint": "e07bbda5a2285f0f0aea181173013b24ff9c698b7053f9a41d49f2da634d8652",
+    "nodes": {
+      "K.": "character",
+      "the second policeman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p007": {
+    "fingerprint": "1811c8f98d73a5a9044f20f58318badf38a52438235fbc0bac29b4a9b4bf5d76",
+    "nodes": {
+      "Franz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p008": {
+    "fingerprint": "e4de82a293cd5200a13421c550c75b2bea8bc83bd025ba604061cb0841712438",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p009": {
+    "fingerprint": "7a4d63ca48236ead71e0e8db9f5fd93c7988838f4adc2f16f1fd604821c7a4e6",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p010": {
+    "fingerprint": "4e597df8868f0fec6d84e198fad92aeec2adf7b86bcedb59dfb94ed3ca46e5c7",
+    "nodes": {
+      "Franz": "character",
+      "K.": "character",
+      "the big policeman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p011": {
+    "fingerprint": "6172e9fd8c38f1563b90efeba353d229491d1a74f6d637d135483b77ded78750",
+    "nodes": {
+      "K.": "character",
+      "Willem": "character",
+      "the policeman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p012": {
+    "fingerprint": "3804c7559b15263e0009485a36656971972d107d847e29b6ff82ae4f55552489",
+    "nodes": {
+      "K": "character",
+      "Willem": "character",
+      "old woman": "character",
+      "old man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p013": {
+    "fingerprint": "f400b4ea561e573d072d338a785d1a96a502031efd79cbf260a97b0bdabe0624",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p014": {
+    "fingerprint": "65c3d3b538254277d78f92ce98b2e5b98e48ef60744bd7a4ee26ba92d4bc5564",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "the policemen": "character",
+      "the bank": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p015": {
+    "fingerprint": "f5b3fd3408bc1155d9ae1fe31b065f0777f4f1d752b44c10d398d618468b3bb8",
+    "nodes": {
+      "K.": "character",
+      "the policemen": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p016": {
+    "fingerprint": "05ddbc825ee554d564e4411900a27432a1a9e1744516e92600feb608e1399648",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character",
+      "the supervisor": "character",
+      "the policemen": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p017": {
+    "fingerprint": "62a14ca726a1e13a1de0b45452b0d454661fdb6163adf6b9f98f6de2095a4c63",
+    "nodes": {
+      "K.": "character",
+      "the policemen": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p018": {
+    "fingerprint": "934b9bca9cfe4d40c3a9b86234a7c1f9715ffc1f0bde66d56b2a6684a0a099d5",
+    "nodes": {
+      "K.": "character",
+      "Willem": "character",
+      "Franz": "character",
+      "Miss Bürstner": "character",
+      "the supervisor": "character"
+    },
+    "relations": [
+      {
+        "source": "Willem",
+        "target": "the supervisor",
+        "relation": "sent",
+        "evidence": "although Willem did not forget to send Franz up to the supervisor with the message saying that K. was getting dressed.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p019": {
+    "fingerprint": "e980852a9df3a3488cd12b3ddbb828443d2fd505b77a823ece495374519b998e",
+    "nodes": {
+      "Josef K.": "character",
+      "the supervisor": "character"
+    },
+    "relations": [
+      {
+        "source": "Josef K.",
+        "target": "the supervisor",
+        "relation": "questioned",
+        "evidence": "\"Josef K.?\" asked the supervisor, perhaps merely to attract K.'s attention as he looked round the room. K. nodded.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p020": {
+    "fingerprint": "54c259e71835e64d8e0b9c14f760c87a526248914a96669dd141a9fb34182872",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the supervisor",
+        "relation": "dialogue",
+        "evidence": "\"Certainly,\" said K., and he began to feel relaxed now that, at last, he stood in front of someone with some sense, someone with whom he would be able to talk about his situation. \"Certainly I'm surprised, but I'm not in any way very surprised.\" \"You're not very surprised?\" asked the supervisor",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p021": {
+    "fingerprint": "a901d8f68c22b1191d3b4ca3ea089d57fee8001ecfa4ad6999e4c2f4101dba1c",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p022": {
+    "fingerprint": "f9c799900f9fc1e66cf45141695c221999b4c2665f5ffa31994eba8c0545a912",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p023": {
+    "fingerprint": "9584c1888128620ae701f6212a09b1c8e0fdfcf84fb0851cb7d01137c761b05b",
+    "nodes": {
+      "K.": "character",
+      "State Attorney Hasterer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p024": {
+    "fingerprint": "0a5ca789082799c9c7182bec7e91af80b4d508e21c94d128bd6276a3d9a9bdc5",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character",
+      "the old couple": "character",
+      "the man behind them": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the supervisor",
+        "relation": "speak_to",
+        "evidence": "\"We've got some kind of audience over there,\" called K. to the supervisor, quite loudly, as he pointed out with his forefinger.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p025": {
+    "fingerprint": "47b1411d2e0759f72538379e31970dcbee5b7e8690b008b03fb30165c734ec9b",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character",
+      "the three young people": "character",
+      "the two policemen": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the supervisor",
+        "relation": "address",
+        "evidence": "\"We've got some kind of audience over there,\" called K. to the supervisor, quite loudly, as he pointed out with his forefinger.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p026": {
+    "fingerprint": "45ab25cd28c4d6f0f96a31f2806e47f3d1dd18ab98a335c3a79b150ebff0188b",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p027": {
+    "fingerprint": "6ad53414b63cd95eb9b507f6901d03ecb1020e4749222b76a9bda76749cb61c0",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p028": {
+    "fingerprint": "dff71d735896813c70dbf399037612e884fb5598169c17c0c375e10b1a466435",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character",
+      "the bank": "place",
+      "three gentlemen": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p029": {
+    "fingerprint": "bbf5b61f21843a13f53c1cef4c17553626900cfc973f8af97bbc67b63ddc294a",
+    "nodes": {
+      "K.": "character",
+      "Rabensteiner": "character",
+      "Kullich": "character",
+      "Kaminer": "character"
+    },
+    "relations": [
+      {
+        "source": "Kullich",
+        "target": "Rabensteiner",
+        "relation": "worked with",
+        "evidence": "these three! Rabensteiner, with his stiff demeanour and swinging hands, Kullich, with his blonde hair and deep-set eyes, and Kaminer, with his involuntary grin caused by chronic muscle spasms.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "Kaminer",
+        "target": "Rabensteiner",
+        "relation": "worked with",
+        "evidence": "these three! Rabensteiner, with his stiff demeanour and swinging hands, Kullich, with his blonde hair and deep-set eyes, and Kaminer, with his involuntary grin caused by chronic muscle spasms.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p030": {
+    "fingerprint": "db0184a2829fd3caeaa320cb176d9a02aebce056f2ba9d648d94d15a3cf110e7",
+    "nodes": {
+      "Rabensteiner": "character",
+      "Kaminer": "character",
+      "Mrs. Grubach": "character",
+      "K.": "character",
+      "Kullich": "character",
+      "large man with the blonde goatee beard": "character"
+    },
+    "relations": [
+      {
+        "source": "Mrs. Grubach",
+        "target": "K.",
+        "relation": "opened-door-to",
+        "evidence": "At that moment Mrs. Grubach opened the door from the hallway into the living room where all the people were. She did not seem to feel guilty about anything at all, and K., as often before, looked down at the belt of her apron",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p031": {
+    "fingerprint": "b5669d3bc7c9bb7ae648016e170a843fb8cd48e20fdbb0bebda9a390da916d60",
+    "nodes": {
+      "K.": "character",
+      "Kullich": "character",
+      "Rabensteiner": "character",
+      "Kaminer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Kullich",
+        "relation": "cross with",
+        "evidence": "K. was cross with Kullich for pointing out this man whom he had already seen himself, in fact whom he had been expecting.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p032": {
+    "fingerprint": "857268141764135e1bf6f421de17786a9035284de301105f1b61e2b942c5bd4b",
+    "nodes": {
+      "K.": "character",
+      "Rabensteiner": "character",
+      "Kullich": "character",
+      "the bank's manager": "character",
+      "Elsa": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p033": {
+    "fingerprint": "e9a72b1b1b939afd0dcd26a766397531c3be5a3f5493ea80a2cd595df6e55282",
+    "nodes": {
+      "K.": "character",
+      "Elsa": "character",
+      "Mrs. Grubach": "character",
+      "the three bank officials": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p034": {
+    "fingerprint": "3d7139d8979a4cffca4f7b4266c3dae51960e36da24ce1ba759b5771d1f4bd38",
+    "nodes": {
+      "K.": "character",
+      "the landlord's son": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the landlord's son",
+        "relation": "question",
+        "evidence": "\"Who are you?\" immediately asked K., bringing his face close to the lad's, as it was hard to see in the half light of the landing. \"I'm the landlord's son, sir,\" answered the lad",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p035": {
+    "fingerprint": "7c72080963a7e7588bb43f79066df431a7e873fcc462784d258ad70d5c6bab21",
+    "nodes": {
+      "K": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p036": {
+    "fingerprint": "55bae9ab9c0fafbb3762f2487a0005ffc918d31a0bf15a876ed8b9706a27211e",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p037": {
+    "fingerprint": "530dd66aa39c104fb30d960d79f988efa28ef00d366a6542403c27a48bbd2ffb",
+    "nodes": {
+      "K.": "character",
+      "Mr. K.": "character",
+      "your landlady": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p038": {
+    "fingerprint": "a414deb1832f8bd5bc4396c0be2399a4ce41a64abc858b40860af0eca00ecd41",
+    "nodes": {
+      "Mrs. Grubach": "character",
+      "Anna": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p039": {
+    "fingerprint": "425ca21229b0bdb334a32c6eeeb55e3eae465765d3cd74a1726f0208f0cbd1f6",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p040": {
+    "fingerprint": "911c5e73e7456063d1f13094e014c5a946c23774507d7c24efe0f1d100b9d951",
+    "nodes": {
+      "K.": "character",
+      "the supervisor": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p041": {
+    "fingerprint": "ce6aa6ee6d10e606c86f61b54ee4c53659af6885a6d747836124389cbd091d2a",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p042": {
+    "fingerprint": "802c558772f0295a617c0a9c55cfc72460040769c83b708c255b2ea24f6ce147",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Mrs. Grubach",
+        "relation": "speaks-to",
+        "evidence": "\"Miss Bürstner often comes home late,\" said K., looking at Mrs. Grubach as if that were her responsibility.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p043": {
+    "fingerprint": "b3be2c7edd823792075c031555e29147f75124a0ed71f87b2e64278deaa4fce5",
+    "nodes": {
+      "Mrs. Grubach": "character",
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p044": {
+    "fingerprint": "7607055b9dec36d77544d6d6dfea035590bedfca089f25b7f37e540825ec472a",
+    "nodes": {
+      "K": "character",
+      "Miss Bürstner": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p045": {
+    "fingerprint": "5bb0be5d3f277611d1cbef5aad2c7b779bf002e97380cb7c2484fd79a5cf3585",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "Elsa": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p046": {
+    "fingerprint": "beac58b3f8c8344c466811ad1572ed12f817781f39b9f0712d11faf3dc27696a",
+    "nodes": {
+      "K.": "character",
+      "Elsa": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [
+      {
+        "source": "Miss Bürstner",
+        "target": "K.",
+        "relation": "call",
+        "evidence": "\"It's me,\" said K. and came out. \"Oh, Mr. K.!\" said Miss Bürstner",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p047": {
+    "fingerprint": "7f52e58b8b6e890d0690fde15349847193bef0d81001b1a855e136b80088b943",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p048": {
+    "fingerprint": "4802024ef973fff1b844f764709a7ba838ce4aa17b75f57d29bda5fef6be0885",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p049": {
+    "fingerprint": "e5d4b2925ea646e942df93e2953e0ead13a6fb104608872b50527da3571b3774",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character",
+      "Kaminer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p050": {
+    "fingerprint": "f7a30ad362b57eaed26f363d8e017e8ca457e735240125bb269fe96764e86512",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p051": {
+    "fingerprint": "5f8b486bac5dc448d9b93634342d82b8073cd121621e17328a0eb40a23223ffb",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p052": {
+    "fingerprint": "85e1d21f37927809dbd23acb2356aa9352b0f3e9caf15ff88fcab2348b3629a3",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Miss Bürstner",
+        "relation": "speak-to",
+        "evidence": "\"Miss Bürstner, no,\" said K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "Miss Bürstner",
+        "relation": "say",
+        "evidence": "\"It was terrible,\" said K., although his mind was no longer on the subject, he had become totally absorbed by Miss Bürstner's gaze who was supporting her chin on one hand—the elbow rested on the cushion of the ottoman—and slowly stroking her hip with the other.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "Miss Bürstner",
+        "target": "K.",
+        "relation": "say",
+        "evidence": "\"That's too vague,\" said Miss Bürstner. \"What's too vague?\" asked K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p053": {
+    "fingerprint": "6996db2e8e458a0c4771c1d63b602c608d3efb32b7aa2ab03d152a8cde57f4c2",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Miss Bürstner",
+        "relation": "interact",
+        "evidence": "\"May I move this table away from your bedside and put it here?\" \"What do you think you're doing?\" said Miss Bürstner. \"Of course you can't!\" \"In that case I can't show you,\" said K., quite upset, as if Miss Bürstner had committed some incomprehensible offence against him.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p054": {
+    "fingerprint": "682e5fc322b8aaff61cc0ccbd47f761fc4a4113fbcc4b384d64ed199b676c018",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character",
+      "the supervisor": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p055": {
+    "fingerprint": "452deb8a54c5a33b05de6a4f0d9a745f1aa8169908893b37d6b627c00c17f9fb",
+    "nodes": {
+      "Josef K.": "character",
+      "Miss Bürstner": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p056": {
+    "fingerprint": "beb0f1abe8502ad912e19a6ff07d1ea0c9d739ed1be09c08624e8c5c0900c645",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "the captain": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p057": {
+    "fingerprint": "e7a8e48f5e7084429bbda97324e9edc4f9c240612819f4cc8b1dc6b67de202d0",
+    "nodes": {
+      "K": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p058": {
+    "fingerprint": "c4f31c23584fe324b4b22ed5fe5f58d1fc04dc23b0efe1fed6cfa1d261bf891f",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch01_p059": {
+    "fingerprint": "10f22b463800d94632e41e6ebd43c8ff36659e482d8c83bf1ed0414646d83d25",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p001": {
+    "fingerprint": "cb570540a6a2a0191c9f4e1e96ae8c0800061f0622140c9146bd4e3ad0925984",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p002": {
+    "fingerprint": "d12d8447be403d36d51ac36280b28f8d2a45f5a350e02e17e4f0eb106d776786",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character",
+      "Hasterer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "deputy director",
+        "relation": "interact",
+        "evidence": "he heard the voice of the deputy director behind him—he wanted to use the telephone but K. stood in his way.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p003": {
+    "fingerprint": "794dbe0c3c4a33658f2207f425d6d01292889454754a79a4d520c32ba39ee707",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character",
+      "Hasterer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p004": {
+    "fingerprint": "71b032fd04fa0258e172257148eba6b8fe707d7ac9a7c03ab4440d1bf8ff7755",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p005": {
+    "fingerprint": "ef37a6719157a0326bcac79c0fbf8abcc8328995ba143bc6400fde73f568b28f",
+    "nodes": {
+      "K.": "character",
+      "Rabensteiner": "character",
+      "Kullich": "character",
+      "Kaminer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p006": {
+    "fingerprint": "72bd4a2089f238ad82a0d657dd3fd7b5376856d47b874bd6a76e8bc0b9620777",
+    "nodes": {
+      "K": "character",
+      "Juliusstrasse": "place"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "Juliusstrasse",
+        "relation": "situe dans",
+        "evidence": "K. had been told that the building was in Juliusstrasse, but when he stood at the street's entrance it consisted on each side of almost nothing but monotonous, grey constructions",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p007": {
+    "fingerprint": "b1680d0f3b772af7beaecc4926c35aeb9340753352ed00a8bf9110dce3c64f48",
+    "nodes": {
+      "K.": "character",
+      "the examining magistrate": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p008": {
+    "fingerprint": "eef96285433430500aeafdb5d8dce7031da0733ea4f445437a87d4dd26c63915",
+    "nodes": {
+      "K": "character",
+      "the bank": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p009": {
+    "fingerprint": "96bc0bfd6957ce81cc84a58ff9635afe5e8a8a5d1a432d3f5d700d47c072833f",
+    "nodes": {
+      "K.": "character",
+      "Willem": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p010": {
+    "fingerprint": "12712a9a009e8bf42a66a4c265bab4564d9a18480d128a38535cbdf21d24d5ca",
+    "nodes": {
+      "K": "character",
+      "Willem": "character",
+      "courtroom": "place",
+      "stairs": "place",
+      "two small lads": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "two small lads",
+        "relation": "held-by",
+        "evidence": "two small lads with sly faces like grown-up scoundrels held him by his trouser-legs",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p011": {
+    "fingerprint": "f618902683f3e0c5016b08240535c953e8c936773429cb1acac95fb53df98655",
+    "nodes": {
+      "K": "character",
+      "Lanz": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "Lanz",
+        "relation": "invent",
+        "evidence": "he invented a joiner called Lanz—that name occurred to him because the captain, Mrs. Grubach's nephew, was called Lanz—so that he could ask at every flat whether Lanz the joiner lived there",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "Lanz",
+        "target": "Mrs. Grubach",
+        "relation": "nephew-of",
+        "evidence": "the captain, Mrs. Grubach's nephew, was called Lanz",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p012": {
+    "fingerprint": "f71bfb432bd7160d98b64c56a482a42707ff68c896c1fd3c3ebb742fa282a91d",
+    "nodes": {
+      "K.": "character",
+      "Lanz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p013": {
+    "fingerprint": "b71f1330ee387135d0747f49186c39805c36ec902d9b90617bdcfedbef4b63aa",
+    "nodes": {
+      "Lanz": "character",
+      "a friendly, young worker": "character",
+      "a young woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p014": {
+    "fingerprint": "5bf615c6559aacf25eb83b09e571a6333035f1917eb66f079b0a97bd1e01128b",
+    "nodes": {
+      "K.": "character",
+      "Lanz": "character",
+      "young woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p015": {
+    "fingerprint": "50ed4b98e7a12d01a67fd52967213c690ddfc4bb9cc7b2ed360c00fd89d3acbf",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p016": {
+    "fingerprint": "508ec36287477a5952a6e29482711ed80ed124d31d49a160640fb4ace881f93a",
+    "nodes": {
+      "K.": "character",
+      "the man": "character",
+      "the youth": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p017": {
+    "fingerprint": "162cda4fdd7d004ee2d5ed7dfea1fcb219a6d28343c678280811eb337923cf21",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p018": {
+    "fingerprint": "631793e48a8a69ecddebfd821ad8acb7df44b823afd0e74e21b8b3d462736c3a",
+    "nodes": {
+      "K.": "character",
+      "the right hand side of the hall": "place",
+      "the left hand side": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p019": {
+    "fingerprint": "f11957cae8957a7f1cdc42ab1d899b914d110d9f417d7b306d4bf5e2de579a5a",
+    "nodes": {
+      "K.": "character",
+      "the man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p020": {
+    "fingerprint": "5b165fead71d95ede5524ee684048fbd54d0e602ee8340f055836953ec10d2b2",
+    "nodes": {
+      "K.": "character",
+      "the judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p021": {
+    "fingerprint": "1d31a549cfdad99639ad872bcc372d8a4c89276a44463fcd8bda81959cc079de",
+    "nodes": {
+      "K.": "character",
+      "the people": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p022": {
+    "fingerprint": "194923bac0d12567661a8a69c580f8a8e8b50ab069be5619c873170bac5ae570",
+    "nodes": {
+      "K.": "character",
+      "My Lord": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p023": {
+    "fingerprint": "604734d75fa49843020b08c31f0acdb6f8900391cc068c39274e306d7842a065",
+    "nodes": {
+      "K.": "character",
+      "the young washerwoman": "character",
+      "the judge": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the judge",
+        "relation": "pleasure",
+        "evidence": "It was only the judge who gave K. any direct pleasure, as he seemed to have been immediately struck by K.'s words.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p024": {
+    "fingerprint": "58f542b776f228e541d55861361afe3176455074c9a810d4a83bf7be8dc8886f",
+    "nodes": {
+      "K.": "character",
+      "the examining judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p025": {
+    "fingerprint": "c5fc36158587011ef6aab8cac291c560b6016796d5cd5d7886d5dc586ba68b71",
+    "nodes": {
+      "K.": "character",
+      "the judge": "character",
+      "the people in the front row": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p026": {
+    "fingerprint": "c7193b75caabd3e1b2f577be9e6ffa339b8a03f0591476a7bd1c9ea8659d3031",
+    "nodes": {
+      "K": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p027": {
+    "fingerprint": "6246b12cb15f09559e244839707318e31454b94ec1ec46212a895203da13d13b",
+    "nodes": {
+      "K": "character",
+      "the examining judge": "character",
+      "ten days ago I was placed under arrest": "event",
+      "two police thugs": "character",
+      "some house painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "the examining judge",
+        "relation": "compare",
+        "evidence": "I'm sure the examining judge can speak far better than I can, it is part of his job after all.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p028": {
+    "fingerprint": "b3e47b23368571dec63331f31376d90fa6126b9f5b2b5439752446d05a8c6354",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p029": {
+    "fingerprint": "adefa9d0f172abd873e296f347de68defff831697d051e2dbde7cc8d2411cb24",
+    "nodes": {
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p030": {
+    "fingerprint": "9eedbec552f7cc01bd840a11b214dd967cebdea0ed7199bb70d2f2f85caaf102",
+    "nodes": {
+      "K.": "character",
+      "the judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p031": {
+    "fingerprint": "1878acb2182871feef1708f8b02f5c19dbd475d0bff442b7d674ab63ab7bba07",
+    "nodes": {
+      "his lordship the judge": "character",
+      "the man behind him": "character",
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p032": {
+    "fingerprint": "d698f2f386300e5e8ee9cac1fbe42c6aa23e1c9bef6a00813428dc264d44a31c",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p033": {
+    "fingerprint": "b19014e10f2c8be1d1c010495478cdf160adc6959b5e2700e36e6f3c64487efd",
+    "nodes": {
+      "K.": "character",
+      "the crowd": "character",
+      "this court": "organization",
+      "a high-level judiciary": "organization"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the crowd",
+        "relation": "control",
+        "evidence": "silence, which showed how well K. was in control of the crowd.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p034": {
+    "fingerprint": "b0320ae4224ccc205e8a0f092e8480b8cd91ece2f0dc8efa2fd786b24f39c3c5",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p035": {
+    "fingerprint": "bc51cb5afd23b4dc1035ce2da3fb9484807c1c5024c0bf692ccf2d6855e8d1bf",
+    "nodes": {
+      "K.": "character",
+      "the washerwoman": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the washerwoman",
+        "relation": "knows",
+        "evidence": "It was the washerwoman whom K. had recognised as a likely source of disturbance as soon as she had entered.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p036": {
+    "fingerprint": "ec719c20d9486c2ca2559e90d39ce009f791667eeacbfd7a6b6e3dc9f8355b7d",
+    "nodes": {
+      "K.": "character",
+      "the pair": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p037": {
+    "fingerprint": "c202990d464776c81b1f0708d7790e4e800796e4d8e016f9a0bcc1739c0bcbdf",
+    "nodes": {
+      "K.": "character",
+      "examining judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p038": {
+    "fingerprint": "5704ed55b55be4a19fa883154f11f38ff9dd695fcbde708fa9b2980a10d30696",
+    "nodes": {
+      "K.": "character",
+      "the examining judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch02_p039": {
+    "fingerprint": "915da9d12e39669abdf7f3520a694a2081e91220ce874f57a3a3c9abcde66ac9",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p001": {
+    "fingerprint": "825df5920384cc264109ec4f90654d4096bb8dae6ecebad5d60bedc01bd41c63",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p002": {
+    "fingerprint": "73a495e32b61528d88d9c3df28d02e1850b0613af9730f726669ecab66715af0",
+    "nodes": {
+      "K.": "character",
+      "the woman": "character",
+      "the examining judge": "character",
+      "my husband": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p003": {
+    "fingerprint": "ab9c8f6244bf5feb67af3d54085b0b42537e41beba9473db51d832a0d3b8a323",
+    "nodes": {
+      "K.": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p004": {
+    "fingerprint": "77eb5200f354b61ce1cc247bc0ccb7c66d59a9c5a6e1b5e3709f253fecd34de9",
+    "nodes": {
+      "K.": "character",
+      "the woman": "character",
+      "the student": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p005": {
+    "fingerprint": "9e2228b1b38436236a94c37e29215b0fc9113c6c8236814d5d729f40e00c942a",
+    "nodes": {
+      "K.": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p006": {
+    "fingerprint": "803f09f8f657bdb7d913c116a042989cfd8137c8010eeb9bef38accb95c58696",
+    "nodes": {
+      "K.": "character",
+      "Grete": "character",
+      "Hans": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p007": {
+    "fingerprint": "36ab78d92b4dc0dcf438aaa1d307bf308e6af7343697460af054132096f1b1f3",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p008": {
+    "fingerprint": "ae872bfee54ae37de340b80aebe23e40358368e6cfa84d9a7caef5b2051b9b94",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p009": {
+    "fingerprint": "f1e4dec553eadba7b32fedfa2a815c76b715df9e7b7f88d91a3ca9126c4b8736",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p010": {
+    "fingerprint": "d7e38494212c51162ccac245d507a28aa3656e26e562389ea40e7a8215f9968b",
+    "nodes": {
+      "the examining judge": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p011": {
+    "fingerprint": "4f14b40f7c4baf7fd636024727f242c1afce9dad240dc50869c683cc8f39e5f2",
+    "nodes": {
+      "examining judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p012": {
+    "fingerprint": "a7a320a4ff2800aaa3a5bc43665f0582b7dcdfa099d5cae2d62143d2d49bbf36",
+    "nodes": {
+      "the examining judge": "character",
+      "my husband": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p013": {
+    "fingerprint": "5a0a21241e60baa73c2ceec4c064ea05f56a07fa2a0165b63b6da601a64021a9",
+    "nodes": {
+      "K.": "character",
+      "Berthold": "character",
+      "the student": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p014": {
+    "fingerprint": "7378a9e94783f3a8412689be53f434e3b05aa55d8b06765c999034c7ec41e0c4",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "the woman": "character"
+    },
+    "relations": [
+      {
+        "source": "the student",
+        "target": "K.",
+        "relation": "ignored",
+        "evidence": "The student, in contrast, seemed to take no notice of K. at all",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p015": {
+    "fingerprint": "14eeccf9496f91c948889a0796ac371d82e6901ccd8b5daf97da7910e6632fff",
+    "nodes": {
+      "the woman": "character",
+      "the court": "organization",
+      "K.": "character",
+      "the examining judge": "character",
+      "his cronies": "character",
+      "the student": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p016": {
+    "fingerprint": "80d7026afa069ffc110b2a4a264e2faa7e99d3fd73ebaee4bdf6edf44d155429",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p017": {
+    "fingerprint": "048ad74a9379fd48709c053dff7f07a89c242db2a6a57857c9ba73e15e626ebc",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "the examining judge": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p018": {
+    "fingerprint": "782bb2f79a34ce9e0a5371e45ccb9694870eef36605e11cce291c6cee6fff08b",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p019": {
+    "fingerprint": "6ab13747faef5ccae20f80563f775c55226919fcfa10a9d308c1441c2d22ea41",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "the woman": "character",
+      "Elsa": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p020": {
+    "fingerprint": "aff8fe5a5ebf7428bcc5be87b9826f9985657b496ac5563d6946fc316c2d3be2",
+    "nodes": {
+      "K.": "character",
+      "the student": "character",
+      "Elsa": "character",
+      "the woman": "character"
+    },
+    "relations": [
+      {
+        "source": "the student",
+        "target": "the woman",
+        "relation": "carrier",
+        "evidence": "The student carried the woman up these steps",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p021": {
+    "fingerprint": "3c74a0b9b21c4dd8f402958c1f1834c39cc6f2041254cdb0184df6a0dbf4591e",
+    "nodes": {
+      "K.": "character",
+      "the woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p022": {
+    "fingerprint": "10d91411b8dfdaf95ddb18196df374b731a825f1243aa2c2ee8864dd9de8fa43",
+    "nodes": {
+      "K.": "character",
+      "the court": "organization",
+      "the judge": "character",
+      "the attic": "place",
+      "the bank": "place",
+      "the square": "place"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the judge",
+        "relation": "compares-with",
+        "evidence": "What a position it was that K. found himself in, compared with the judge sitting up in the attic!",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the court",
+        "target": "the attic",
+        "relation": "holds-hearings-in",
+        "evidence": "K. also now understood that the court was ashamed to summon those it accused to the attic of this building for the initial hearing",
+        "source_kind": "organization",
+        "target_kind": "place"
+      },
+      {
+        "source": "K.",
+        "target": "the bank",
+        "relation": "works-at",
+        "evidence": "K., at the bank, had a big office with an ante-room",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p023": {
+    "fingerprint": "d5f900ca60ea02de0ad72c028da085ac6d9fdfa444e87e88e0e1081a720c62e3",
+    "nodes": {
+      "K.": "character",
+      "examining judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p024": {
+    "fingerprint": "de394251fb249e87971ec31b234fe9ceb64f7dbd6aa22244a974217a88ebaf79",
+    "nodes": {
+      "K.": "character",
+      "the usher": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p025": {
+    "fingerprint": "89d15a6795b824071d9a7ffe0e123d8ffd545621989941645d7ce64ba0482f04",
+    "nodes": {
+      "K": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p026": {
+    "fingerprint": "f42f2fcd20aed76ec35bda57cc2596c439740b4e4e57000e52138a8e4873ae9f",
+    "nodes": {
+      "K.": "character",
+      "the usher": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p027": {
+    "fingerprint": "1ae86392595f8532664cc6489d3d338768816a27930266829b8a0beb228be708",
+    "nodes": {
+      "the usher": "character",
+      "K": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p028": {
+    "fingerprint": "a80d5428b8ce97894d33cc557a5f3685138d553fd8d8bf8a8f956ac5ddcdb9eb",
+    "nodes": {
+      "K": "character",
+      "the usher": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "the usher",
+        "relation": "follows",
+        "evidence": "\"Alright then,\" said K. finally, \"I'll come with you.\" And, quicker than the usher himself, he ran up the steps.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p029": {
+    "fingerprint": "c927b1bf0eb0d9231086790cea99a19a448b6cbee3530e216cd4ca786a182263",
+    "nodes": {
+      "K.": "character",
+      "the usher of the court": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p030": {
+    "fingerprint": "761ba95a44e0fe097a19e0cf0be4f6d3c35dbb12c8d515ddb94f4fb4a16f96b8",
+    "nodes": {
+      "K.": "character",
+      "usher of the court": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p031": {
+    "fingerprint": "6955c1fd726c87b86f8440679bca053ce215d6d1713fd9b1bc03cbe52801652f",
+    "nodes": {
+      "K.": "character",
+      "the usher of the court": "character",
+      "the man whom K. had first approached": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p032": {
+    "fingerprint": "709bb4c202a3ec0d63600a6b8413e7bb1203edffba55e4b1e54e2d57691554ca",
+    "nodes": {
+      "K.": "character",
+      "the man": "character",
+      "the usher of the court": "character",
+      "a security guard": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p033": {
+    "fingerprint": "88e853b623547443dd8462f7623b6b5111d14df52ce1826753abd8cdcfa058a3",
+    "nodes": {
+      "K.": "character",
+      "security guard": "character",
+      "usher of the court": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "security guard",
+        "relation": "approached_by",
+        "evidence": "K. was approached by a security guard, identifiable mainly by his sword, of which the scabbard seemed to be made of aluminium.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p034": {
+    "fingerprint": "79264578e2fd490f1626e256b245a12682bafdc97869eab4f2eae7c1144b0038",
+    "nodes": {
+      "K.": "character",
+      "the usher": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p035": {
+    "fingerprint": "1dfecc8a220a39777284b547d81df810cd3fe0c5c579aec8076a47b223f11704",
+    "nodes": {
+      "K.": "character",
+      "the usher": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p036": {
+    "fingerprint": "8b020d5b9f9ded998075804dcd78814eb614b531c63e1e3b15bbdd17029167ed",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p037": {
+    "fingerprint": "8fa7ba5c63a270842479cf26423233a8b0bf079827e86859802dd72d6bb7d00b",
+    "nodes": {
+      "K.": "character",
+      "the young woman": "character",
+      "the usher": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the young woman",
+        "relation": "knows",
+        "evidence": "But the young woman was the first to recognise that K.'s behaviour was caused by his feeling slightly unwell",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p038": {
+    "fingerprint": "8817b2163866ed3b5ed4a194d72196e2de44feca3cef4944415f93636747868f",
+    "nodes": {
+      "K.": "character",
+      "the girl": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p039": {
+    "fingerprint": "bf92e6dfbdc96965ca1bdd86c171077a7dea79f67eee28a8d85360969d1af13b",
+    "nodes": {
+      "K.": "character",
+      "the girl": "character",
+      "the man in the doorway": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the girl",
+        "relation": "helped-by",
+        "evidence": "she took a window pole that was leaning against the wall and pushed open a small hatch directly above K.'s head that led to the outside. But so much soot fell in that the girl had to immediately close the hatch again and clean the soot off K.'s hands with her handkerchief, as K. was too tired to do that for himself.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p040": {
+    "fingerprint": "3a8e7dd64a6bcf61b22e2dcc6c7fec86bd1fd3cd01f57ab3c7ab50399928dd26",
+    "nodes": {
+      "K.": "character",
+      "the usher": "character",
+      "the man": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the usher",
+        "relation": "searches-for",
+        "evidence": "He remembered the usher who, despite everything, would have been able to lead him out of there but who seemed to have gone long before. K. looked out between the man and the young woman who were standing in front of him but was unable to find the usher.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the man",
+        "target": "K.",
+        "relation": "speaks-to",
+        "evidence": "\"I think,\" said the man, who was elegantly dressed and whose appearance was made especially impressive with a grey waistcoat that had two long, sharply tailored points, \"the gentleman is feeling unwell because of the atmosphere here, so the best thing, and what he would most prefer, would be not to take him to the sick room but get him out of the offices altogether.\" \"That's right,\" exclaimed K., with such joy that he nearly interrupted what the man was saying",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p041": {
+    "fingerprint": "4e36f436147e6d1722407eefb0d364d188dc7749f8460b14a0c23e12ca420485",
+    "nodes": {
+      "the two of them": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p042": {
+    "fingerprint": "cb67165d012ad547e43d6f8706d46c726d2c0f2b4428aed5c1436a580b2afcdf",
+    "nodes": {
+      "the man": "character",
+      "the girl": "character",
+      "K": "character",
+      "the gentleman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p043": {
+    "fingerprint": "51bfe81b21693712a69060f1effbdbcf647152dc182e6858617e2319cad7a996",
+    "nodes": {
+      "the information-giver": "character",
+      "the man": "character",
+      "the management": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p044": {
+    "fingerprint": "05cd46a8558eaf4a8165b8a9e929104a975db463814fd69855b3263bd4a9d749",
+    "nodes": {
+      "K.": "character",
+      "the man": "character",
+      "the girl": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p045": {
+    "fingerprint": "561d600d11a59d7f6391fb43e3309405d861dcac2f0e1fcdedab7966ce45a832",
+    "nodes": {
+      "K.": "character",
+      "the information-giver": "character",
+      "the girl": "character",
+      "the defendant": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the defendant",
+        "relation": "speaks to",
+        "evidence": "just in front of the defendant whom K. had spoken to earlier",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p046": {
+    "fingerprint": "90950a36d6a833b5c72d62564c2f73f444afce91b5d733051a8e932b568c9b89",
+    "nodes": {
+      "K.": "character",
+      "the information-giver": "character",
+      "the girl": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p047": {
+    "fingerprint": "24ad2ee456ed73c05df30510ecc148568c84236e4e6671949b5a4c95926a88bd",
+    "nodes": {
+      "K.": "character",
+      "the girl": "character",
+      "the man leading him": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p048": {
+    "fingerprint": "eff9a1aed7fc5da6b57db22d25c37f32e4089b54881207c47b4e2cd6c337737c",
+    "nodes": {
+      "K.": "character",
+      "the young woman": "character",
+      "his companions": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch03_p049": {
+    "fingerprint": "709d76a8647d842c4f094718d179aac564d488c07b0f1fe3e8eed7cf12069050",
+    "nodes": {
+      "K.": "character",
+      "the young woman": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the young woman",
+        "relation": "interact",
+        "evidence": "They were hardly able to reply, and the young woman might even have fallen over if K. had not shut the door extremely fast.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p001": {
+    "fingerprint": "f19097fcb0a403de286254ac33c022d63286b8001edd00d06fad87eb0bc39dce",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p002": {
+    "fingerprint": "5a9dde9dfa542bf964d9a391fe7c19ec33c142d4209cd4b1b3eea9dd3ac484c8",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character",
+      "Montag": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p003": {
+    "fingerprint": "6dbd385f785c289b82d317f840c48dc74fc899497a45e4c842af153686d3fb6b",
+    "nodes": {
+      "Mrs. Grubach": "character",
+      "K.": "character",
+      "Miss Montag": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [
+      {
+        "source": "Mrs. Grubach",
+        "target": "K.",
+        "relation": "servant-master",
+        "evidence": "When Mrs. Grubach brought K. his breakfast—ever since the time when she had made K. so cross she didn't trust the maid to do the slightest job—he had no choice but to speak to her, for the first time in five days.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p004": {
+    "fingerprint": "b3e939740e056959d56b0fbab4938c78d30104c02d6d022d8a1767f64400f283",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p005": {
+    "fingerprint": "f75a53432729b1cff6c9515d0f917149328e516111a0c92f6ad729c4bf683ff6",
+    "nodes": {
+      "Mrs. Grubach": "character",
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p006": {
+    "fingerprint": "8f3c04165a1f084e55e206b702bc201e525e2e821b50bfebfff2b5525c28ee02",
+    "nodes": {
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character",
+      "Miss Montag": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p007": {
+    "fingerprint": "6b7254594cbf9f7413956bf7598635d9722b660ba83c2f37f0cb73750e12562e",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "K.": "character",
+      "Mrs. Grubach": "character",
+      "Miss Montag": "character",
+      "the captain": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p008": {
+    "fingerprint": "306f5c126e5d2eac5be6fd4b654b91b40551c760308a0569c3d94248899281d7",
+    "nodes": {
+      "Mrs. Grubach": "character",
+      "Miss Montag": "character",
+      "Mr. K.": "character",
+      "the maid": "character"
+    },
+    "relations": [
+      {
+        "source": "the maid",
+        "target": "Mr. K.",
+        "relation": "request",
+        "evidence": "It was the maid, to say that Miss Montag would like to have a few words with Mr. K., and therefore requested that he come to the dining room where she was waiting for him.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p009": {
+    "fingerprint": "3fd661cefb716d2575d955cc52bc7b454abe940bd105cbbacc07dd48f7952262",
+    "nodes": {
+      "Miss Montag": "character",
+      "Mrs. Grubach": "character",
+      "K.": "character",
+      "Miss Bürstner": "character",
+      "the dining room": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p010": {
+    "fingerprint": "8fe0b2357f5c77ca96523c7764e2674025664c38b55ee576dce3b90255ee6c1d",
+    "nodes": {
+      "K.": "character",
+      "Miss Montag": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p011": {
+    "fingerprint": "bc689cb7cd38cdbade16d107a85c2d0a01b4fedd73c2989eb7a4e001b0deeb6c",
+    "nodes": {
+      "Miss Montag": "character",
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [
+      {
+        "source": "Miss Montag",
+        "target": "K.",
+        "relation": "parle_a",
+        "evidence": "\"What is there to say, then?\" answered K., who was tired of Miss Montag continuously watching his lips.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p012": {
+    "fingerprint": "e0674dfac2e82e3f0e86297d553eeb83ae30a84c5d3a761f437c1dd80f0b6884",
+    "nodes": {
+      "K.": "character",
+      "Miss Montag": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Miss Montag",
+        "relation": "speak_to",
+        "evidence": "\"I thank you,\" said K. as soon as Miss Montag had finished.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p013": {
+    "fingerprint": "c76aba4fbe00775d98cd347275cdd9d93f438348528afd1494dd10ed9fe2c3ff",
+    "nodes": {
+      "K.": "character",
+      "Miss Montag": "character",
+      "Captain Lanz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p014": {
+    "fingerprint": "0c63d05c09d9d4b9904d6f0dedd2995311d34ed267dca1ce5c32065f4189f995",
+    "nodes": {
+      "K.": "character",
+      "Miss Montag": "character",
+      "the captain": "character",
+      "Miss Bürstner": "character",
+      "Mrs. Grubach": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p015": {
+    "fingerprint": "784b0ee364087c471ce0fc586ff176479c30dc2d4b9dbbaf8e95af5ab57db956",
+    "nodes": {
+      "K.": "character",
+      "Miss Montag": "character",
+      "the captain": "character",
+      "Mrs. Grubach": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch04_p016": {
+    "fingerprint": "fad65206393545553ed6c292ac7571a97bf8969e34e97e3e669046fa370c1d96",
+    "nodes": {
+      "Miss Bürstner": "character",
+      "Miss Montag": "character",
+      "K.": "character",
+      "the captain": "character"
+    },
+    "relations": [
+      {
+        "source": "Miss Montag",
+        "target": "the captain",
+        "relation": "discute-avec",
+        "evidence": "Miss Montag and the captain talking in the open doorway of the dining room",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p001": {
+    "fingerprint": "73b719837ca00551d11726100d26f3fab031a368fdd51b2e6d559f153192cf17",
+    "nodes": {
+      "K.": "character",
+      "dispatch department": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p002": {
+    "fingerprint": "f31bace8ec36a5626dc31b248fc76dd9e891cfc56779fea2185df719a6fd32e0",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character",
+      "Willem": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p003": {
+    "fingerprint": "ee3df3a96c7e27c133a173a9bd2c41dd8eedf8ab96e33c4c6fa13184917eed5a",
+    "nodes": {
+      "Franz": "character",
+      "Willem": "character",
+      "K.": "character",
+      "the third man": "character"
+    },
+    "relations": [
+      {
+        "source": "Franz",
+        "target": "Willem",
+        "relation": "speak-to",
+        "evidence": "\"Franz,\" said Willem, turning to the other policeman, \"didn't I tell you that the gentleman didn't say he wanted us to be punished. Now you can hear for yourself, he didn't even know we'd have to be punished.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the third man",
+        "target": "K.",
+        "relation": "speak-to",
+        "evidence": "\"Don't you let them persuade you, talking like that,\" said the third man to K., \"this punishment is both just and unavoidable.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p004": {
+    "fingerprint": "be0558164ad3d6cd126d7ef846d38049bb63810f106fb2d376a4d5668427f3e8",
+    "nodes": {
+      "Mr. K.": "character",
+      "Willem": "character",
+      "the whip-man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p005": {
+    "fingerprint": "767cfded70a5c1b1b6f13604cc62befb2844a71575c2f7d06b31b9da12112c11",
+    "nodes": {
+      "K.": "character",
+      "Willem": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p006": {
+    "fingerprint": "b032cb70d868479216f09f1fa85b6aeee8c9ae6ef5b90c1a00f0d613f1333a82",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p007": {
+    "fingerprint": "c00c5a90a245e7f2b215ad3d2e477e56144ce8b7fde14c04b57653d942668c50",
+    "nodes": {
+      "Franz": "character",
+      "K.": "character",
+      "Willem": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p008": {
+    "fingerprint": "0e694606066b88712117cd4f863ba661e0aeb39e4c98fe842b4066f180acb3e1",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character",
+      "Willem": "character",
+      "the whip-man": "character",
+      "the servitor": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p009": {
+    "fingerprint": "221e8d55752b99bafd425984d33f773922e25ea3758eef182570b82b524e222a",
+    "nodes": {
+      "K.": "character",
+      "chief clerk": "character",
+      "Franz": "character",
+      "yard": "place",
+      "junk room": "place",
+      "home": "place"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "chief clerk",
+        "relation": "speak_to",
+        "evidence": "\"Good evening, chief clerk,\" somebody called back. \"Is there anything wrong?\" \"No, no,\" answered K., \"it's only a dog yelping in the yard.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p010": {
+    "fingerprint": "be0555711118727015cd86d39d2f6c534ccd6aa4d7e31a109544bdb5fd2a19ad",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character",
+      "junior officers": "character",
+      "junior bank staff": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Franz",
+        "relation": "cause",
+        "evidence": "if Franz had not screamed like that—clearly it must have caused a great deal of pain but it's important to maintain control of oneself at important moments—if Franz had not screamed then it was at least highly probable that K. would have been able to dissuade the whip-man",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "junior bank staff",
+        "relation": "haggle_with",
+        "evidence": "as soon as Franz started screaming. K. could not possibly have let the junior bank staff, and perhaps even all sorts of other people, come along and catch him by surprise as he haggled with those people in the junk room",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p011": {
+    "fingerprint": "fc835a6fa644014a1c6d4f28c9f7ed0f9de426fb7f4ae7c23577bdb6775c79b4",
+    "nodes": {
+      "K.": "character",
+      "Franz": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p012": {
+    "fingerprint": "eb816a5e28bd3cc1b74e04104f6a96efb94c7a3f7817ce8968908df73d09ca30",
+    "nodes": {
+      "K": "character",
+      "Franz": "character",
+      "the whip-man": "character",
+      "the two policemen": "character",
+      "the high officials": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p013": {
+    "fingerprint": "3fb811ec3b8702b42be98161f23d106230defccf301f1c824ce60ecffb72c442",
+    "nodes": {
+      "Franz": "character",
+      "K.": "character",
+      "the bank": "place",
+      "the junk room": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch05_p014": {
+    "fingerprint": "702e26a666026b023c96cf5d114b32a2effcba5e5c9582464d67398242f73ecd",
+    "nodes": {
+      "K": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p001": {
+    "fingerprint": "1ddcab10e7bf6146da66475fba58242396c094c91a99c104b231859a0e429cad",
+    "nodes": {
+      "K.": "character",
+      "Uncle Karl": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Uncle Karl",
+        "relation": "guardian",
+        "evidence": "K.'s uncle was always in a hurry, as he suffered from the unfortunate belief that he had a number of things to do while he was in the big city and had to settle all of them in one day—his visits were only ever for one day—and at the same time thought he could not forgo any conversation or piece of business or pleasure that might arise by chance. Uncle Karl was K.'s former guardian, and so K. was duty-bound to help him in all of this as well as to offer him a bed for the night.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p002": {
+    "fingerprint": "07763dbc69423aab3acd3aedbe462c11ecb2b821574b5b89c3dfae04b35fa67a",
+    "nodes": {
+      "K.": "character",
+      "Uncle Karl": "character",
+      "Josef": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Uncle Karl",
+        "relation": "guardian",
+        "evidence": "Uncle Karl was K.'s former guardian, and so K. was duty-bound to help him in all of this as well as to offer him a bed for the night.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p003": {
+    "fingerprint": "7d2c20dd22d7d8d86294147f302574a1f4d44e90e7c9782b0038686f17af2ff7",
+    "nodes": {
+      "Josef": "character",
+      "K.": "character",
+      "his uncle": "character",
+      "Erna": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p004": {
+    "fingerprint": "baa56a203a3cfc35be0cd6237dc9bfc5018e3ed783c4e8daad2965635eec7f56",
+    "nodes": {
+      "Josef": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p005": {
+    "fingerprint": "05300864d35e3682a3faa70ccb1dc231e4b3cfdd2750a1c8b92d40a156f6090f",
+    "nodes": {
+      "one of the staff": "character",
+      "the chief clerk": "character",
+      "the bank clerk": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p006": {
+    "fingerprint": "f81e6876bc781a0d2a70cfcf7d6cb01ee7a9635a08e3e8accd026207bde26644",
+    "nodes": {
+      "K.": "character",
+      "Erna": "character",
+      "K.'s uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p007": {
+    "fingerprint": "fb51446fd099538b631d503a26df4632904e1e44019ccb01995b7c2869cdb853",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "Josef": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p008": {
+    "fingerprint": "73a926e72489ed8275ea41b19965488dcbe29c88f6eb23a1285d270657b3c7da",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "Josef": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "his uncle",
+        "relation": "family",
+        "evidence": "\"No,\" said K. as he stood up, \"and you're speaking too loud, Uncle, I expect one of the staff is listening at the door and I find that rather unpleasant. It's best if we go somewhere else, then I can answer all your questions, as far as I can. And I know very well that I have to account to the family for what I do.\" \"You certainly do!\" his uncle shouted",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p009": {
+    "fingerprint": "0b2114f0eb11393b389351f32bf0203d49756362323f4a561cbb0238dc98d206",
+    "nodes": {
+      "the young man": "character",
+      "K.": "character",
+      "K.'s uncle": "character",
+      "the bank": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p010": {
+    "fingerprint": "dd7ef8bc26d34aff6506c47b3a05cfb9ed5e00e354cce804077c993d654e44c5",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "his uncle",
+        "relation": "family",
+        "evidence": "\"tell me everything about this trial; what sort of\ntrial is it?\" K. made a few comments which conveyed little information, even laughed a little, and it was only when they reached the front steps that he explained to his uncle that he had not wanted to talk openly in front of those people.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p011": {
+    "fingerprint": "90a779f6d3d3a68deb38c4e7bb514d14f9a7ccd3bee9c49a453b1ce8056f1f66",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p012": {
+    "fingerprint": "37452649152674e52c835022858a3839bb38ac0aafd780518918d82c062307a2",
+    "nodes": {
+      "K.": "character",
+      "Josef": "character",
+      "his uncle": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "his uncle",
+        "relation": "family",
+        "evidence": "\"You could forbid me to leave,\" said K., who had been drawn slightly into his uncle's way of thinking by what he had been saying.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p013": {
+    "fingerprint": "457b7c670578db092418094d56be6a374b90ede0e502afeaff6ba6c629be6a64",
+    "nodes": {
+      "Josef": "character",
+      "K.": "character",
+      "his uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p014": {
+    "fingerprint": "33dca41214e350d9c095b89e01902b368304a3f528a67aab6eb40def46fa2a4d",
+    "nodes": {
+      "K": "character",
+      "his uncle": "character",
+      "Erna": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p015": {
+    "fingerprint": "f30e83f0b3774b661417d20a1881534763783d6f56abe7210cda0c9f81a442e0",
+    "nodes": {
+      "K.": "character",
+      "Erna": "character",
+      "Dr. Huld": "character",
+      "his uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p016": {
+    "fingerprint": "42313add18cf9e53a8e73f0cafe53b2280ee84a9e78cf80d0ae3b3c66a56028c",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "Miss Bürstner": "character",
+      "the court offices": "place",
+      "Huld": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "his uncle",
+        "relation": "tells about",
+        "evidence": "K. instantly began telling his uncle about what had been happening, holding nothing back—being completely open with him was the only way that K. could protest at his uncle's belief that the trial was a great disgrace.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p017": {
+    "fingerprint": "0c34b89942f0178821245cfdb97c192d82723a569fc2fb6f2993a783abff6c1b",
+    "nodes": {
+      "K.": "character",
+      "K.'s uncle": "character",
+      "Dr. Huld": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p018": {
+    "fingerprint": "567547afff6daa69c4af81695b52cdc695d709d3a3bf8a9c1f4a5edd168d672a",
+    "nodes": {
+      "K.": "character",
+      "Josef": "character",
+      "Dr. Huld": "character",
+      "the girl": "character",
+      "his uncle": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Josef",
+        "relation": "follows",
+        "evidence": "\"Come along, Josef,\" he then said to K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "the girl",
+        "relation": "looks at",
+        "evidence": "K. continued to look at the girl in amazement",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p019": {
+    "fingerprint": "89ede802a595d81a93956108170cb29251a56aead2e303388b2d932d3d7d4cb1",
+    "nodes": {
+      "Leni": "character",
+      "Albert": "character",
+      "the lawyer": "character",
+      "K.'s uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p020": {
+    "fingerprint": "92797fe6066c430c4df33ba3cec908a5bc46f6645b1fd83b182cd335d5759ac0",
+    "nodes": {
+      "K.": "character",
+      "the maid": "character",
+      "his uncle": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p021": {
+    "fingerprint": "a1452951dde49a7a5f686473f3b8026cf7c63a1c3b5c4fc1aec4e18e7efbf728",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "the lawyer's attendant": "character",
+      "Dr. Huld": "character",
+      "Dr. Huld's carer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p022": {
+    "fingerprint": "511511ee947c681ee1b710049bdeb7366f64f394aed06932dccdd1ecd85e1dce",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "the invalid": "character",
+      "Leni": "character",
+      "Josef K.": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "his uncle",
+        "relation": "family",
+        "evidence": "he, of course, jumped up as if he had just been stabbed. \"You damned ...,\" in the first gurglings of his excitement his words could hardly be understood, K. was startled even though he had been expecting something of the sort and ran to his uncle with the intention, no doubt, of closing his mouth with both his hands.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "Josef K.",
+        "relation": "family",
+        "evidence": "\"My nephew's,\" said K.'s uncle, \"and I've brought him along with me.\" And he introduced him, \"Chief Clerk Josef K.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the invalid",
+        "target": "Leni",
+        "relation": "addressing",
+        "evidence": "\"You can say anything in front of Leni,\" said the invalid, in a tone that was unmistakably imploring.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p023": {
+    "fingerprint": "e21d7dcbf20f261bbf6e8080551e1f8023251d5ae6305d5739844b6e83a5e5f5",
+    "nodes": {
+      "the lawyer": "character",
+      "K.'s uncle": "character",
+      "Chief Clerk Josef K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p024": {
+    "fingerprint": "4b2bed467368a23db61e9fce5799da883c9a590f66e7cc43aff3ca529481dd54",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character",
+      "his uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p025": {
+    "fingerprint": "4dde63a4d8b0f0e929f2aeca2a70798e2745609eaa33dc31d28d5d563c3b46bf",
+    "nodes": {
+      "K": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p026": {
+    "fingerprint": "305d7fe80e821e5a36c2ba285d0f111ed5a95863fa526fe8d6241b338bb3618a",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character",
+      "K.'s uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p027": {
+    "fingerprint": "892dcc6e585f62014200e646eebffde41dd9f45699b0ab5576d3df889de4a086",
+    "nodes": {
+      "K.": "character",
+      "K.'s uncle": "character",
+      "the lawyer": "character",
+      "an elderly gentleman": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "K.'s uncle",
+        "relation": "family",
+        "evidence": "In the light of the candle held up by K.'s uncle an elderly gentleman could be seen sitting beside a small table.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p028": {
+    "fingerprint": "59210ee2dbfd1dd585cdcea2358e202b3ec1198b6d3393f174369268db9175b2",
+    "nodes": {
+      "the lawyer": "character",
+      "Albert K.": "character",
+      "Josef K.": "character",
+      "Leni": "character",
+      "the office director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p029": {
+    "fingerprint": "d971c138db5f5135dc2d84fd37c3e809d4e9c13a447c0cbfe54d7ceb29770739",
+    "nodes": {
+      "K.": "character",
+      "office director": "character",
+      "K.'s uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p030": {
+    "fingerprint": "cfaef15c559ac2e022b74c560b777d55cc6fc14432199963d050af0313cce9eb",
+    "nodes": {
+      "K.": "character",
+      "office director": "character",
+      "care assistant": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "office director",
+        "relation": "ignore",
+        "evidence": "K., leaning against the bedpost, was totally ignored by the office director",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p031": {
+    "fingerprint": "a24acd33f76421cb177a1e3fe61c830d6870079736fa965bbf20126d471a2b25",
+    "nodes": {
+      "K.": "character",
+      "office director": "character",
+      "lawyer's office": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p032": {
+    "fingerprint": "ecb14c874366da1466f93c59ae4dd9d6b89d8ef36b72a7c21c640d3f533f3a93",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the carer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p033": {
+    "fingerprint": "b7e2dcbb61401f279fa288ce1f586524d3e0aa350034d26a817273d1e1e9cf9e",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p034": {
+    "fingerprint": "9d59b3bafe6a0a13904f3b538707037c5984d7b099f68b56c2254add12c57efa",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the accused": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "embrace",
+        "evidence": "K. replied to that last comment merely by embracing Leni and drawing her towards him",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p035": {
+    "fingerprint": "05a0d3dc39440f6be60af763c219dc247c32bcb3f7afc32d6d790f4e96fb987f",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p036": {
+    "fingerprint": "25d4b7945e39f7b20eb90ef2870aa8fc8281efc2bc2eb0638ad4f9ca9c976e80",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p037": {
+    "fingerprint": "12c23b8f595bce654968b961fa8cdbf989d3c73b7357ca5d1470f98ee7614379",
+    "nodes": {
+      "K": "character",
+      "Leni": "character",
+      "Elsa": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p038": {
+    "fingerprint": "df76fb081d11a0ee0b7a7eb42e81a6ed396472c16cb11a84bc2664eb42101624",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "discuss",
+        "evidence": "\"No,\" said K., \"she isn't gentle or friendly, and nor would she be capable of sacrificing herself for me. But I've never yet asked any of those things of her. I've never looked at this picture as closely as you.\" \"You can't think much of her, then,\" said Leni.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p039": {
+    "fingerprint": "c6146ba0ec71abd9ac63be255ec73e2e101af428b47f69b8c89c6b4db1b94ee3",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p040": {
+    "fingerprint": "bb68a6572f45856de90f8612f1ff3de39544aba2c03fad26fe12d108fe8d0262",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "K.'s uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p041": {
+    "fingerprint": "0b4543ac4b57fd9cacc6f1526090824c2ff43c4e72c8196b103c5476e44ab787",
+    "nodes": {
+      "your uncle": "character",
+      "the lawyer": "character",
+      "the office director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch06_p042": {
+    "fingerprint": "969160fed572b0d33e6ccfd95506829be92c7fc897730ba96fb6fc15a8496eeb",
+    "nodes": {
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p001": {
+    "fingerprint": "e95408b961ab2b4f471e83b6cddadba9c361397f5dd97f2e1df5e0a6907b2191",
+    "nodes": {
+      "K.": "character",
+      "court": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p002": {
+    "fingerprint": "de944dfb7f32239998fe55779d0bc603ed50b04e1abcc4f562788fe6148686c0",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "knows_not",
+        "evidence": "K. had no idea what actions the lawyer was taking",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p003": {
+    "fingerprint": "ba50ed20cc88d8898cc020ea57de0454e274c62e5c16adf8a58c226c9f07af90",
+    "nodes": {
+      "K": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p004": {
+    "fingerprint": "174dfea74c422d320d7d3992a246a439911b8c45ea8c269fc4a9bf710a5c0a22",
+    "nodes": {
+      "K.": "character",
+      "the applicant": "character",
+      "the court": "organization",
+      "the accused": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "the court",
+        "target": "the accused",
+        "relation": "denies-access-to",
+        "evidence": "But K. should not forget that the trial would not be public, if the court deems it necessary it can be made public but there is no law that says it has to be. As a result, the accused and his defence don't have access even to the court records",
+        "source_kind": "organization",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p005": {
+    "fingerprint": "540705f826d62a5517f361a1ef6095053b260a6e14088c0e51c337df9cbad7bd",
+    "nodes": {
+      "K.": "character",
+      "the defence": "organization",
+      "the court": "place",
+      "the lawyers' room": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p006": {
+    "fingerprint": "0bb70a4541f0a745db5095a2dc1db30fbca7a9a293fb2007ff81988821070da3",
+    "nodes": {
+      "the court": "organization",
+      "these people": "character",
+      "the lawyers": "character",
+      "the management": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p007": {
+    "fingerprint": "823474e415c5b85edec20479ec5c753e721e4ffa2629a7320e043a308cdf3489",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p008": {
+    "fingerprint": "0f1f452981d6ee90a9455317dcbbbda0df51b0e361affa23ebb376bf6361e2b6",
+    "nodes": {
+      "K.": "character",
+      "the accused": "character",
+      "the lawyer": "character",
+      "the court organisation": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p009": {
+    "fingerprint": "65d0fa0cfde6f49881e4010f260c4b2cd518ed8a3bb5912b99008c9f54bc4355",
+    "nodes": {
+      "K.": "character",
+      "Dr. Huld": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p010": {
+    "fingerprint": "c83f9556d720d84aebea5ecdbb14980860bed548565f821d8e6b3cf498e95407",
+    "nodes": {
+      "K.": "character",
+      "court officials": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p011": {
+    "fingerprint": "f9a6834b83cb51da1eb566c1f85c17e75c9dfe7e027d7cb252ef3c3f58e830a8",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p012": {
+    "fingerprint": "ada9ec5da30ff1042a1895b25229b697bab2ac67c31f924b04de55777788cd7d",
+    "nodes": {
+      "court": "place",
+      "civil servants": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p013": {
+    "fingerprint": "d00cb7a8ae57445a0d3533212f89e09db24f5894110a79ecdc341d63bdec012d",
+    "nodes": {
+      "K.": "character",
+      "the officials": "organization",
+      "the defence": "character",
+      "the lawyers": "character",
+      "one of the older officials": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the officials",
+        "relation": "irritated by",
+        "evidence": "does it still surprise K. that the officials are irritated and often express themselves about the litigants in unflattering ways",
+        "source_kind": "character",
+        "target_kind": "organization"
+      },
+      {
+        "source": "one of the older officials",
+        "target": "the lawyers",
+        "relation": "dealing with",
+        "evidence": "One of the older officials, a good and peaceful man, was dealing with a difficult matter for the court which had become very confused, especially thanks to the contributions from the lawyers",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p014": {
+    "fingerprint": "fc97b2f44e306d403ee45605b0e89afd388db03d46c7e66be70322b67b8ee5de",
+    "nodes": {
+      "the lawyers": "organization",
+      "the old man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p015": {
+    "fingerprint": "a74687f820c11874838101b8fa5cf18ba20dd77e0f04e733953f14d5bde52f95",
+    "nodes": {
+      "old gentleman": "character",
+      "those who were at the bottom of the steps": "character",
+      "junior lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p016": {
+    "fingerprint": "d5ce1d2e0bc451033cfb89251069a6dc495efdedbea2801c5edc145de466bf13",
+    "nodes": {
+      "K.": "character",
+      "the officials": "organization",
+      "the court organism": "theme",
+      "the lawyers": "character",
+      "the office director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p017": {
+    "fingerprint": "ac770e4e654484ede64ab5e355a17c1be2f3daff41dd50532b88e4d6a9e4ec5a",
+    "nodes": {
+      "K": "character",
+      "office director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p018": {
+    "fingerprint": "1b95715fceaac6147091b7d266023bf6764bc027baba042b056dce2d89834f3e",
+    "nodes": {
+      "the accused": "character",
+      "a defendant": "character",
+      "a lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p019": {
+    "fingerprint": "22f1c9f4ca4f104ba96ec45b82a68ed54cd93769d8542862d5fd7703c1809634",
+    "nodes": {
+      "K.": "character",
+      "lawyer": "organization",
+      "court officials": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p020": {
+    "fingerprint": "76b26e3e5be72df76680d72c564ea2bff941066a3086bbb72eb98fba87f8a2fc",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p021": {
+    "fingerprint": "5f537236363dab4529886755699b2fea196ae78ced3fa18e50c200f68fdc9780",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p022": {
+    "fingerprint": "0f0315977b9987d091980e7f36800f282a25fa35444b34b8197edc4bed0500a3",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "Leni",
+        "target": "K.",
+        "relation": "friendship",
+        "evidence": "Leni would sometimes dare to gently stroke K.'s hair.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "Leni",
+        "target": "the lawyer",
+        "relation": "service",
+        "evidence": "when Leni contrived to bring the lawyer his tea while K. was there.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p023": {
+    "fingerprint": "b4d47652d16d1a85453e489a7a58112cad266c3833e95be0247c35dfa0608fc4",
+    "nodes": {
+      "Leni": "character",
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p024": {
+    "fingerprint": "f18bef12b3a60a91e31cf887f38f9ff56c77239b9302fa215826707820d96273",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p025": {
+    "fingerprint": "e07d4b1139af01803249b97693e31875e78707bac62bd8cd71a5b2352334e6c1",
+    "nodes": {
+      "K.": "character",
+      "his uncle": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p026": {
+    "fingerprint": "f05a898284e48c3f4778f42e9f41a5c2975873c00455660ab9f918ca17064824",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p027": {
+    "fingerprint": "a97c76188ed83a0adba0e9fe4f7d3b7c3b18db468780edc43c36ebbf90ab54fb",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "separation",
+        "evidence": "there was no choice but to take his representation away from the lawyer very soon, at best that very evening. The lawyer had told him, as he talked to him, that that was something unheard of and would probably do him a great deal of harm, but K. could not tolerate any impediment to his efforts where his trial was concerned",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p028": {
+    "fingerprint": "d61e12cd143b21f17dbafee8bb33b901f676d480badf8fe6383e0d3e52d52102",
+    "nodes": {
+      "K.": "character",
+      "the court": "organization",
+      "that slow-witted lawyer": "character",
+      "the manager's office": "place",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p029": {
+    "fingerprint": "631f7715c59b9e99ca4978589b02dfbd35cfb4fc1efdbba6767306457ba7bb9e",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character"
+    },
+    "relations": [
+      {
+        "source": "deputy director",
+        "target": "K.",
+        "relation": "interact",
+        "evidence": "the deputy director leant over K.'s desk, took his pencil from his hand, and drew the illustration on the writing pad that K. had intended for his ideas about his case.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p030": {
+    "fingerprint": "e7f5688e56f9d41861d2346729e7e0fd534bdb03d5f596bdb9d5caa48f1c34dd",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p031": {
+    "fingerprint": "c22d2f22805b0eedd06c9ba148eafdd503e6a122050dd9056f81779f2a850938",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p032": {
+    "fingerprint": "6b75b63f422f485bf2abab26925f77500ffbda67d02f04e5ab7e631fb62c0213",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p033": {
+    "fingerprint": "f56712634adbc55870c3cb23aaf1ac816f935d90b52c01ea90df7d843d93288f",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p034": {
+    "fingerprint": "8703760c05e9fbe462572a0ddb4de839129af1864ee01525d221e9247dd8c199",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character",
+      "the manufacturer": "character",
+      "the chief clerk": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the deputy director",
+        "relation": "meet",
+        "evidence": "although K. would have liked to make him ten times livelier as he feared the deputy director might disappear again. He need not have worried, the two gentlemen met each other, shook each other's hand and went together over to K.'s desk.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the manufacturer",
+        "target": "the chief clerk",
+        "relation": "point at",
+        "evidence": "The manufacturer said he was sorry to find the chief clerk so little inclined to do business, pointing to K. who, under the view of the deputy director, had bent back down over the papers.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p035": {
+    "fingerprint": "b9fbdf859effffafaf1f63654de205d99659a3b14e924211125f49327c32204b",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character",
+      "the chief clerk": "character",
+      "the manufacturer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p036": {
+    "fingerprint": "2e561a15b89c8685851c9007e2a3199e5e3e1bf9d26c4c0956282d6a8aa46a20",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character",
+      "the manufacturer": "character",
+      "the chief clerk": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p037": {
+    "fingerprint": "7e2981e8f63841daaf8ecfc3959f2ede6b75afc93f432ba2014a4a9942b0119a",
+    "nodes": {
+      "K.": "character",
+      "chief clerk": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p038": {
+    "fingerprint": "7576e7b2301da39c5eeccee5fb12e04d42cb068f70c37b4b3537cfbfcf48bce5",
+    "nodes": {
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p039": {
+    "fingerprint": "22727921ddb7e0eb37716c49fd3880e48b0a226e26c59e6e8174c577e605ac70",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p040": {
+    "fingerprint": "d5db2d0420bc5bbd6a92e324271d9feea1228a9306e4327253229bd476d4a29b",
+    "nodes": {
+      "K.": "character",
+      "the bank": "organization",
+      "court officials": "character",
+      "deputy director": "character",
+      "the director": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the bank",
+        "relation": "trouble",
+        "evidence": "it would have been great temerity to ask for time off from the bank just at that time, it was a whole trial and there was no way of seeing how long it might last. This was an enormous difficulty that had suddenly been thrown into K.'s life!",
+        "source_kind": "character",
+        "target_kind": "organization"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p041": {
+    "fingerprint": "d4164ee2c13338ede00bb5782960db0bc68b8055a7c4d7dde98f12e9b7ebbb06",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character",
+      "the director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p042": {
+    "fingerprint": "0955318a34f2f20761e0289003009fef57b637265ec88680fa42907434ec5b2f",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p043": {
+    "fingerprint": "70cfd2f875f9cbef9e0b940c57da575d266da8447e430858b16079ac3da82dcd",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the manufacturer",
+        "relation": "conversation",
+        "evidence": "\"Chief clerk,\" said the manufacturer, \"I expect the weather's been affecting your mood, has it? You're looking so worried today.\" \"Yes,\" said K., raising his hand and holding the temple of his head, \"headaches, worries in the family.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p044": {
+    "fingerprint": "05d2cb564ead8d89257e99aa13f40ca273de4b468d08f484a1770cec1dd4355c",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p045": {
+    "fingerprint": "60009b41a8575e7e6323028a6569f9727b4483628ce8d298e0c1132224b2caad",
+    "nodes": {
+      "K.": "character",
+      "Titorelli": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p046": {
+    "fingerprint": "8130203098178e3b47fdfba0eadb16157488ad24fbc59fa5fcb62684c10f25ea",
+    "nodes": {
+      "Titorelli": "character",
+      "Mr. K.": "character",
+      "the chief clerk": "character"
+    },
+    "relations": [
+      {
+        "source": "the chief clerk",
+        "target": "Mr. K.",
+        "relation": "is",
+        "evidence": "That's what I always say, Mr. K. the chief clerk is nearly a lawyer.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p047": {
+    "fingerprint": "9ba1eb8d771554c911208d78540f1e0c7a3e94a99c2c0bea6504f97b74a1f127",
+    "nodes": {
+      "Titorelli": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p048": {
+    "fingerprint": "c1210d911520e66702ce5c7041180d4190c2d4fbfa2e13d2ed1f909550e24244",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character",
+      "Titorelli": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p049": {
+    "fingerprint": "348e4ed4b38d91c611512ef6b29a974baeb5d3839c15f559342a1995ad0d0979",
+    "nodes": {
+      "K.": "character",
+      "the manufacturer": "character",
+      "Titorelli": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the manufacturer",
+        "relation": "accompagne",
+        "evidence": "K. nodded and accompanied the manufacturer on through the ante-room.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p050": {
+    "fingerprint": "176a2f671cfb1105f52ffc8fa662f7c86a964e7812fb03f5f0fb27239c19b254",
+    "nodes": {
+      "K.": "character",
+      "Titorelli": "character",
+      "the servitor": "character",
+      "the three gentlemen": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p051": {
+    "fingerprint": "2bdb0ac73bb66758bc204cee20696cd8e1339120d7cf8c74098a6fcbc73bcf6f",
+    "nodes": {
+      "K.": "character",
+      "the three of them": "character",
+      "the servitor": "character",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p052": {
+    "fingerprint": "445c5dbf29ba537e4db7f026e0867c6bcd2503ad3a431e43934078e0ec6812bf",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character",
+      "the chief clerk": "character",
+      "the gentlemen": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p053": {
+    "fingerprint": "bf54ea049c027a4a17b5bdeab588265885a7550980b1c3fe92bd42546b6b2122",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p054": {
+    "fingerprint": "fdbb670643793d36e119acfc1123c44b0e6db13b7e4fb4254c1df106c7473cc8",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p055": {
+    "fingerprint": "ad539a8eb4a01891cce4b146467804e0231827f82f390240bd70c48bdbfbb23b",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the bank": "place",
+      "the court offices": "place",
+      "a small child": "character",
+      "three workers": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p056": {
+    "fingerprint": "1e19406f4214bbc9b6f4acc8dfed159afa55de9b8737b9ade8dbed9143842e8b",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the bank": "place",
+      "the attic": "place",
+      "some young girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p057": {
+    "fingerprint": "468d8022f290fb3f8038859d325507d452d8c82d110b776084ead1efc77b95c6",
+    "nodes": {
+      "K.": "character",
+      "Titorelli": "character",
+      "the hunchbacked girl": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p058": {
+    "fingerprint": "999d54d719294bd25d7fa63f4eaeb6d6db54619b19472b56530969a76a72b7c0",
+    "nodes": {
+      "K.": "character",
+      "the hunchbacked girl": "character",
+      "Titorelli": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p059": {
+    "fingerprint": "bbe420e08b1c6149d4e61fab408940dba36b5a13f884d55dfc8a7bc5b7b96413",
+    "nodes": {
+      "K.": "character",
+      "Titorelli": "organization",
+      "hunchbacked girl": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p060": {
+    "fingerprint": "7bc1643045f624b6f14f46c22014cfd56a5309c6b0de111b8ae0964316c58065",
+    "nodes": {
+      "K.": "character",
+      "Titorelli": "character",
+      "the hunchback": "character",
+      "the painter": "character",
+      "the girls": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Titorelli",
+        "relation": "introduced_to",
+        "evidence": "offered him his hand and introduced himself, saying, \"Titorelli, painter.\" K. pointed to the door",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p061": {
+    "fingerprint": "a9a23b5abab8131a733b7918b8e3a0c3c28fa98e671882c2783bd7cec820b926",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p062": {
+    "fingerprint": "2c70aee9caa50f787441383f8b6add21099af048bcbf90d603fb4d5b2d07f5de",
+    "nodes": {
+      "Titorelli": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p063": {
+    "fingerprint": "8e1a0c824f3b8b83dc5b830d0236b19bacc6c33dc03cf5f61d8aa3b5a6f8b18a",
+    "nodes": {
+      "Titorelli": "character",
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p064": {
+    "fingerprint": "eaa49563a3822f0ff069659bda2903dbe34fe6a8d9eda808489299f2483bda0a",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "Titorelli": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p065": {
+    "fingerprint": "af08a9882f257722d8307ac2eadbe9c109fc58f188faf1cea9216e4ad904a8d0",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the manufacturer": "character",
+      "the court": "place",
+      "the lawyer's office": "place",
+      "a judge": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the court",
+        "relation": "talks_about",
+        "evidence": "This was a convenient coincidence for K., it gave him a good opportunity to talk about the court as the picture showed",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p066": {
+    "fingerprint": "e0f1d3a38a5b92640676c1497670f170f1496322ddbecdeff9a471bb13136c29",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "question",
+        "evidence": "There was a large figure shown in the middle of the throne's back rest which K. could not understand and asked the painter about it.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p067": {
+    "fingerprint": "41d07311b52d0de2b7f1ced608fcf041cd676bfcec298c0048f55bb80289acd7",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p068": {
+    "fingerprint": "dad13872c5f7184a3fc71f32fdca59d226ca316be0320043488a85d28d0681da",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the judge": "character",
+      "Justice": "theme",
+      "Victory": "theme",
+      "the God of the Hunt": "theme"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p069": {
+    "fingerprint": "3e1ff5c70b69d915fd9308e13a3cab8efacbc692851e93c9e37c048e377ba577",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p070": {
+    "fingerprint": "52194973bcfed02f1187cf41464bce2868e8b70fe4f6ed1b97ef4dd86a0f945b",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "conversation",
+        "evidence": "\"Is that a publicly acknowledged position?\" \"No,\" was the painter's curt reply, as if the question prevented him saying any more. But K. wanted him to continue speaking and said, \"Well, positions like that, that aren't officially acknowledged, can often have more influence than those that are.\" \"And that's how it is with me,\" said the painter",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p071": {
+    "fingerprint": "aae73ef52910c510ee9b95f7aaed5baf8ee3fc2325becb519a9c41e1066c850b",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p072": {
+    "fingerprint": "a97dbfc029caa44bc2adedc823edd8b3eae7e42efd7f95edfb00477f5c39f72f",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p073": {
+    "fingerprint": "89adf50d72bb3f2e1998e20da1427459b242d95a11b7326b347163de9f4e9b92",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "interact",
+        "evidence": "\"Yeah, yeah, sure,\" said the painter, as if K. had been disturbing his train of thought for no reason.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p074": {
+    "fingerprint": "baa5c20f6cadb3054de34bbbef7142915ed6aed0658167bcd48dac6e953341c0",
+    "nodes": {
+      "K": "character",
+      "Titorelli": "character",
+      "the girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p075": {
+    "fingerprint": "4421d4677b119077b3e0025c8571cecea054ae37b23bb12afd199efdcfbece5d",
+    "nodes": {
+      "K": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p076": {
+    "fingerprint": "723554b23ba7112477ce63964e21ee05ba561ff76d4194aec53e647eb3780945",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p077": {
+    "fingerprint": "5d1093ebeb896d51e81294019d90a47b7b622488aa932f3bc6ee7ea81050e586",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p078": {
+    "fingerprint": "db93b64b27fcb353d966c4f1b735dc6db452fd1d9434477d2407683db46a08de",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p079": {
+    "fingerprint": "0cdc0b975c530dd1d664f140574f1fa9110dfe92d5d4de51183ba1ac6626744f",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p080": {
+    "fingerprint": "904cf7304bfb23350f08db7cdb80f435d839846ffd1578c433b433d9c6919f06",
+    "nodes": {
+      "K": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "the painter",
+        "relation": "value",
+        "evidence": "K. valued the painter's help far more highly because it was offered in a way that was more harmless and open.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p081": {
+    "fingerprint": "ff7aa45331e03036baf85921090bff29b35f6e74249bb272e2bb580b4e4f5556",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p082": {
+    "fingerprint": "cb2c52c0552f36a14dc78586a82343aa21e3ad1ba8c232462925843da119d6ba",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p083": {
+    "fingerprint": "da6086ab0b02bb9f3854265344d6ed074f229543840a132c7cc4c4d3a731291a",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p084": {
+    "fingerprint": "478f794a9fe72cddc2f42a8e13a4eb1fc761c3162652e7eef89337fc928fc89b",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p085": {
+    "fingerprint": "97cefc93f7dfbc523d668113bb2e4489dbbc105b697502cdc3b19e1edd132f4e",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "explained",
+        "evidence": "\"It's only a fixed pane of glass, it can't be opened.\" K. now realised that all this time he had been hoping the painter would suddenly go over to the window and pull it open.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "the painter",
+        "target": "K.",
+        "relation": "revealed",
+        "evidence": "The painter saw him do so and said, \"It's behind you, I had to hide it behind the bed.\" Only then was K. able to see the little door in the wall.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p086": {
+    "fingerprint": "9894a94efb57c51fd0a4bcf4d778701690cde3566dd7aa0e69f237492eaba6a5",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p087": {
+    "fingerprint": "ba30d43b05b3d7c78f624427621c9e81cb468f7a7765d96f09d7192d03745558",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p088": {
+    "fingerprint": "c40f1e405ba7f0b0b5a8b25c0541a3a22c5cd2f4b8da2cdac37307daf21d2193",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p089": {
+    "fingerprint": "f246b2dcdc05ffe204750bf54933852749c19272cd7d3413cf46cd12bdae0a62",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p090": {
+    "fingerprint": "c2d34f27d8ea5e803495bdb3cd68fed781d0193c96df64225f3b9f7e6e9ef4fa",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p091": {
+    "fingerprint": "c8561ada906a0fb8c4421429a9448a826bd1b95d87638b152a888b619fdb409e",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p092": {
+    "fingerprint": "39654663daca388ae7446ef5a7b179681081e1a3ddf6a6f89f6e3ad7399eae70",
+    "nodes": {
+      "the court": "organization",
+      "some judge or other": "character",
+      "the defendant": "character",
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "the painter",
+        "target": "K.",
+        "relation": "give impression",
+        "evidence": "The painter said that last phrase possibly as a result of the impression that K., whose shoulders had dropped somewhat, gave on him",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p093": {
+    "fingerprint": "8716999feababc5b8dbe7afbbb353db0cea5f1611f7d9eb4639bae8bae4b926e",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p094": {
+    "fingerprint": "c6ea21ab96c4769a9dcaa67cf803a78b95bff59d670f2387432823b541ba2baf",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p095": {
+    "fingerprint": "9e7cb515503e33c4feb92e5f0daa3d797bc436d70a459d61a99499e177f3dd04",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p096": {
+    "fingerprint": "00f8f7e32b1423b452a61bcf746285da1f530f9d40f3733ab80964d314724818",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "dialogue",
+        "evidence": "\"Oh yes,\" said K., whose head was aching from the effort of listening. Despite this affirmation the painter summed it all up once more, as if he wanted to give K. something to console him on his way home.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p097": {
+    "fingerprint": "f00df6287a338e6edb9be08c5145c29aff5e2214477f454ad50852f9882c41e8",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the defendant": "character",
+      "the girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p098": {
+    "fingerprint": "aa36bc6d97c2e7533923842ece14c0bf2d060ff579eaac94e0b629f068e6646f",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p099": {
+    "fingerprint": "0f00b7bca77730bd1ae75c67b170ad83e0b6b0da3a522732bb3772ac9bf86826",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the painter",
+        "relation": "buy",
+        "evidence": "\"I'll buy it.\" K. expressed himself in this curt way without any thought, so he was glad when the painter did not take this amiss and picked up a second painting from the floor.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p100": {
+    "fingerprint": "2d994782b07424454c082646f6fda555f66a18612d86ede985893298c9c61f26",
+    "nodes": {
+      "K": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p101": {
+    "fingerprint": "e59586dccd20b0e5c2883b81606971ca052011e37fe73dbeb6d7e4fb8b16d671",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p102": {
+    "fingerprint": "0d8da18bb5866b84bc1f16b68c06a25a35eced00ae7b6e7b82370bf278b8de89",
+    "nodes": {
+      "K.": "character",
+      "the judge": "character",
+      "the painter": "character",
+      "a servant of the court": "character",
+      "the girls": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch07_p103": {
+    "fingerprint": "2ecddce3183b9b809c822efbab42aae24e9ca4558673349fe52d4f9c17937750",
+    "nodes": {
+      "K.": "character",
+      "the painter": "character",
+      "the girls": "character",
+      "the servant": "character",
+      "the bank": "place"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the bank",
+        "relation": "arrived_at",
+        "evidence": "when K. arrived in front of the bank.",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p001": {
+    "fingerprint": "a712cafd2ca57181caa11514578615f7c5a58a077fd52eb7dec339615054471b",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "dismissal",
+        "evidence": "Block, the businessman—Dismissing the lawyer\n\nK. had at last made the decision to withdraw his defence from the\nlawyer.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p002": {
+    "fingerprint": "a509dbe28dc9e210f7c790907ae4406f1198ca20b20b67be1eb28e3f4659ddf0",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "knows",
+        "evidence": "by his dismissal, K. would be able easily to infer everything he wanted from the lawyer's face and behaviour",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "thinks",
+        "evidence": "\"Leni could be a bit quicker,\" thought K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p003": {
+    "fingerprint": "1f25d396755bcfebb3bca85aa549e83ba4c032d6f122f6640674009b8181c97c",
+    "nodes": {
+      "K": "character",
+      "Leni": "character",
+      "the lawyer": "character",
+      "the man": "character"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "Leni",
+        "relation": "questioner-lover",
+        "evidence": "\"Is Leni your lover?\" asked K. curtly.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p004": {
+    "fingerprint": "d72274e69786d5830c709a5b500b6de96f237ec448d6a4e913ff77d23a783030",
+    "nodes": {
+      "K.": "character",
+      "Block": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p005": {
+    "fingerprint": "27bb66e9feaf5798d666bad71b25e8107acb13e4eddae73408b9b5c8df0c8fd7",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "cherche",
+        "evidence": "K. thought Leni might have hidden in here",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "K.",
+        "target": "the businessman",
+        "relation": "arrête",
+        "evidence": "K. took hold of the businessman's braces to stop him moving on",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p006": {
+    "fingerprint": "8b9dc73685bd23207006ca3754da91dceaed5006d68163b7384f27b230ae9fe8",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character",
+      "Block": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p007": {
+    "fingerprint": "2bc1d4140d0c47ea45286309b46cb1699f94699327104cb13ac8ce572525346a",
+    "nodes": {
+      "Leni": "character",
+      "K.": "character",
+      "Block": "character",
+      "Josef": "character",
+      "Rudi": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p008": {
+    "fingerprint": "153596e441ce63b71fbe723edc41472233f3a464ed7ae6a5ac2de57024ba838b",
+    "nodes": {
+      "Mr. Block": "character",
+      "Rudi": "character",
+      "K.": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p009": {
+    "fingerprint": "5286d76be6617dbfdfb783fc1076d3187d3d94d529312a59146f754d84c31a1e",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p010": {
+    "fingerprint": "b46da304586a578cd0be91430b5c74d0b659593145477530bdeb59fa9d2870d2",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p011": {
+    "fingerprint": "060c271904b5f325f77a6826a23e53b9ed469b24b1505c390aed4e9ff7ba5799",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p012": {
+    "fingerprint": "cd835ed57bd11308d8471b3775da053dcee052d563082b27f230b992438f82a7",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "the lawyer's": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p013": {
+    "fingerprint": "8c3f81b07d2a92a87c75932e930e22335fba9af68ae101466251b6dec803ecdc",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p014": {
+    "fingerprint": "2cf14b64c202b8162cbd2f617f4decff5b9fef0dd1b98eae3890fa32a3f9307d",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p015": {
+    "fingerprint": "7a89790b6ff24a05a491c645e8a5060341455f952a4b0203bf61f3ae60c1d138",
+    "nodes": {
+      "K": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p016": {
+    "fingerprint": "e3fe68bf90ff5f8184907c5c20280336c364b73652a62d5880898911eca38fb6",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p017": {
+    "fingerprint": "9c01a51a77ec62df030906b6eff73d04c2ca0e25dc5a49777be65f28d37b32f1",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "superstition": "theme"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p018": {
+    "fingerprint": "76259d84f2de09911323293a5943e090abf07b71501f39294456b7715b9f29f4",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p019": {
+    "fingerprint": "a6d590b1635221c193314282193dfb39ea3924e03de43e579b5a6605243e2538",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p020": {
+    "fingerprint": "8e38fffae45c2d56fede29d97feef81ea83c28b21f9763027090ad8dede406b6",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "Leni": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "listen to hear whether... was on her way back",
+        "evidence": "K. listened to hear whether Leni was on her way back",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p021": {
+    "fingerprint": "082de35492b04a5402a8d1ef2e6f469df375576577dd56d5d64a741bee9431bd",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p022": {
+    "fingerprint": "307f7e6c5228300b70c811fc525d2457194a9fc5ea75421f6349f3547b7b5fdb",
+    "nodes": {
+      "the businessman": "character",
+      "the lawyer": "character",
+      "the court": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p023": {
+    "fingerprint": "bd05d3f35483d93c0399752067e5805904a8e8dd55cceadc43f6a09295d670bd",
+    "nodes": {
+      "K": "character",
+      "the businessman": "character",
+      "the court": "organization"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p024": {
+    "fingerprint": "30b9c4021841b1af8639ab49fe11b71bd7ae7b259520e5101ab66c49b3bd3a92",
+    "nodes": {
+      "Dr. Huld": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p025": {
+    "fingerprint": "a5f81f01a3b6b8cd5683aabc606943549a9daad339a76a0c5569bff26de55986",
+    "nodes": {
+      "Dr. Huld": "character",
+      "K.": "character",
+      "the businessman": "character",
+      "petty lawyers": "character",
+      "minor lawyers": "character",
+      "great lawyers": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p026": {
+    "fingerprint": "b202d3892c05d42719f1abea899ea2c853e669da162c2be6ca808d463e3fe93e",
+    "nodes": {
+      "K": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p027": {
+    "fingerprint": "cf73fb263b8ad5bc579af5371a56f8d332f181157fe6753b49d356f78dec1756",
+    "nodes": {
+      "K.": "character",
+      "the businessman": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p028": {
+    "fingerprint": "8429ad58f3e6514f41fbe885a173d8d2043dc7cc43340846695b25872a20435a",
+    "nodes": {
+      "Leni": "character",
+      "K.": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p029": {
+    "fingerprint": "b8ee398e7653c3ca2af99f1a36c512d133c50e11b824b75b66709808445e2522",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character",
+      "Josef": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p030": {
+    "fingerprint": "544dd23de558ddacec3f315b4f80c6ccabdf86436741ce9e76eeff0132c69dba",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p031": {
+    "fingerprint": "460d7915db08b44bc5bd47fd2d6f411539d277738811a98f85f2b8ffaeaf25c4",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character",
+      "Block": "character",
+      "Dr. Huld": "character",
+      "Leni": "character",
+      "the businessman": "character"
+    },
+    "relations": [
+      {
+        "source": "Dr. Huld",
+        "target": "Block",
+        "relation": "wants to see",
+        "evidence": "That's why I let Block sleep here, it wouldn't be the first time Dr. Huld has wanted to see him in the night.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p032": {
+    "fingerprint": "178826f4a610ea0f61dd4b90bd39879a6f3f3aa7fc2692bcefb010faf6154701",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character"
+    },
+    "relations": [
+      {
+        "source": "the businessman",
+        "target": "Leni",
+        "relation": "mentions",
+        "evidence": "\"Leni's let me have it,\" answered the businessman",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p033": {
+    "fingerprint": "a275629c8ab22ae9c94cb0e955d774d60a7a76d7dfce3eb9b167482678e5e586",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the businessman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p034": {
+    "fingerprint": "578f9b5d9be0957ec96701857ecc50e5a330d56ea8b4a4e9dcee2d3d4a45cff5",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character",
+      "Leni": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "Leni",
+        "relation": "mentioned by",
+        "evidence": "\"Yes,\" said K., \"it was because of Leni.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p035": {
+    "fingerprint": "6fda65847b000b946d445a2a1d9d813868149458672c877b074d6298cbd98dc2",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p036": {
+    "fingerprint": "55a63ee878596b85a741b97f4f86e9bbb4272503d57579a064380581c67b439a",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p037": {
+    "fingerprint": "bf5f530c05ee68b72f1a321afc7f3bf3a447e0c9342fc4a8d632d7da9fb97267",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p038": {
+    "fingerprint": "9c6e0880f8847ae817bb990039b5c49448fb67a7c3e475c4d41efb3c90a5feff",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p039": {
+    "fingerprint": "8bf63bc6abb0c9176f7f743d714302a3b37de1e02199e9ea1c51fa53eec193db",
+    "nodes": {
+      "K.": "character",
+      "the old man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p040": {
+    "fingerprint": "310cf706f9d502df871e1f387a6a2df4aeac20d8272ebaefbe848950bd0de7d7",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character",
+      "my uncle": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p041": {
+    "fingerprint": "e34fddc714da430053508494f5656c7307a95350da08a21c0e998ac68393676f",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p042": {
+    "fingerprint": "9be35470331b00a529fc90a9a9bd2b1f688bc7b5952bec60f272db09cf265e52",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "the lawyer",
+        "target": "K.",
+        "relation": "humiliates",
+        "evidence": "How the lawyer was humiliating himself to K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p043": {
+    "fingerprint": "f94368044d41054984433814be9959a3e1b430e265b5a5d219fad7dd16c8acde",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p044": {
+    "fingerprint": "bb3eb59c2e33bafbf936ec33e153dcf0951692d8ac1f7cb049fc6cd979ffb5ac",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p045": {
+    "fingerprint": "1292310f397ac050f24a53b8d31fc76c715e70283d6bebbff4fe0fbedf10cd85",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p046": {
+    "fingerprint": "c2f2bd2188af09f8dda01fc6069c2491e36858dd23079b838f711557a38a9ca0",
+    "nodes": {
+      "K.": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p047": {
+    "fingerprint": "7fec4e0fe017a08be8ba0e87546ad224c9316c2167eed5cbb05c49648d575d4f",
+    "nodes": {
+      "K.": "character",
+      "Leni": "character",
+      "the lawyer": "character",
+      "Block": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p048": {
+    "fingerprint": "df2197567783032e55637c904ed5249c9d8091a322b7b020018ed6cd3cad3222",
+    "nodes": {
+      "K.": "character",
+      "Block": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "knows",
+        "evidence": "soon as he was called, but he remained standing in the doorway and seemed to be wondering whether he should enter or not. He raised his eyebrows and lowered his head as if listening to find out whether the order to attend the lawyer would be repeated. K. could have encouraged him to enter, but he had decided to make a final break not only with the lawyer but with everything in his home, so he kept himself motionless.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p049": {
+    "fingerprint": "95b80918679468010bc2060c41dd48de038907c5ecf6eb689266a96c091c4c5a",
+    "nodes": {
+      "Block": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p050": {
+    "fingerprint": "c80339fb3d55317ed3ced8eef8a0ef6ff824cae40c57253cc67f658372e74ccf",
+    "nodes": {
+      "K.": "character",
+      "Block": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p051": {
+    "fingerprint": "7f339716239c12378b80f2b4e0f0ca676b0fac9a5dd64c59b4fb2cbb127e15d6",
+    "nodes": {
+      "K.": "character",
+      "Block": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p052": {
+    "fingerprint": "7883c22bd9d4b636e5a6e3c9f692e50f928459ccf9aaabe2c83f9b1941dd4e83",
+    "nodes": {
+      "K.": "character",
+      "Block": "character",
+      "Dr. Huld": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p053": {
+    "fingerprint": "577b8f6e8e3c5342e9f7589408e706abd89a34cf8c2440014e51c8f1906b7eb4",
+    "nodes": {
+      "Block": "character",
+      "Dr. Huld": "character",
+      "Leni": "character",
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p054": {
+    "fingerprint": "60d8fa5f3c9e2ece8f2a4c1752a53da422c567a7d62a792f470d8ea308f9dc50",
+    "nodes": {
+      "Block": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "Leni",
+        "target": "Block",
+        "relation": "performs hand-kiss",
+        "evidence": "Block immediately performed the hand-kiss and, at further urging from Leni, repeated it twice more",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p055": {
+    "fingerprint": "dcd5ffdf5dd746d6b5f38ae656559f0b466ec7fb61325b926956472107195305",
+    "nodes": {
+      "Block": "character",
+      "Leni": "character",
+      "the lawyer": "character",
+      "K.": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the lawyer",
+        "relation": "not exposed to",
+        "evidence": "So these were the lawyer's methods, which K. fortunately had not been exposed to for long",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p056": {
+    "fingerprint": "74a88cf0d2ccd719a4417ae5bd28afb5ecb0f8198082fdf7f2ea5b2753d0df52",
+    "nodes": {
+      "K": "character",
+      "the lawyer": "character",
+      "Leni": "character",
+      "the maid's room": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p057": {
+    "fingerprint": "d16b31d18fd0db54cad055e76485305d93fe50c08369df21f2bda5e94dfeb2a4",
+    "nodes": {
+      "Block": "character",
+      "Leni": "character",
+      "the lawyer": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p058": {
+    "fingerprint": "299ee572ce99b758e24e2e2763c231c1f2db9807e47a3bd6525cae21d47483f8",
+    "nodes": {
+      "Leni": "character",
+      "Block": "character",
+      "K.": "character",
+      "the lawyer": "character",
+      "the judge": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p059": {
+    "fingerprint": "0bac38562b5878000122708dd899e3a6502b1c476d794db98e313d036970e31c",
+    "nodes": {
+      "Block": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p060": {
+    "fingerprint": "5b43d139a13fc2c5828e49da8a20338cc21b2b089df479b96d82c23e01baeb36",
+    "nodes": {
+      "Block": "character",
+      "the lawyer": "character",
+      "one of the judges": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch08_p061": {
+    "fingerprint": "f1cc6a5ee4389522797197b0a19edbbafc79cb05e35c444877496faf46fae35b",
+    "nodes": {
+      "Block": "character",
+      "Leni": "character",
+      "the judge": "character",
+      "the lawyer": "character"
+    },
+    "relations": [
+      {
+        "source": "Leni",
+        "target": "Block",
+        "relation": "reprimand",
+        "evidence": "\"Block,\" said Leni, as if reprimanding him, and, taking hold of the collar of his coat, pulled him up slightly higher.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p001": {
+    "fingerprint": "ea2f7ba78904ae03b878dfaf2fc41ee861b0f6016a05641254d7fb45088e40b3",
+    "nodes": {
+      "K.": "character",
+      "the deputy director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p002": {
+    "fingerprint": "db8d647946138411c05229ca9689957c6f2febf13d5843470bf1b23846fd3652",
+    "nodes": {
+      "the Italian business contact": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p003": {
+    "fingerprint": "e601cabac4f08014d8ad144aa7ef1dadbcf93b29ca4b33a046467d9718e03084",
+    "nodes": {
+      "K.": "character",
+      "the bank": "place",
+      "the Society for the Preservation of City Monuments": "organization"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the Society for the Preservation of City Monuments",
+        "relation": "membre",
+        "evidence": "that K. had been a member of the Society for the Preservation of City Monuments, albeit only for business reasons",
+        "source_kind": "character",
+        "target_kind": "organization"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p004": {
+    "fingerprint": "1f775b0bd0048f78dccc0c4cca99211a8e15c8231c97295650e7668c13b63859",
+    "nodes": {
+      "K.": "character",
+      "the servitor": "character",
+      "the director": "character",
+      "the chief clerk": "character",
+      "the Society for the Preservation of City Monuments": "organization"
+    },
+    "relations": [
+      {
+        "source": "the director",
+        "target": "the chief clerk",
+        "relation": "send",
+        "evidence": "reported that the director had sent him to see whether the chief clerk was already in his office",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p005": {
+    "fingerprint": "5d5c2abfa88db9e04f32d0cea5090f0a264b64b9fe15f1b568e5b3997a9770f7",
+    "nodes": {
+      "K.": "character",
+      "the director": "character",
+      "the deputy director": "character",
+      "the Italian": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the director",
+        "relation": "meet",
+        "evidence": "The director gave him a friendly smile, he was clearly very glad that K. was there, he immediately introduced him to the Italian who shook K.'s hand vigorously and joked that somebody was an early riser.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p006": {
+    "fingerprint": "d2d24a56ae233108ea856b88ae1fb09be502a63101c5e1b5ea6f3753ada02f7b",
+    "nodes": {
+      "K.": "character",
+      "the Italian": "character",
+      "the director": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p007": {
+    "fingerprint": "a177b6a2cabbbff981f5a7b7d9d8391ae5b26b32dc84ae95ccee85bd2010837f",
+    "nodes": {
+      "K.": "character",
+      "the director": "character",
+      "the Italian": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p008": {
+    "fingerprint": "aa36ebfc4258a911b738a8feaa60a84e4f17d242d5d13422d9da700808fc3689",
+    "nodes": {
+      "K.": "character",
+      "the Italian": "character",
+      "the director": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the director",
+        "relation": "accompagne",
+        "evidence": "He was extremely pleased to be accompanied by someone who was so learned and so pleasant—by this he meant K., who was occupied not with listening to the Italian but the director",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p009": {
+    "fingerprint": "845fb6fa2712f547f6621b1f43fdf312e29ae09a564b9b3cc2fcbb93b3c96ce3",
+    "nodes": {
+      "K.": "character",
+      "the director": "character",
+      "the Italian": "character",
+      "bank staff": "character",
+      "the deputy director": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the director",
+        "relation": "connaît",
+        "evidence": "And anyway, K.'s knowledge of Italian was surprisingly good, the director was sure he would get by very well.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p010": {
+    "fingerprint": "a4f8d98e21e84cc372848bad031a18411bd9f5cc84e1a532624286307f1356a1",
+    "nodes": {
+      "K.": "character",
+      "deputy director": "character",
+      "Italian": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "deputy director",
+        "relation": "interact",
+        "evidence": "when they saw that K. was busy, stood by the door and did not go away until he had listened to them, the deputy director did not miss the opportunity to disturb K.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p011": {
+    "fingerprint": "f792ea01be381e4665d19f7bc6a5baee92a97fd0410c5adae9144dec4e107c11",
+    "nodes": {
+      "K": "character",
+      "Leni": "character",
+      "the cathedral": "place"
+    },
+    "relations": [
+      {
+        "source": "K",
+        "target": "Leni",
+        "relation": "conversation",
+        "evidence": "Leni wished him good morning and asked how he was, K. thanked her hurriedly and told her it was impossible for him to talk now as he had to go to the cathedral.",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "Leni",
+        "target": "K",
+        "relation": "question",
+        "evidence": "\"To the cathedral?\" asked Leni.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p012": {
+    "fingerprint": "ae9efdbddbd73df9f7b8d900ced12ef44400e19110500f55c0ac4e9d77aab75b",
+    "nodes": {
+      "K.": "character",
+      "the girl": "character",
+      "the Italian": "character",
+      "the cathedral": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p013": {
+    "fingerprint": "0c1c9b8f0ff2bf21062e9fc9f7a2a0f053e4ebf3ddd6f6ca0da0cc097e92ed5d",
+    "nodes": {
+      "K.": "character",
+      "the Italian": "character",
+      "an old woman": "character",
+      "a church official": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p014": {
+    "fingerprint": "be7f33f1a15d62a78b1d7902cc8894159b8866b2ccaf877be57d63b16ba88427",
+    "nodes": {
+      "K.": "character",
+      "the Italian": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p015": {
+    "fingerprint": "88f788eae3126e57f4008ff785bed58c851279fb8f2bedf07e45bbf4d042d6d3",
+    "nodes": {
+      "K.": "character",
+      "side chapel": "place"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "side chapel",
+        "relation": "visite",
+        "evidence": "K. went over to a nearby side chapel to see what they could have hoped for",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p016": {
+    "fingerprint": "bbfa619d4d8c980a52198356605f34471e5fa8a1c97c7beeec4665cde9bbdd71",
+    "nodes": {
+      "K.": "character",
+      "the Italian": "character",
+      "the cathedral": "place",
+      "the pulpit": "place",
+      "the church staff": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the pulpit",
+        "relation": "examiner",
+        "evidence": "K. walked up to the pulpit and examined it from all sides",
+        "source_kind": "character",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p017": {
+    "fingerprint": "7cb14a3e5d3797868807a791f881fc747b483fad6fcfe3ce8f228bc8caa7ef75",
+    "nodes": {
+      "K.": "character",
+      "church staff": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p018": {
+    "fingerprint": "c0329167f3bc4955192e812a61670f240befa84e9e19c400cf60d90503c8765d",
+    "nodes": {
+      "K.": "character",
+      "the old man": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the old man",
+        "relation": "follows",
+        "evidence": "With a smile, K. followed the old man all the way up the side nave and almost as far as the main altar",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p019": {
+    "fingerprint": "a6d46492b4737a8a8f07093fd980abef82553dbb97014cd2a8d492b11df5902e",
+    "nodes": {
+      "K.": "character",
+      "the old man": "character",
+      "the Italian": "character",
+      "the central nave": "place",
+      "a small secondary pulpit": "place"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the old man",
+        "relation": "follow",
+        "evidence": "Eventually, K. did stop following, he did not want to worry the old man too much",
+        "source_kind": "character",
+        "target_kind": "character"
+      },
+      {
+        "source": "a small secondary pulpit",
+        "target": "the central nave",
+        "relation": "located in",
+        "evidence": "When he entered the central nave to go back to where he had left the album, he noticed a small secondary pulpit on a column almost next to the stalls by the altar",
+        "source_kind": "place",
+        "target_kind": "place"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p020": {
+    "fingerprint": "5d4cd87a2b4d539b243be472750ef909a5aa1157fac956c063f3a3dbc7dc6e66",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character",
+      "an old woman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p021": {
+    "fingerprint": "095eac6ecc8dcee74cda45afe7a3ff49a01baf96a394063245e3f47d6fb3d754",
+    "nodes": {
+      "K.": "character",
+      "the preacher": "character",
+      "an old woman": "character",
+      "the Virgin Mary": "character",
+      "the organ": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p022": {
+    "fingerprint": "138f4e0665a60db7c81a73bc69debe85b6169a74023a48d1f0710a6c5a49cf32",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p023": {
+    "fingerprint": "20732c465c8afc7d0ad06da3ab01e909ea66ec15f059798070af57debd1f1c43",
+    "nodes": {
+      "K.": "character",
+      "Josef K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p024": {
+    "fingerprint": "24f8efd463d22d3c6afd3ba3627918a3d6c96c42cdbe01de05b9db1b5c0decbb",
+    "nodes": {
+      "Josef K.": "character",
+      "the priest": "character",
+      "the cathedral": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p025": {
+    "fingerprint": "ab3517e09e172a9da7d4fbee0c1d26c50b717392bdbce5b1a844fd38a77c6707",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the priest",
+        "relation": "accused_by",
+        "evidence": "\"You have been accused,\" said the priest, especially gently. \"Yes,\" said K., \"so I have been informed.\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p026": {
+    "fingerprint": "5cf9861ef47f657537a23f90a6782161f60e5e37edaaf958240ef8da2f09efde",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p027": {
+    "fingerprint": "bfb40746343b4fd38a147ebf242b16d07bd02803f25915beadaa6b23f11b0860",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p028": {
+    "fingerprint": "c645c5c37d00b2e5e339b6de784bdbaa5cda1b701efc24f010a5af86919c124e",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p029": {
+    "fingerprint": "c9b9b206ff0d16b741298e8dc2afe138f56fc37736acba48ebd98e37c8c737fd",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [
+      {
+        "source": "the priest",
+        "target": "K.",
+        "relation": "scream",
+        "evidence": "the priest screamed down at K.: \"Can you not see two steps in front of you?\"",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p030": {
+    "fingerprint": "fc21d78babd32e2afa818bc09305b2f90f5d182585eca61d249d11397bb334ef",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p031": {
+    "fingerprint": "de1e0e226d3e5ed39eb2cd63631ec54c336cad668a747da3f35080b0683e11f7",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p032": {
+    "fingerprint": "8ad915d83097d7e28c43820d99a07c098af0f6acc4fa6469b859661a8fad473f",
+    "nodes": {
+      "the priest": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p033": {
+    "fingerprint": "ac3c422519471d3acc32a07a1c2abf54f01e5a4b95c5aed145ac4a38feddb692",
+    "nodes": {
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p034": {
+    "fingerprint": "d1c238a34816547b332089f560b4b4e8aca236cb07b9e196a093f0e55cf871af",
+    "nodes": {
+      "the man": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [
+      {
+        "source": "the man",
+        "target": "the doorkeeper",
+        "relation": "question",
+        "evidence": "'What is it you want to know now?' asks the doorkeeper, 'You're insatiable.' 'Everyone wants access to the law,' says the man, 'how come, over all these years, no-one but me has asked to be let in?'",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p035": {
+    "fingerprint": "a1ad161ada4245ef9014965e9d7f8e2c9b072513bb2fb6a221166b9ca19bd9cb",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character",
+      "the doorkeeper": "character",
+      "the man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p036": {
+    "fingerprint": "43129b9255213ddbb39e9faa70ca07961622243757860dd506efcc808a355cc9",
+    "nodes": {
+      "the priest": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p037": {
+    "fingerprint": "1d1019b87acfb8901b31bcc868c346dec9d157aea124433e4ce8cee97469174d",
+    "nodes": {
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p038": {
+    "fingerprint": "ecb89a8b39a7851ee54566c00fcbf297eb6f292f4a3fae01854a27a89ae5e734",
+    "nodes": {
+      "the man": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p039": {
+    "fingerprint": "498b25282b9fcda23b8b38e636d493561582e0ade888de78f99f6f19ebdac64e",
+    "nodes": {
+      "K.": "character",
+      "the doorkeeper": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p040": {
+    "fingerprint": "5981df8de858c50b10610ee9d34a7617004796d2d0d6c59e3ae555bec6b871ec",
+    "nodes": {
+      "K": "character",
+      "the priest": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p041": {
+    "fingerprint": "fd8baa4306090bfaddf54234e31304507fb5c730d93e6b32482f0ec15dd3084c",
+    "nodes": {
+      "the man": "character",
+      "the third doorkeeper": "character",
+      "the man from the country": "character",
+      "the free man": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p042": {
+    "fingerprint": "c86da06bb79aea1010670d68a82657109c5cc0d6929c9e7742f34baee2f99321",
+    "nodes": {
+      "the doorkeeper": "character",
+      "a man": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p043": {
+    "fingerprint": "c94da689a422cd6f0666fdda4fa43c5a9fde05b3bc671ecc5eea2d8ec0bbf86e",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p044": {
+    "fingerprint": "c10018d7ad4cb4651a3d7e037ffed6ade4685529ce6e7ff134a57d3818a65b49",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character",
+      "the doorkeeper": "character",
+      "the law": "organization"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the priest",
+        "relation": "discourse",
+        "evidence": "\"That is well substantiated,\" said K., who had been repeating some parts of the priest's explanation to himself in a whisper.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p045": {
+    "fingerprint": "e889b3107070a251635c251cda2f3a1d95154d99fe9e39ca23cf2d01c05c3f7c",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character",
+      "the doorkeeper": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p046": {
+    "fingerprint": "5980c397d512dcf5c761d1add2fdc0783039ec4c0fcc58b61163a8dde6cb102a",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p047": {
+    "fingerprint": "3edb8d5f304e456b08f8bf8ba574c147d279312b9240c6086cb05a466a19f556",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [
+      {
+        "source": "K.",
+        "target": "the priest",
+        "relation": "accompagne",
+        "evidence": "K. stayed close beside the priest without knowing where he was.",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch09_p048": {
+    "fingerprint": "5ffa685ea6ccf63d3bfa0649bd8d18101aa39dd39dff8e98bbb113ee37047c21",
+    "nodes": {
+      "K.": "character",
+      "the priest": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p001": {
+    "fingerprint": "5677cd638b0f45800b8056cab587e04aaf77c79557c527162deb02bebeaf92a2",
+    "nodes": {
+      "K.": "character",
+      "two men": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p002": {
+    "fingerprint": "a51233a1afe38ceced6b4f2ce98768ea6a2ea624a7214c5dad879623db873d42",
+    "nodes": {
+      "K.": "character",
+      "two small children": "character",
+      "one of the gentlemen": "character",
+      "the other": "character"
+    },
+    "relations": [
+      {
+        "source": "one of the gentlemen",
+        "target": "the other",
+        "relation": "consult",
+        "evidence": "\"Theatre?\" asked one of the gentlemen, turning to the other for assistance",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p003": {
+    "fingerprint": "ec6702780b962b5b423f0a818649931cf01b6d891fa464fc57c83350e2e38f8c",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p004": {
+    "fingerprint": "618aca62ab52b79db25c9be73d97cc13c17f5ab9713834855aa675b28a61851c",
+    "nodes": {
+      "K.": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p005": {
+    "fingerprint": "9b5c0f2991a813719af705aa92c74ad40632dc57e19b5f09191c63a8bd19e1fe",
+    "nodes": {
+      "K.": "character",
+      "the two gentleman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p006": {
+    "fingerprint": "8de2d4dec2bf3ed7f95fccb270f173d82d9174653fb2b898176c7e1c98330c50",
+    "nodes": {
+      "K.": "character",
+      "Miss Bürstner": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p007": {
+    "fingerprint": "ebf137163f82d3f302450d65314919157fce8b4c2949f562e3029a8399aa66e2",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p008": {
+    "fingerprint": "f12579442d494b2e9b792b8614e03026fb3553db62c073194afea70633d9bbd1",
+    "nodes": {
+      "K.": "character",
+      "the young woman": "character",
+      "his companions": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p009": {
+    "fingerprint": "990ec8d0e4ebbe99b3d72e26ddaafd0ca139ccb9ea4fe5d175eafc8cdadcda51",
+    "nodes": {
+      "K.": "character",
+      "the two gentlemen": "character",
+      "the fields": "place",
+      "a quarry": "place"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p010": {
+    "fingerprint": "f1a38cbb99d972ef01ae6360e5c7fa8f25ac5adb15c5a6e70e1788413da575f7",
+    "nodes": {
+      "K.": "character",
+      "the gentleman": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p011": {
+    "fingerprint": "2e32b736f20f60dc75c5efa633620499fbd9a46932b9a0e3a3806b98a1375cdf",
+    "nodes": {
+      "K.": "character",
+      "one of the gentlemen": "character",
+      "the other": "character"
+    },
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p012": {
+    "fingerprint": "6d177e5786bfe07781948a4cc3095af0a708c7e3678d6b8c2ed1bca7ed3e17a3",
+    "nodes": {},
+    "relations": [],
+    "relations_reviewed": true
+  },
+  "the_trial_ch10_p013": {
+    "fingerprint": "9acf816a8554b3570b1ce05c65b554eb507501ce0f475d30b89545fe79085cb4",
+    "nodes": {
+      "K.": "character",
+      "the judge": "character",
+      "the high court": "organization",
+      "one of the gentleman": "character",
+      "the other": "character"
+    },
+    "relations": [
+      {
+        "source": "one of the gentleman",
+        "target": "K.",
+        "relation": "strangled",
+        "evidence": "But the hands of one of the gentleman were laid on K.'s throat",
+        "source_kind": "character",
+        "target_kind": "character"
+      }
+    ],
+    "relations_reviewed": true
+  }
+}

@@ -1,0 +1,1557 @@
+[
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p001",
+    "mentions": [
+      {
+        "text": "Gregor Samsa",
+        "context": "woke from troubled dreams, he found himself transformed in his bed into a horrible vermin.",
+        "chapter": "I"
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor Samsa",
+        "target": "his many legs",
+        "type": "OBSERVES",
+        "evidence": "\"His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. \""
+      },
+      {
+        "source": "Gregor Samsa",
+        "target": "his room",
+        "type": "OBSERVES",
+        "evidence": "\"His room, a proper human room although a little too small, lay peacefully between its four familiar walls. \""
+      },
+      {
+        "source": "Gregor Samsa",
+        "target": "the boss",
+        "type": "CONFLICT_WITH",
+        "evidence": "\"It can all go to Hell!\" He felt a slight itch up on his belly; pushed himself slowly up on his back towards the headboard so that he could lift his head better; found where the itch was, and saw that it was covered with lots of little white spots which he didn't know what to make of; and when he tried to feel the place with one of his legs he drew it quickly back because as soon as he touched it he was overcome by a cold shudder. He slid back into his former position. \"Getting up early all the time\", he thought, \"it makes you stupid. You've got to get enough sleep. Other travelling salesmen live a life of luxury. For instance, whenever I go back to the guest house during the morning to copy out the contract, these gentlemen are always still sitting there eating their breakfasts. I ought to just try that with my boss; I'd get kicked out on the spot. But who knows, maybe that would be the best thing for me. If I didn't have my parents to think about I'd have given in my notice a long time ago, I'd have gone up to the boss and told him just what I think, tell him everything I would, let him know just what I feel. He'd fall right off his desk! And it's a funny sort of business to be sitting up there at your desk, talking down at your subordinates from up there, especially when you have to go right up close because the boss is hard of hearing. Well, there's still some hope; once I've got the money together to pay off my parents' debt to him—another five or six years I suppose—that's definitely what I'll do. That's when I'll make the big change. First of all though, I've got to get up, my train leaves at five.\""
+      },
+      {
+        "source": "Gregor Samsa",
+        "target": "the office assistant",
+        "type": "CONFLICT_WITH",
+        "evidence": "\"And it's a funny sort of business to be sitting up there at your desk, talking down at your subordinates from up there, especially when you have to go right up close because the boss is hard of hearing. Well, there's still some hope; once I've got the money together to pay off my parents' debt to him—another five or six years I suppose—that's definitely what I'll do. That's when I'll make the big change. First of all though, I've got to get up, my train leaves at five.\""
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor wakes up and discovers he has transformed into a vermin.",
+        "participants": [
+          "Gregor Samsa"
+        ],
+        "evidence": "\"One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. \"What's happened to me?\" he thought. It wasn't a dream. His room, a proper human room although a little too small, lay peacefully between its four familiar walls. A collection of textile samples lay spread out on the table—Samsa was a travelling salesman—and above it there hung a picture that he had recently cut out of an illustrated magazine and housed in a nice, gilded frame. It showed a lady fitted out with a fur hat and fur boa who sat upright, raising a heavy fur muff that covered the whole of her lower arm towards the viewer.\""
+      }
+    ],
+    "evidence_quote": "\"One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin. He lay on his armour-like back, and if he lifted his head a little he could see his brown belly, slightly domed and divided by arches into stiff sections. The bedding was hardly able to cover it and seemed ready to slide off any moment. His many legs, pitifully thin compared with the size of the rest of him, waved about helplessly as he looked. \"What's happened to me?\" he thought. It wasn't a dream. His room, a proper human room although a little too small, lay peacefully between its four familiar walls. A collection of textile samples lay spread out on the table—Samsa was a travelling salesman—and above it there hung a picture that he had recently cut out of an illustrated magazine and housed in a nice, gilded frame. It showed a lady fitted out with a fur hat and fur boa who sat upright, raising a heavy fur muff that covered the whole of her lower arm towards the viewer.\"",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p002",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "called 'Gregor' by his mother and father; answered 'Yes, mother, yes, thank-you, I'm getting up now.'",
+        "chapter": ""
+      },
+      {
+        "text": "mother",
+        "context": "called Gregor; satisfied with the explanation about Gregor's voice.",
+        "chapter": ""
+      },
+      {
+        "text": "father",
+        "context": "knocked at one of the side doors and called 'Gregor, Gregor'.",
+        "chapter": ""
+      },
+      {
+        "text": "sister",
+        "context": "came plaintively; whispered to open the door.",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "mother",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "\"it's quarter to seven. Didn't you want to go somewhere?\""
+      },
+      {
+        "source": "father",
+        "target": "Gregor",
+        "type": "AUTHORITY_OVER",
+        "evidence": "\"what's wrong?\" and 'Gregor! Gregor!'"
+      },
+      {
+        "source": "sister",
+        "target": "Gregor",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "whispered: 'Gregor, open the door, I beg of you.'"
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's mother calls him to wake up.",
+        "participants": [
+          "mother",
+          "Gregor"
+        ],
+        "evidence": "\"it's quarter to seven. Didn't you want to go somewhere?\""
+      }
+    ],
+    "evidence_quote": "\"it's quarter to seven. Didn't you want to go somewhere?\"",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p003",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "When Gregor was already sticking half way out of the bed—the new method was more of a game than an effort, all he had to do was rock back and forth—it occurred to him how simple everything would be if somebody came to help him.",
+        "chapter": ""
+      },
+      {
+        "text": "Gregor",
+        "context": "Then there was a ring at the door of the flat. 'That'll be someone from work', he said to himself, and froze very still, although his little legs only became all the more lively as they danced around.",
+        "chapter": ""
+      },
+      {
+        "text": "Gregor",
+        "context": "For a moment everything remained quiet. 'They're not opening the door', Gregor said to himself, caught in some nonsensical hope.",
+        "chapter": ""
+      },
+      {
+        "text": "Gregor",
+        "context": "But then of course, the maid's firm steps went to the door as ever and opened it.",
+        "chapter": ""
+      },
+      {
+        "text": "chief clerk",
+        "context": "'Something's fallen down in there', said the chief clerk in the room on the left.",
+        "chapter": ""
+      },
+      {
+        "text": "Gregor",
+        "context": "Gregor tried to imagine whether something of the sort that had happened to him today could ever happen to the chief clerk too; you had to concede that it was possible.",
+        "chapter": ""
+      },
+      {
+        "text": "chief clerk",
+        "context": "From the room on his right, Gregor's sister whispered to him to let him know: 'Gregor, the chief clerk is here.'",
+        "chapter": ""
+      },
+      {
+        "text": "father",
+        "context": "'He isn't well', said his mother to the chief clerk, while his father continued to speak through the door.",
+        "chapter": ""
+      },
+      {
+        "text": "mother",
+        "context": "'He isn't well, please believe me. Why else would Gregor have missed a train! The lad only ever thinks about the business.'",
+        "chapter": ""
+      },
+      {
+        "text": "sister",
+        "context": "In the room on his right there followed a painful silence; in the room on his left his sister began to cry.",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "he",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "'That'll be someone from work', he said to himself, and froze very still, although his little legs only became all the more lively as they danced around."
+      },
+      {
+        "source": "chief clerk",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "'Something's fallen down in there', said the chief clerk in the room on the left."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor attempts to get out of bed",
+        "participants": [
+          "he",
+          "Gregor"
+        ],
+        "evidence": "'That'll be someone from work', he said to himself, and froze very still, although his little legs only became all the more lively as they danced around."
+      }
+    ],
+    "evidence_quote": "Then there was a ring at the door of the flat. 'That'll be someone from work', he said to himself, and froze very still, although his little legs only became all the more lively as they danced around.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p004",
+    "mentions": [
+      {
+        "text": "No",
+        "context": "\"No\", said Gregor.",
+        "chapter": null
+      },
+      {
+        "text": "sister",
+        "context": "She had probably only just got up and had not even begun to get dressed. And why was she crying? Was it because he had not got up, and had not let the chief clerk in, because he was in danger of losing his job and if that happened his boss would once more pursue their parents with the same demands as before?",
+        "chapter": null
+      },
+      {
+        "text": "others",
+        "context": "So why did his sister not go and join the others? She had probably only just got up and had not even begun to get dressed.",
+        "chapter": null
+      },
+      {
+        "text": "chief clerk",
+        "context": "\"Mr. Samsa\", he called to him, \"what is wrong?\"",
+        "chapter": null
+      },
+      {
+        "text": "Gregor",
+        "context": "\"No\", said Gregor.",
+        "chapter": null
+      },
+      {
+        "text": "Mr. Samsa",
+        "context": "\"I'll open up immediately, just a moment. I'm slightly unwell, an attack of dizziness, I haven't been able to get up. I'm still in bed now. I'm quite fresh again now, though. I'm just getting out of bed. Just a moment. Be patient! It's not quite as easy as I'd thought. I'm quite alright now, though. It's shocking, what can suddenly happen to a person!",
+        "chapter": null
+      },
+      {
+        "text": "chest of drawers",
+        "context": "He really did want to open the door, really did want to let them see him and to speak with the chief clerk; the others were being so insistent, and he was curious to learn what they would say when they caught sight of him. If they were shocked then it would no longer be Gregor's responsibility and he could rest.",
+        "chapter": null
+      },
+      {
+        "text": "doctor",
+        "context": "\"You'll have to go for the doctor straight away. Gregor is ill. Quick, get the doctor. Did you hear the way Gregor spoke just now?\"",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "chief clerk",
+        "target": "Gregor",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "\"Mr. Samsa\", he called to him, \"what is wrong?\""
+      },
+      {
+        "source": "sister",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "in the room on his left his sister began to cry."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's father asks the chief clerk to come in while Gregor refuses.",
+        "participants": [
+          "chief clerk",
+          "father",
+          "Gregor"
+        ],
+        "evidence": "\"Can the chief clerk come in to see you now then?\", asked his father impatiently, knocking at the door again. \"No\", said Gregor."
+      }
+    ],
+    "evidence_quote": "\"Can the chief clerk come in to see you now then?\"",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p005",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "Gregor, in contrast, had become much calmer.",
+        "chapter": ""
+      },
+      {
+        "text": "Gregor's mother",
+        "context": "Then she unfolded her arms, took two steps forward towards Gregor and sank down onto the floor into her skirts that spread themselves out around her as her head disappeared down onto her breast.",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "get a locksmith here",
+        "target": "the chief clerk exclaim a loud 'Oh!'",
+        "type": "OBSERVES",
+        "evidence": "'That was the voice of an animal', said the chief clerk, with a calmness that was in contrast with his mother's screams."
+      },
+      {
+        "source": "get a locksmith here",
+        "target": "the doctor",
+        "type": "AUTHORITY_OVER",
+        "evidence": "to go for the doctor straight away. Gregor is ill. Quick, get the doctor."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's family reacts to his transformation",
+        "participants": [
+          "the chief clerk",
+          "Gregor's mother",
+          "his father"
+        ],
+        "evidence": "'That was the voice of an animal', said the chief clerk, with a calmness that was in contrast with his mother's screams."
+      }
+    ],
+    "evidence_quote": "That was the voice of an animal', said the chief clerk, with a calmness that was in contrast with his mother's screams.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p006",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "He was a commercial traveller who was trapped in a difficult situation.",
+        "chapter": null
+      },
+      {
+        "text": "chief clerk",
+        "context": "He was Gregor's superior and seemed to be the one causing him trouble.",
+        "chapter": null
+      },
+      {
+        "text": "mother",
+        "context": "She was concerned about Gregor and his situation, but also about other matters.",
+        "chapter": null
+      },
+      {
+        "text": "father",
+        "context": "He seemed to be relatively calm until the chief clerk's actions caused him to panic.",
+        "chapter": null
+      },
+      {
+        "text": "sister",
+        "context": "She was not present but could have helped Gregor in his situation.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor",
+        "target": "chief clerk",
+        "type": "CONFLICT_WITH",
+        "evidence": "\"Please, don't go away, at least first say something to show that you grant that I'm at least partly right!\""
+      },
+      {
+        "source": "mother",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "\"Help, for pity's sake, Help!\""
+      },
+      {
+        "source": "father",
+        "target": "chief clerk",
+        "type": "AUTHORITY_OVER",
+        "evidence": "He seized the chief clerk's stick in his right hand."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor tries to stop the chief clerk from leaving",
+        "participants": [
+          "Gregor",
+          "chief clerk"
+        ],
+        "evidence": "\"But Gregor, though, did think about the future. The chief clerk had to be held back, calmed down, convinced and finally won over; the future of Gregor and his family depended on it!\""
+      }
+    ],
+    "evidence_quote": "\"Now, then",
+    "said Gregor, well aware that he was the only one to have kept calm, ": "",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p007",
+    "mentions": [],
+    "relations": [],
+    "themes": [],
+    "events": [],
+    "evidence_quote": "his mother screaming anew, she fled from the table and into the arms of his father as he rushed towards her. Gregor, though, had no time to spare for his parents now; the chief clerk had already reached the stairs; with his chin on the banister, he looked back for the last time. Gregor made a run for him; he wanted to be sure of reaching him; the chief clerk must have expected something, as he leapt down several steps at once and disappeared; his shouts resounding all around the staircase. The f",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p008",
+    "mentions": [
+      {
+        "text": "Gregor's sister",
+        "context": "His father at this time would normally be sat with his evening paper, reading it out in a loud voice to Gregor's mother, and sometimes to his sister, but there was now not a sound to be heard.",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "the gaslight",
+        "target": "the gas",
+        "type": "OBSERVES",
+        "evidence": "Through the crack in the door, Gregor could see that the gas had been lit in the living room."
+      },
+      {
+        "source": "Gregor's sister",
+        "target": "the gaslight",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "She immediately picked it up—using a rag, not her bare hands—and carried it out."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's sister brings him food",
+        "participants": [
+          "Gregor's sister"
+        ],
+        "evidence": "In order to test his taste, she brought him a whole selection of things, all spread out on an old newspaper."
+      }
+    ],
+    "evidence_quote": "It was clear that no-one would come into Gregor's room any more until morning; that gave him plenty of time to think undisturbed about how he would have to re-arrange his life.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p009",
+    "mentions": [],
+    "relations": [],
+    "themes": [],
+    "events": [],
+    "evidence_quote": "placed it beside them. Then, out of consideration for Gregor's feelings, as she knew that he would not eat in front of her, she hurried out again and even turned the key in the lock so that Gregor would know he could make things as comfortable for himself as he liked. Gregor's little legs whirred, at last he could eat. What's more, his injuries must already have completely healed as he found no difficulty in moving. This amazed him, as more than a month earlier he had cut his finger slightly wit",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p010",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "He had thought that nothing at all remained from his father's business, at least he had never told him anything different, and Gregor had never asked him about it anyway.",
+        "chapter": null
+      },
+      {
+        "text": "father",
+        "context": "It was not a lot, but it had not been touched in the meantime and some interest had accumulated. Besides that, they had not been using up all the money that Gregor had been bringing home every month, keeping only a little for himself, so that that, too, had been accumulating.",
+        "chapter": null
+      },
+      {
+        "text": "mother",
+        "context": "Would Gregor's elderly mother now have to go and earn money? She suffered from asthma and it was a strain for her just to move about the home, every other day would be spent struggling for breath on the sofa by the open window.",
+        "chapter": null
+      },
+      {
+        "text": "sister",
+        "context": "He had used to feel a great sense of freedom from doing this, but doing it now was obviously something more remembered than experienced, as what he actually saw in this way was becoming less distinct every day, even things that were quite near; he had used to curse the ever-present view of the hospital across the street, but now he could not see it at all, and if he had not known that he lived in Charlottenstrasse, which was a quiet street despite being in the middle of the city, he could have thought that he was looking out the window at a barren waste where the grey sky and the grey earth mingled inseparably.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor",
+        "target": "father",
+        "type": "OBSERVES",
+        "evidence": "Behind the door, Gregor nodded with enthusiasm in his pleasure at this unexpected thrift and caution."
+      },
+      {
+        "source": "Gregor",
+        "target": "mother",
+        "type": "CONFLICT_WITH",
+        "evidence": "It was not a lot, but it had not been touched in the meantime and some interest had accumulated. Besides that, they had not been using up all the money that Gregor had been bringing home every month, keeping only a little for himself, so that that, too, had been accumulating."
+      },
+      {
+        "source": "Gregor",
+        "target": "sister",
+        "type": "OBSERVES",
+        "evidence": "He had used to feel a great sense of freedom from doing this, but doing it now was obviously something more remembered than experienced, as what he actually saw in this way was becoming less distinct every day, even things that were quite near; he had used to curse the ever-present view of the hospital across the street, but now he could not see it at all, and if he had not known that he lived in Charlottenstrasse, which was a quiet street despite being in the middle of the city, he could have thought that he was looking out the window at a barren waste where the grey sky and the grey earth mingled inseparably."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's father and mother are struggling with financial difficulties",
+        "participants": [
+          "father",
+          "mother"
+        ],
+        "evidence": "Their business misfortune had reduced the family to a state of total despair, and Gregor's only concern at that time had been to arrange things so that they could all forget about it as quickly as possible."
+      }
+    ],
+    "evidence_quote": "He had used to feel a great sense of freedom from doing this, but doing it now was obviously something more remembered than experienced, as what he actually saw in this way was becoming less distinct every day, even things that were quite near; he had used to curse the ever-present view of the hospital across the street, but now he could not see it at all, and if he had not known that he lived in Charlottenstrasse, which was a quiet street despite being in the middle of the city, he could have thought that he was looking out the window at a barren waste where the grey sky and the grey earth mingled inseparably.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p011",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "It would have been easier for him to bear it; but as it was it caused him pain.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "his sister",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "she would quickly close the door as a precaution so that no-one would have to suffer the view into Gregor's room"
+      },
+      {
+        "source": "his sister",
+        "target": "Gregor",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "she went straight back and closed the door behind her, a stranger would have thought he had threatened her and tried to bite her."
+      },
+      {
+        "source": "his sister",
+        "target": "his mother",
+        "type": "OBSERVES",
+        "evidence": "Later, though, she had to be held back by force, which made her call out: 'Let me go and see Gregor, he is my unfortunate son! Can't you understand I have to see him?'"
+      },
+      {
+        "source": "his sister",
+        "target": "his father",
+        "type": "OBSERVES",
+        "evidence": "Later, though, she had to be held back by force, which made her call out: 'Let me go and see Gregor, he is my unfortunate son! Can't you understand I have to see him?'"
+      },
+      {
+        "source": "his sister",
+        "target": "his parents",
+        "type": "OBSERVES",
+        "evidence": "Gregor's wish to see his mother was soon realised. Out of consideration for his parents, Gregor wanted to avoid being seen at the window during the day"
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's sister tries to make his life easier by opening the window and removing furniture.",
+        "participants": [
+          "his sister"
+        ],
+        "evidence": "she went straight to the window and pull it hurriedly open almost as if she were suffocating. Even if it was cold, she would stay at the window breathing deeply for a little while."
+      }
+    ],
+    "evidence_quote": "If Gregor had only been able to speak to his sister and thank her for all that she had to do for him it would have been easier for him to bear it; but as it was it caused him pain.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p012",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "he had come very close to forgetting, and it had only been the voice of his mother, unheard for so long, that had shaken him out of it. Nothing should be removed; everything had to stay;",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "his sister",
+        "target": "Gregor",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "\"You can come in, he can't be seen\", said his sister, obviously leading her in by the hand."
+      },
+      {
+        "source": "his mother",
+        "target": "Gregor",
+        "type": "OBSERVES",
+        "evidence": "She stood very still, remained there a moment, and then went back out to Grete."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Moving furniture out of Gregor's room",
+        "participants": [
+          "his sister",
+          "his mother"
+        ],
+        "evidence": "\"You can come in, he can't be seen\", said his sister, obviously leading her in by the hand."
+      }
+    ],
+    "evidence_quote": "She stood very still, remained there a moment, and then went back out to Grete.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p013",
+    "mentions": [
+      {
+        "text": "Grete",
+        "context": "Gregor kept trying to assure himself that nothing unusual was happening, it was just a few pieces of furniture being moved after all, but he soon had to admit that the women going to and fro, their little calls to each other, the scraping of the furniture on the floor, all these things made him feel as if he were being assailed from all sides.",
+        "chapter": ""
+      }
+    ],
+    "relations": [
+      {
+        "source": "the two women",
+        "target": "his mother",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "Her eyes met those of Gregor on the wall."
+      },
+      {
+        "source": "Grete",
+        "target": "his father",
+        "type": "AUTHORITY_OVER",
+        "evidence": "It was clear to Gregor that Grete had not said enough and that his father took it to mean that something bad had happened, that he was responsible for some act of violence."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's mother faints",
+        "participants": [
+          "his mother"
+        ],
+        "evidence": "\"Come on, let's go back in the living room for a while?\" Gregor could see what Grete had in mind, she wanted to take her mother somewhere safe and then chase him down from the wall."
+      }
+    ],
+    "evidence_quote": "She stepped to one side, saw the enormous brown patch against the flowers of the wallpaper, and before she even realised it was Gregor that she saw screamed: 'Oh God, oh God!'",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p014",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "He really had not imagined his father the way he stood there now;",
+        "chapter": "III"
+      }
+    ],
+    "relations": [
+      {
+        "source": "his father",
+        "target": "Gregor",
+        "type": "AUTHORITY_OVER",
+        "evidence": "\"Ah!\", he shouted as he came in, sounding as if he were both angry and glad at the same time."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's father enters the room and starts a confrontation with Gregor",
+        "participants": [
+          "his father",
+          "Gregor"
+        ],
+        "evidence": "\"Ah!\", he shouted as he came in, sounding as if he were both angry and glad at the same time."
+      }
+    ],
+    "evidence_quote": "\"Ah!\", he shouted as he came in, sounding as if he were both angry and glad at the same time.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p015",
+    "mentions": [],
+    "relations": [
+      [
+        "Gregor's father",
+        "refuses to go to bed",
+        "Gregor's mother"
+      ],
+      [
+        "Gregor's mother",
+        "speaks gently",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's sister",
+        "leaves her work",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's father",
+        "shakes his head",
+        "Gregor's mother and sister"
+      ],
+      [
+        "Gregor's mother",
+        "tugs at his sleeve",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's sister",
+        "throws down her pen",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's mother",
+        "runs after his father",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's sister",
+        "runs after his father",
+        "Gregor's father"
+      ],
+      [
+        "Gregor's mother and sister",
+        "leave their work",
+        "household budget"
+      ]
+    ],
+    "events": [
+      {
+        "name": "Father Refuses to Go to Bed",
+        "description": "Gregor's father refuses to go to bed, even when his wife tries to persuade him.",
+        "characters": [
+          "Gregor's father",
+          "Gregor's mother"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Mother Persuades Father",
+        "description": "Gregor's mother speaks gently to her husband and tries to persuade him to go to bed.",
+        "characters": [
+          "Gregor's mother",
+          "Gregor's father"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Sister Leaves Work",
+        "description": "Gregor's sister leaves her work to help with the household tasks.",
+        "characters": [
+          "Gregor's sister"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Father Refuses to Get Up",
+        "description": "Despite his wife and daughter's efforts, Gregor's father refuses to get up from his chair.",
+        "characters": [
+          "Gregor's father",
+          "Gregor's mother",
+          "Gregor's sister"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Mother Tugs at Father",
+        "description": "Gregor's mother tugs at her husband's sleeve to try and get him up.",
+        "characters": [
+          "Gregor's mother",
+          "Gregor's father"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Sister Throws Down Pen",
+        "description": "When the family finally manages to move Gregor's father, his sister throws down her pen and joins them.",
+        "characters": [
+          "Gregor's mother",
+          "Gregor's sister"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Father Moves to Door",
+        "description": "With the help of his wife and daughter, Gregor's father finally moves towards the door.",
+        "characters": [
+          "Gregor's father",
+          "Gregor's mother",
+          "Gregor's sister"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Mother Runs After Father",
+        "description": "Gregor's mother runs after her husband as he leaves for bed, while his daughter follows.",
+        "characters": [
+          "Gregor's father",
+          "Gregor's mother",
+          "Gregor's sister"
+        ],
+        "location": "Home"
+      },
+      {
+        "name": "Budget Cuts",
+        "description": "The family has to cut back on household expenses due to financial difficulties, leading to the dismissal of their maid.",
+        "characters": [
+          "Household budget"
+        ],
+        "location": "Home"
+      }
+    ],
+    "themes": [],
+    "evidence_quote": "by the door to the living room being left open every evening. He got into the habit of closely watching it for one or two hours before it was opened and then, lying in the darkness of his room where he could not be seen from the living room, he could watch the family in the light of the dinner table and listen to their conversation—with everyone's permission, in a way, and thus quite differently from before. They no longer held the lively conversations of earlier times, of course, the ones that ",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p016",
+    "mentions": [
+      {
+        "text": "salesmen and the apprentices",
+        "context": "and the salesmen and the apprentices, that stupid teaboy",
+        "chapter": null
+      },
+      {
+        "text": "stupid teaboy",
+        "context": "and the salesmen and the apprentices, that stupid teaboy",
+        "chapter": null
+      },
+      {
+        "text": "chambermaids from a provincial hotel",
+        "context": "one of the chambermaids from a provincial hotel",
+        "chapter": null
+      },
+      {
+        "text": "Gregor's sister",
+        "context": "Gregor's sister no longer thought about how she could please him but would hurriedly push some food or other into his room with her foot before she rushed out to work in the morning and at midday, and in the evening she would sweep it away again with the broom, indifferent as to whether it had been eaten or—more often than not—had been left totally untouched",
+        "chapter": null
+      },
+      {
+        "text": "Gregor's mother",
+        "context": "At first, Gregor went into one of the worst of these places when his sister arrived as a reproach to her, but he could have stayed there for weeks without his sister doing anything about it; she could see the dirt as well as he could but she had simply decided to leave him to it. At the same time she became touchy in a way that was quite new for her and which everyone in the family understood—cleaning up Gregor's room was for her and her alone",
+        "chapter": null
+      },
+      {
+        "text": "Gregor's father",
+        "context": "But his mother was to be punished still more for what she had done, as hardly had his sister arrived home in the evening than she noticed the change in Gregor's room and, highly aggrieved, ran back into the living room where, despite her mothers raised and imploring hands, she broke into convulsive tears. Her father, of course, was startled out of his chair and the two parents looked on astonished and helpless; then they, too, became agitated",
+        "chapter": null
+      },
+      {
+        "text": "charwoman",
+        "context": "This elderly widow, with a robust bone structure that made her able to withstand the hardest of things in her long life, wasn't really repelled by Gregor. Just by chance one day, rather than any real curiosity, she opened the door to Gregor's room and found herself face to face with him",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor's sister",
+        "target": "Gregor's mother",
+        "type": "OBSERVES",
+        "evidence": "At first, Gregor went into one of the worst of these places when his sister arrived as a reproach to her, but he could have stayed there for weeks without his sister doing anything about it; she could see the dirt as well as he could but she had simply decided to leave him to it. At the same time she became touchy in a way that was quite new for her and which everyone in the family understood—cleaning up Gregor's room was for her and her alone"
+      },
+      {
+        "source": "Gregor's father",
+        "target": "Gregor's mother",
+        "type": "CONFLICT_WITH",
+        "evidence": "But his mother was to be punished still more for what she had done, as hardly had his sister arrived home in the evening than she noticed the change in Gregor's room and, highly aggrieved, ran back into the living room where, despite her mothers raised and imploring hands, she broke into convulsive tears. Her father, of course, was startled out of his chair and the two parents looked on astonished and helpless; then they, too, became agitated"
+      },
+      {
+        "source": "Gregor's sister",
+        "target": "charwoman",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "One day, early in the morning while a heavy rain struck the windowpanes, perhaps indicating that spring was coming, she began to speak to him in that way once again. Gregor was so resentful of it that he started to move toward her"
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's sister stops trying to please him and instead pushes food into his room",
+        "participants": [
+          "Gregor's sister"
+        ],
+        "evidence": "Gregor's sister no longer thought about how she could please him but would hurriedly push some food or other into his room with her foot before she rushed out to work in the morning and at midday, and in the evening she would sweep it away again with the broom, indifferent as to whether it had been eaten or—more often than not—had been left totally untouched"
+      }
+    ],
+    "evidence_quote": "At first, Gregor went into one of the worst of these places when his sister arrived as a reproach to her, but he could have stayed there for weeks without his sister doing anything about it; she could see the dirt as well as he could but she had simply decided to leave him to it. At the same time she became touchy in a way that was quite new for her and which everyone in the family understood—cleaning up Gregor's room was for her and her alone",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p017",
+    "mentions": [
+      {
+        "text": "gentlemen",
+        "context": "These earnest gentlemen—all three of them had full beards, as Gregor learned peering through the crack in the door one day—were painfully insistent on things' being tidy.",
+        "chapter": null
+      },
+      {
+        "text": "three gentlemen",
+        "context": "The gentlemen who rented the room would sometimes take their evening meal at home in the living room that was used by everyone, and so the door to this room was often kept closed in the evening.",
+        "chapter": null
+      },
+      {
+        "text": "charwoman",
+        "context": "The charwoman was always in a hurry, and anything she couldn't use for the time being she would just chuck in there.",
+        "chapter": null
+      },
+      {
+        "text": "middle gentleman",
+        "context": "The gentleman in the middle, who seemed to count as an authority for the other two, did indeed cut off a piece of meat while it was still in its dish, clearly wishing to establish whether it was sufficiently cooked or whether it should be sent back to the kitchen.",
+        "chapter": null
+      },
+      {
+        "text": "father",
+        "context": "His father came into the living room before he went into the kitchen, bowed once with his cap in his hand and did his round of the table.",
+        "chapter": null
+      },
+      {
+        "text": "mother",
+        "context": "The family themselves ate in the kitchen. Nonetheless, Gregor's father came into the living room before he went into the kitchen, bowed once with his cap in his hand and did his round of the table.",
+        "chapter": null
+      },
+      {
+        "text": "sister",
+        "context": "She calmly prepared everything for her to begin playing; his parents, who had never rented a room out before and therefore showed an exaggerated courtesy towards the three gentlemen, did not even dare to sit on their own chairs;",
+        "chapter": null
+      },
+      {
+        "text": "Gregor",
+        "context": "He, fortunately, would usually see no more than the object and the hand that held it.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "the gentlemen who rented the room",
+        "target": "middle gentleman",
+        "type": "AUTHORITY_OVER",
+        "evidence": "\"The gentleman in the middle, who seemed to count as an authority for the other two, did indeed cut off a piece of meat while it was still in its dish, clearly wishing to establish whether it was sufficiently cooked or whether it should be sent back to the kitchen.\""
+      },
+      {
+        "source": "father",
+        "target": "mother",
+        "type": "OBSERVES",
+        "evidence": "\"The family themselves ate in the kitchen. Nonetheless, Gregor's father came into the living room before he went into the kitchen, bowed once with his cap in his hand and did his round of the table.\""
+      },
+      {
+        "source": "mother",
+        "target": "sister",
+        "type": "OBSERVES",
+        "evidence": "\"She calmly prepared everything for her to begin playing; his parents, who had never rented a room out before and therefore showed an exaggerated courtesy towards the three gentlemen, did not even dare to sit on their own chairs;\""
+      },
+      {
+        "source": "sister",
+        "target": "father",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "\"'Oh yes, we'd love to', called back Gregor's father as if he had been the violin player himself.\""
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "The family prepares for the gentlemen to play music in the living room.",
+        "participants": [
+          "father",
+          "mother",
+          "sister"
+        ],
+        "evidence": "\"Gregor's father soon appeared with the music stand, his mother with the music and his sister with the violin. She calmly prepared everything for her to begin playing;\""
+      }
+    ],
+    "evidence_quote": "The gentlemen bent over the dishes set in front of them as if they wanted to test the food before eating it, and the gentleman in the middle, who seemed to count as an authority for the other two, did indeed cut off a piece of meat while it was still in its dish, clearly wishing to establish whether it was sufficiently cooked or whether it should be sent back to the kitchen.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p018",
+    "mentions": [
+      {
+        "text": "three gentlemen",
+        "context": "put their hands in their pockets and come up far too close behind the music stand to look at all the notes being played; withdrew back to the window with their heads sunk and talking to each other at half volume",
+        "chapter": null
+      },
+      {
+        "text": "Gregor's sister",
+        "context": "playing so beautifully; following the lines of music with a careful and melancholy expression; sitting beside him on the couch with her ear bent down to him while he told her she might come into his room with her violin",
+        "chapter": null
+      },
+      {
+        "text": "Gregor's father",
+        "context": "rushed up to them with his arms spread out and attempted to drive them back into their room at the same time as trying to block their view of Gregor with his body; seemed so obsessed with what he was doing that he forgot all the respect he owed to his tenants",
+        "chapter": null
+      },
+      {
+        "text": "Mr. Samsa",
+        "context": "shouted by the middle gentleman pointing at Gregor as he slowly moved forward",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "he",
+        "target": "Gregor's sister",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "He wanted to be at every door of his room at once to hiss and spit at the attackers; his sister should not be forced to stay with him, though, but stay of her own free will"
+      },
+      {
+        "source": "he",
+        "target": "the family",
+        "type": "CONFLICT_WITH",
+        "evidence": "No-one noticed him, though. The family was totally preoccupied with the violin playing; it really now seemed very obvious that they had expected to hear some beautiful or entertaining violin playing but had been disappointed"
+      },
+      {
+        "source": "the three gentlemen",
+        "target": "Gregor's father",
+        "type": "AUTHORITY_OVER",
+        "evidence": "He rushed up to them with his arms spread out and attempted to drive them back into their room at the same time as trying to block their view of Gregor with his body"
+      },
+      {
+        "source": "Gregor's sister",
+        "target": "the three gentlemen",
+        "type": "OBSERVES",
+        "evidence": "She had let her hands drop and let violin and bow hang limply for a while but continued to look at the music as if still playing, but then she suddenly pulled herself together"
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "The family is preoccupied with the violin playing, while Gregor crawls forward to his sister.",
+        "participants": [
+          "he",
+          "Gregor's sister"
+        ],
+        "evidence": "And despite this condition, he was not too shy to move forward a little onto the immaculate floor of the living room. No-one noticed him, though. The family was totally preoccupied with the violin playing; at first, the three gentlemen had put their hands in their pockets and come up far too close behind the music stand to look at all the notes being played"
+      }
+    ],
+    "evidence_quote": "No-one noticed him, though. The family was totally preoccupied with the violin playing",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p019",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "He was sure that everyone would turn on him any moment, and he waited.",
+        "chapter": null
+      },
+      {
+        "text": "Father",
+        "context": "\"My child\", said her father with sympathy and obvious understanding, \"what are we to do?\"",
+        "chapter": null
+      },
+      {
+        "text": "Mother",
+        "context": "His mother, who still had not had time to catch her breath, began to cough dully, her hand held out in front of her and a deranged expression in her eyes.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor",
+        "target": "his sister",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "\"If he could just understand us\", repeated Gregor's father, closing his eyes in acceptance of his sister's certainty that that was quite impossible, \"then perhaps we could come to some kind of arrangement with him. But as it is ...\""
+      },
+      {
+        "source": "Gregor",
+        "target": "Father",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "\"My child\", said her father with sympathy and obvious understanding, \"what are we to do?\"",
+        "evidence_quote": "\"My child\", said her father with sympathy and obvious understanding, \"what are we to do?\""
+      },
+      {
+        "source": "Mother",
+        "target": "his sister",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "She rushed to his mother and put her hand on her forehead.",
+        "evidence_quote": "She rushed to his mother and put her hand on her forehead."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's sister decides to get rid of Gregor",
+        "participants": [
+          "his sister"
+        ],
+        "evidence": "\"We have to try and get rid of it\", said Gregor's sister, now speaking only to her father, as her mother was too occupied with coughing to listen, \"it'll be the death of both of you, I can see it coming. We can't all work as hard as we have to and then come home to be tortured like this, we can't endure it. I can't endure it any more.\""
+      }
+    ],
+    "evidence_quote": "\"We have to try and get rid of it\", said Gregor's sister, now speaking only to her father, as her mother was too occupied with coughing to listen, \"it'll be the death of both of you, I can see it coming. We can't all work as hard as we have to and then come home to be tortured like this, we can't endure it. I can't endure it any more.\"",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p020",
+    "mentions": [
+      {
+        "text": "Gregor",
+        "context": "She had been standing there waiting and sprung forward lightly, Gregor had not heard her coming at all, and as she turned the key in the lock she said loudly to her parents 'At last!'. He soon made the discovery that he could no longer move at all. This was no surprise to him, it seemed rather that being able to actually move around on those spindly little legs until then was unnatural.",
+        "chapter": null
+      },
+      {
+        "text": "family",
+        "context": "He thought back of his family with emotion and love. If it was possible, he felt that he must go away even more strongly than his sister.",
+        "chapter": null
+      },
+      {
+        "text": "cleaner",
+        "context": "When the cleaner came in early in the morning—they'd often asked her not to keep slamming the doors but with her strength and in her hurry she still did, so that everyone in the flat knew when she'd arrived and from then on it was impossible to sleep in peace—she made her usual brief look in on Gregor and at first found nothing special.",
+        "chapter": null
+      },
+      {
+        "text": "Mr. Samsa",
+        "context": "On the way they opened the door to the living room where Grete had been sleeping since the three gentlemen had moved in; she was fully dressed as if she had never been asleep, and the paleness of her face seemed to confirm this. 'Dead?', asked Mrs. Samsa, looking at the charwoman enquiringly, even though she could have checked for herself and could have known it even without checking.",
+        "chapter": null
+      },
+      {
+        "text": "Mrs. Samsa",
+        "context": "'Dead?', asked Mrs. Samsa, looking at the charwoman enquiringly, even though she could have checked for herself and could have known it even without checking.",
+        "chapter": null
+      },
+      {
+        "text": "Grete",
+        "context": "Grete, who had not taken her eyes from the corpse, said: 'Just look how thin he was. He didn't eat anything for so long. The food came out again just the same as when it went in'. Gregor's body was indeed completely dried up and flat, they had not seen it until then, but now he was not lifted up on his little legs, nor did he do anything to make them look away.",
+        "chapter": null
+      },
+      {
+        "text": "three gentlemen",
+        "context": "It was already the end of March, after all. The three gentlemen stepped out of their room and looked round in amazement for their breakfasts; they had been forgotten about. 'Where is our breakfast?', the middle gentleman asked the cleaner irritably.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Gregor",
+        "target": "family",
+        "type": "OBSERVES",
+        "evidence": "'He thought back of his family with emotion and love. If it was possible, he felt that he must go away even more strongly than his sister.'"
+      },
+      {
+        "source": "Gregor",
+        "target": "cleaner",
+        "type": "OBSERVES",
+        "evidence": "'When the cleaner came in early in the morning—they'd often asked her not to keep slamming the doors but with her strength and in her hurry she still did, so that everyone in the flat knew when she'd arrived and from then on it was impossible to sleep in peace—she made her usual brief look in on Gregor and at first found nothing special.'"
+      },
+      {
+        "source": "Mr. Samsa",
+        "target": "Gregor",
+        "type": "AUTHORITY_OVER",
+        "evidence": "'Leave my home. Now!', said Mr. Samsa, indicating the door and without letting the women from him."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "Gregor's transformation and death",
+        "participants": [
+          "Gregor"
+        ],
+        "evidence": "'Then, without his willing it, his head sank down completely, and his last breath flowed weakly from his nostrils.'"
+      }
+    ],
+    "evidence_quote": "He soon made the discovery that he could no longer move at all. This was no surprise to him, it seemed rather that being able to actually move around on those spindly little legs until then was unnatural.",
+    "confidence": 0.0
+  },
+  {
+    "work_id": "metamorphosis",
+    "chapter": 1,
+    "chunk_id": "metamorphosis_ch01_p021",
+    "mentions": [
+      {
+        "text": "Mr. Samsa",
+        "context": "decided the best way to make use of that day was for relaxation and to go for a walk; not only had they earned a break from work but they were in serious need of it.",
+        "chapter": null
+      },
+      {
+        "text": "two women",
+        "context": "They decided the best way to make use of that day was for relaxation and to go for a walk; not only had they earned a break from work but they were in serious need of it.",
+        "chapter": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "Mr. Samsa",
+        "target": "the two women",
+        "type": "COMMUNICATES_WITH",
+        "evidence": "They decided the best way to make use of that day was for relaxation and to go for a walk; not only had they earned a break from work but they were in serious need of it."
+      },
+      {
+        "source": "the two friends",
+        "target": "Mr. Samsa",
+        "type": "OBSERVES",
+        "evidence": "At that, and without delay, the man actually did take long strides into the front hallway; his two friends had stopped rubbing their hands some time before and had been listening to what was being said."
+      },
+      {
+        "source": "the cleaner",
+        "target": "Mr. Samsa",
+        "type": "OBSERVES",
+        "evidence": "The almost vertical little ostrich feather on her hat, which had been a source of irritation to Mr. Samsa all the time she had been working for them, swayed gently in all directions."
+      }
+    ],
+    "themes": [
+      {
+        "name": "alienation"
+      },
+      {
+        "name": "family"
+      },
+      {
+        "name": "identity"
+      },
+      {
+        "name": "authority"
+      },
+      {
+        "name": "bureaucracy"
+      },
+      {
+        "name": "guilt"
+      }
+    ],
+    "events": [
+      {
+        "summary": "The Samsa family decides to take a walk after writing letters of excusal.",
+        "participants": [
+          "Mr. Samsa",
+          "the two women"
+        ],
+        "evidence": "They decided the best way to make use of that day was for relaxation and to go for a walk; not only had they earned a break from work but they were in serious need of it."
+      }
+    ],
+    "evidence_quote": "The almost vertical little ostrich feather on her hat, which had been a source of irritation to Mr. Samsa all the time she had been working for them, swayed gently in all directions.",
+    "confidence": 0.0
+  }
+]

@@ -1,0 +1,139 @@
+{
+  "gutenberg_4650": {
+    "status": "favorite",
+    "shelf": "Classiques français",
+    "tags": [
+      "Philosophie",
+      "Ironie",
+      "Voyage",
+      "Court"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "Un conte philosophique d’une vivacité irrésistible : en moins de deux heures de lecture, Voltaire démonte tous les fanatismes avec un humour qui n’a pas pris une ride.",
+    "audience": "Dès le lycée et pour tous les amateurs d’esprit satirique et de récits d’apprentissage",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-12T13:25:00+00:00"
+  },
+  "gutenberg_800": {
+    "status": "favorite",
+    "shelf": "Romans d’aventure",
+    "tags": [
+      "Voyage",
+      "Pari",
+      "Suspense",
+      "Londres"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "Le pari insensé de Phileas Fogg et l’énergie de Passepartout : un pur plaisir de lecture au rythme d’horlogerie, idéal à conseiller aux lecteurs en quête d’évasion.",
+    "audience": "Tout public · amateurs de grands voyages et d’intrigues haletantes",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-12T13:25:00+00:00"
+  },
+  "gutenberg_29021": {
+    "status": "shelved",
+    "shelf": "Beaux livres & Illustrés",
+    "tags": [
+      "Contes",
+      "Gravures",
+      "Illustré"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "Édition richement illustrée de 29 gravures extraites localement : parfaite pour tester la recherche et l’analyse multimodale sur planches.",
+    "audience": "Collectionneurs d’éditions illustrées et lecteurs bilingues",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-12T13:25:00+00:00"
+  },
+  "metamorphosis": {
+    "status": "favorite",
+    "shelf": "Littérature étrangère",
+    "tags": [
+      "Huis clos",
+      "Court",
+      "Absurde",
+      "Famille"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "Dès la première phrase, Kafka nous enferme dans la chambre de Gregor Samsa : un huis clos familial d’une précision et d’une ironie tranchantes, qui se lit d’une seule traite.",
+    "audience": "Pour les lecteurs de Camus, Buzzati ou Dostoïevski · lecture courte (1 h 30)",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-11T19:30:00+00:00"
+  },
+  "wikisource_fr_5c875d65f7b6": {
+    "status": "favorite",
+    "shelf": "Classiques & Grandes fresques",
+    "tags": [
+      "Roman russe",
+      "Fratrie",
+      "Enquête morale"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "Trois frères que tout oppose autour d’un père tyrannique : à la fois drame judiciaire haletant et sommet absolu du roman russe en traduction française intégrale.",
+    "audience": "Pour ceux qui cherchent un grand roman-monde où s’immerger tout l’hiver",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-11T19:30:00+00:00"
+  },
+  "the_trial": {
+    "status": "reading",
+    "shelf": "Littérature étrangère",
+    "tags": [
+      "Justice",
+      "Labyrinthe",
+      "Procès"
+    ],
+    "bookseller_name": "Librairie du Passage",
+    "note": "",
+    "audience": "",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-11T19:30:00+00:00"
+  },
+  "gutenberg_2197": {
+    "status": "shelved",
+    "shelf": "Classiques & Poche",
+    "tags": [
+      "Jeu",
+      "Roulette",
+      "Obsession"
+    ],
+    "bookseller_name": "",
+    "note": "",
+    "audience": "",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-11T19:30:00+00:00"
+  },
+  "gutenberg_4081": {
+    "status": "to_read",
+    "shelf": "Théâtre & Satire",
+    "tags": [
+      "Satire",
+      "Londres"
+    ],
+    "bookseller_name": "",
+    "note": "",
+    "audience": "",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-11T19:30:00+00:00"
+  },
+  "gutenberg_11": {
+    "status": "to_read",
+    "shelf": "Imaginaire & Jeunesse",
+    "tags": [
+      "Rêve",
+      "Absurde",
+      "Merveilleux"
+    ],
+    "bookseller_name": "",
+    "note": "",
+    "audience": "",
+    "selected_quote": null,
+    "interview": null,
+    "updated_at": "2026-12-12T13:25:00+00:00"
+  }
+}

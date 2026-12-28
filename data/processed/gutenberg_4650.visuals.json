@@ -1,0 +1,20 @@
+[
+  {
+    "visual_id": "e7cc24f4a1ce68301b3b",
+    "work_id": "gutenberg_4650",
+    "chapter": null,
+    "page": null,
+    "source_document": "5306803089811296237_4650-cover.png",
+    "type": "cover",
+    "local_path": "C:\\Users\\othma\\Downloads\\Literary Knowledge Graph\\data\\library\\visuals\\gutenberg_4650\\e7cc24f4a1ce68301b3b.png",
+    "caption": "Couverture de l’EPUB",
+    "surrounding_text": "",
+    "ocr_text": "",
+    "access": {
+      "owner": "local_user",
+      "visibility": "private",
+      "stored_locally": true
+    },
+    "media_type": "image/png"
+  }
+]
